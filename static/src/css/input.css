@@ -1,0 +1,280 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Base typography ─────────────────────────────────────────────────────── */
+
+@layer base {
+  html {
+    @apply scroll-smooth;
+  }
+
+  body {
+    @apply bg-brand-bg text-brand-text font-sans antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-semibold tracking-tight;
+  }
+
+  a {
+    @apply transition-colors duration-150;
+  }
+}
+
+/* ─── Reusable component classes ─────────────────────────────────────────── */
+
+@layer components {
+
+  /* Container */
+  .container-site {
+    @apply w-full max-w-site mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  /* Section spacing */
+  .section {
+    @apply py-12 md:py-16 lg:py-20;
+  }
+
+  .section-sm {
+    @apply py-8 md:py-12;
+  }
+
+  /* Cards */
+  .card-kit {
+    @apply bg-white rounded-xl shadow-card hover:shadow-card-hover transition-shadow duration-200;
+  }
+
+  /* Product card */
+  .product-card {
+    @apply card-kit overflow-hidden flex flex-col;
+  }
+
+  .product-card-image {
+    @apply w-full h-48 object-cover bg-navy-50;
+  }
+
+  .product-card-body {
+    @apply p-5 flex flex-col flex-1;
+  }
+
+  .product-card-title {
+    @apply text-lg font-semibold text-navy mb-1;
+  }
+
+  .product-card-description {
+    @apply text-sm text-gray-600 flex-1 mb-4;
+  }
+
+  .product-card-actions {
+    @apply flex gap-2 mt-auto;
+  }
+
+  /* Primary button */
+  .btn-primary-kit {
+    @apply btn bg-navy text-white border-navy hover:bg-navy-800 hover:border-navy-800;
+  }
+
+  /* Secondary button */
+  .btn-secondary-kit {
+    @apply btn btn-outline border-navy text-navy hover:bg-navy hover:text-white;
+  }
+
+  /* Gold accent button */
+  .btn-gold {
+    @apply btn bg-gold text-navy-900 border-gold hover:bg-gold-dark hover:border-gold-dark;
+  }
+
+  /* Section heading */
+  .section-heading {
+    @apply text-2xl md:text-3xl lg:text-4xl font-bold text-navy;
+  }
+
+  .section-subheading {
+    @apply text-base md:text-lg text-gray-600 mt-2;
+  }
+
+  /* Step indicator */
+  .step-indicator {
+    @apply flex items-center gap-1 text-sm font-medium text-gray-500;
+  }
+
+  .step-active {
+    @apply text-navy font-semibold;
+  }
+
+  /* Form section */
+  .form-section {
+    @apply bg-white rounded-xl shadow-card p-6 md:p-8;
+  }
+
+  .form-label {
+    @apply block text-sm font-medium text-gray-700 mb-1;
+  }
+
+  .form-hint {
+    @apply text-xs text-gray-500 mt-1;
+  }
+
+  .form-error {
+    @apply text-xs text-brand-red mt-1;
+  }
+
+  /* Alert */
+  .alert-kit {
+    @apply rounded-lg p-4 text-sm;
+  }
+
+  .alert-success {
+    @apply alert-kit bg-green-50 text-green-800 border border-green-200;
+  }
+
+  .alert-error {
+    @apply alert-kit bg-red-50 text-red-800 border border-red-200;
+  }
+
+  .alert-info {
+    @apply alert-kit bg-blue-50 text-blue-800 border border-blue-200;
+  }
+
+  /* Badge */
+  .badge-navy {
+    @apply badge bg-navy text-white border-navy;
+  }
+
+  .badge-gold {
+    @apply badge bg-gold text-navy-900 border-gold;
+  }
+
+  /* Calculator card */
+  .calc-result-card {
+    @apply bg-navy text-white rounded-xl p-6;
+  }
+
+  .calc-label {
+    @apply text-xs text-navy-200 uppercase tracking-wider;
+  }
+
+  .calc-value {
+    @apply text-2xl font-bold;
+  }
+
+  /* Navigation link */
+  .nav-link {
+    @apply text-sm font-medium text-gray-700 hover:text-navy transition-colors;
+  }
+
+  .nav-link-active {
+    @apply nav-link text-navy font-semibold;
+  }
+
+  /* Dashboard sidebar */
+  .sidebar-link {
+    @apply flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-gray-300 hover:bg-navy-800 hover:text-white transition-colors duration-150;
+  }
+
+  .sidebar-link-active {
+    @apply sidebar-link bg-navy-800 text-white;
+  }
+
+  .sidebar-section-label {
+    @apply px-3 py-1 text-xs font-semibold text-navy-300 uppercase tracking-wider;
+  }
+
+  /* Dashboard KPI card */
+  .kpi-card {
+    @apply card-kit p-5;
+  }
+
+  .kpi-value {
+    @apply text-3xl font-bold text-navy;
+  }
+
+  .kpi-label {
+    @apply text-sm text-gray-500 mt-1;
+  }
+
+  /* Status badge */
+  .status-badge {
+    @apply inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium;
+  }
+
+  .status-new { @apply status-badge bg-blue-100 text-blue-800; }
+  .status-pending { @apply status-badge bg-yellow-100 text-yellow-800; }
+  .status-active { @apply status-badge bg-green-100 text-green-800; }
+  .status-closed { @apply status-badge bg-gray-100 text-gray-700; }
+  .status-declined { @apply status-badge bg-red-100 text-red-800; }
+
+  /* Table */
+  .data-table {
+    @apply w-full text-sm text-left;
+  }
+
+  .data-table th {
+    @apply px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider bg-gray-50 border-b border-gray-200;
+  }
+
+  .data-table td {
+    @apply px-4 py-3 border-b border-gray-100;
+  }
+
+  .data-table tr:hover td {
+    @apply bg-gray-50;
+  }
+
+  /* HTMX loading indicator */
+  .htmx-indicator {
+    @apply hidden;
+  }
+
+  .htmx-request .htmx-indicator {
+    @apply inline-flex items-center gap-2 text-sm text-gray-500;
+  }
+
+  .htmx-request.htmx-indicator {
+    @apply inline-flex items-center gap-2 text-sm text-gray-500;
+  }
+
+  /* Branch card */
+  .branch-card {
+    @apply card-kit p-5;
+  }
+
+  .branch-card-name {
+    @apply font-semibold text-navy;
+  }
+
+  .branch-card-address {
+    @apply text-sm text-gray-600 mt-1;
+  }
+
+  /* FAQ item */
+  .faq-item {
+    @apply border-b border-gray-200 py-4;
+  }
+
+  .faq-question {
+    @apply font-medium text-navy cursor-pointer flex items-center justify-between;
+  }
+
+  .faq-answer {
+    @apply text-sm text-gray-600 mt-2 prose max-w-none;
+  }
+}
+
+/* ─── Utilities ──────────────────────────────────────────────────────────── */
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
