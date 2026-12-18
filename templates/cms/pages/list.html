@@ -1,0 +1,67 @@
+{% extends "cms/base.html" %}
+
+{% block title %}Pages{% endblock %}
+{% block breadcrumb %}<span class="text-gray-400 mx-1">/</span> Pages{% endblock %}
+
+{% block cms_content %}
+<div class="flex items-center justify-between mb-6">
+  <div>
+    <h1 class="text-2xl font-bold text-navy">Website Pages</h1>
+    <p class="text-sm text-gray-500 mt-1">{{ total }} page{% if total != 1 %}s{% endif %}</p>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="flex flex-wrap gap-2 mb-4">
+  <a href="{% url 'cms:pages' %}" class="btn btn-xs {% if not status_filter %}btn-primary-kit{% else %}btn-ghost{% endif %}">All</a>
+  {% for val, label in status_choices %}
+  <a href="?status={{ val }}" class="btn btn-xs {% if status_filter == val %}btn-primary-kit{% else %}btn-ghost{% endif %}">{{ label }}</a>
+  {% endfor %}
+</div>
+
+<form method="get" class="flex gap-2 mb-5">
+  {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}" />{% endif %}
+  <input type="text" name="q" value="{{ query }}" placeholder="Search page title or slug…" class="input input-bordered input-sm flex-1" />
+  <button type="submit" class="btn btn-sm btn-primary-kit">Search</button>
+  {% if query %}<a href="{% url 'cms:pages' %}" class="btn btn-sm btn-ghost">Clear</a>{% endif %}
+</form>
+
+<div class="bg-white rounded-xl shadow-card overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="data-table">
+      <thead><tr><th>Title</th><th>URL</th><th>Status</th><th>Updated</th><th></th></tr></thead>
+      <tbody>
+        {% for page_obj in pages %}
+        <tr class="hover:bg-gray-50">
+          <td><div class="font-medium text-navy text-sm">{{ page_obj.title }}</div></td>
+          <td class="font-mono text-xs text-gray-500">/{{ page_obj.slug }}/</td>
+          <td>
+            {% if page_obj.status == 'published' %}<span class="status-active">Published</span>
+            {% elif page_obj.status == 'draft' %}<span class="status-pending">Draft</span>
+            {% else %}<span class="status-badge bg-gray-100 text-gray-600">{{ page_obj.get_status_display }}</span>{% endif %}
+          </td>
+          <td class="text-xs text-gray-500 whitespace-nowrap">{{ page_obj.updated_at|date:"d M Y" }}</td>
+          <td class="whitespace-nowrap">
+            <a href="{% url 'cms:page_edit' page_obj.pk %}" class="btn btn-xs btn-secondary-kit">Edit</a>
+            {% if page_obj.status == 'published' %}
+            <a href="/{{ page_obj.slug }}/" target="_blank" class="btn btn-xs btn-ghost">View ↗</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-gray-500 py-10 text-sm">No pages found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if page_obj.has_other_pages %}
+  <div class="flex items-center justify-between px-4 py-3 border-t border-gray-100 text-sm">
+    <span class="text-gray-500">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    <div class="flex gap-2">
+      {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}" class="btn btn-xs btn-ghost">← Previous</a>{% endif %}
+      {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}" class="btn btn-xs btn-ghost">Next →</a>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

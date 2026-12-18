@@ -1,0 +1,60 @@
+{% extends "cms/base.html" %}
+{% block title %}FAQs{% endblock %}
+{% block breadcrumb %}<span class="text-gray-400 mx-1">/</span> FAQs{% endblock %}
+
+{% block cms_content %}
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-bold text-navy">FAQs</h1>
+</div>
+
+<!-- Add FAQ form -->
+<div class="bg-white rounded-xl shadow-card p-5 mb-6" x-data="{ open: false }">
+  <button @click="open = !open" class="btn btn-sm btn-primary-kit">+ Add FAQ</button>
+  <div x-show="open" x-transition class="mt-4 space-y-3">
+    <form method="post" class="space-y-3">
+      {% csrf_token %}<input type="hidden" name="action" value="create" />
+      <div>
+        <label class="form-label text-xs">Category</label>
+        <select name="category" class="select select-bordered select-sm w-full">
+          {% for cat in categories %}<option value="{{ cat.pk }}">{{ cat.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div><label class="form-label text-xs">Question</label><input type="text" name="question" class="input input-bordered input-sm w-full" required /></div>
+      <div><label class="form-label text-xs">Answer</label><textarea name="answer" rows="3" class="textarea textarea-bordered w-full text-sm" required></textarea></div>
+      <button type="submit" class="btn btn-sm btn-primary-kit">Add FAQ</button>
+    </form>
+  </div>
+</div>
+
+{% for category in categories %}
+{% if category.faqs.all %}
+<div class="bg-white rounded-xl shadow-card overflow-hidden mb-4">
+  <div class="px-5 py-3 bg-brand-bg border-b border-gray-100">
+    <h2 class="font-semibold text-navy text-sm">{{ category.name }}</h2>
+  </div>
+  <ul class="divide-y divide-gray-100">
+    {% for faq in category.faqs.all %}
+    <li class="px-5 py-3 flex items-start justify-between gap-3">
+      <div class="min-w-0 flex-1">
+        <div class="text-sm font-medium text-navy">{{ faq.question }}</div>
+        <div class="text-xs text-gray-500 mt-0.5 line-clamp-2">{{ faq.answer|truncatechars:100 }}</div>
+        <div class="flex gap-2 mt-1">
+          {% if faq.is_featured %}<span class="badge badge-xs bg-gold/20 text-gold">Featured</span>{% endif %}
+          {% if faq.is_published %}<span class="badge badge-xs bg-green-100 text-green-700">Published</span>{% else %}<span class="badge badge-xs bg-gray-100 text-gray-500">Hidden</span>{% endif %}
+        </div>
+      </div>
+      <div class="flex gap-1 flex-shrink-0">
+        <form method="post"><{% csrf_token %}<input type="hidden" name="action" value="toggle" /><input type="hidden" name="pk" value="{{ faq.pk }}" />
+          <button class="btn btn-xs btn-ghost {% if faq.is_published %}text-orange-600{% else %}text-green-600{% endif %}">{{ faq.is_published|yesno:"Hide,Show" }}</button></form>
+        <form method="post"><{% csrf_token %}<input type="hidden" name="action" value="feature" /><input type="hidden" name="pk" value="{{ faq.pk }}" />
+          <button class="btn btn-xs btn-ghost {% if faq.is_featured %}text-gray-400{% else %}text-gold{% endif %}">{{ faq.is_featured|yesno:"Unfeature,Feature" }}</button></form>
+        <form method="post" onsubmit="return confirm('Delete this FAQ?')"><{% csrf_token %}<input type="hidden" name="action" value="delete" /><input type="hidden" name="pk" value="{{ faq.pk }}" />
+          <button class="btn btn-xs btn-ghost text-red-600">Del</button></form>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+{% endfor %}
+{% endblock %}

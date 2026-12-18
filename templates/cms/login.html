@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="kitalecapital">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CMS Login | Kitale Capital</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'main.css' %}" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body class="bg-brand-bg min-h-screen flex items-center justify-center p-4">
+  <div class="w-full max-w-md">
+    <div class="text-center mb-8">
+      <div class="inline-flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 bg-navy rounded-xl flex items-center justify-center">
+          <span class="text-gold font-bold">KC</span>
+        </div>
+        <span class="text-navy font-bold text-xl">Kitale Capital</span>
+      </div>
+      <h1 class="text-navy font-semibold text-lg">CMS Dashboard</h1>
+      <p class="text-gray-500 text-sm mt-1">Website content management — authorised editors only.</p>
+    </div>
+    <div class="bg-white rounded-2xl shadow-card p-8">
+      {% if messages %}{% for message in messages %}<div class="alert-error mb-4">{{ message }}</div>{% endfor %}{% endif %}
+      <form method="post" class="space-y-4">
+        {% csrf_token %}
+        <div>
+          <label class="form-label" for="id_email">Email</label>
+          <input type="email" name="email" id="id_email" required autofocus class="input input-bordered w-full" autocomplete="email" />
+        </div>
+        <div>
+          <label class="form-label" for="id_password">Password</label>
+          <input type="password" name="password" id="id_password" required class="input input-bordered w-full" autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn-primary-kit btn w-full">Sign In to CMS</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

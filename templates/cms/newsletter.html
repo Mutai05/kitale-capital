@@ -1,0 +1,60 @@
+{% extends "cms/base.html" %}
+
+{% block title %}Newsletter Subscribers{% endblock %}
+{% block breadcrumb %}<span class="text-gray-400 mx-1">/</span> Newsletter{% endblock %}
+
+{% block cms_content %}
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+  <div>
+    <h1 class="text-2xl font-bold text-navy">Newsletter Subscribers</h1>
+    <p class="text-sm text-gray-500 mt-1">{{ active }} active · {{ total }} total</p>
+  </div>
+  <a href="?export=1{% if query %}&q={{ query }}{% endif %}" class="btn btn-sm btn-secondary-kit">Export CSV</a>
+</div>
+
+<form method="get" class="flex gap-2 mb-5">
+  <input type="text" name="q" value="{{ query }}" placeholder="Search email or name…" class="input input-bordered input-sm flex-1" />
+  <button class="btn btn-sm btn-primary-kit">Search</button>
+  {% if query %}<a href="{% url 'cms:newsletter' %}" class="btn btn-sm btn-ghost">Clear</a>{% endif %}
+</form>
+
+<div class="bg-white rounded-xl shadow-card overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="data-table">
+      <thead><tr><th>Email</th><th>Name</th><th>Status</th><th>Subscribed</th><th></th></tr></thead>
+      <tbody>
+        {% for sub in subscribers %}
+        <tr class="hover:bg-gray-50 {% if not sub.is_active %}opacity-60{% endif %}">
+          <td class="font-medium text-sm text-navy">{{ sub.email }}</td>
+          <td class="text-sm text-gray-600">{{ sub.name|default:"—" }}</td>
+          <td>{% if sub.is_active %}<span class="status-active">Active</span>{% else %}<span class="status-closed">Unsubscribed</span>{% endif %}</td>
+          <td class="text-xs text-gray-500 whitespace-nowrap">{{ sub.subscribed_at|date:"d M Y" }}</td>
+          <td class="whitespace-nowrap">
+            {% if sub.is_active %}
+            <form method="post" class="inline"><{% csrf_token %}<input type="hidden" name="action" value="unsubscribe" /><input type="hidden" name="pk" value="{{ sub.pk }}" />
+              <button class="btn btn-xs btn-ghost text-orange-500">Unsubscribe</button></form>
+            {% else %}
+            <form method="post" class="inline"><{% csrf_token %}<input type="hidden" name="action" value="resubscribe" /><input type="hidden" name="pk" value="{{ sub.pk }}" />
+              <button class="btn btn-xs btn-ghost text-green-600">Resubscribe</button></form>
+            {% endif %}
+            <form method="post" class="inline" onsubmit="return confirm('Delete permanently?')"><{% csrf_token %}<input type="hidden" name="action" value="delete" /><input type="hidden" name="pk" value="{{ sub.pk }}" />
+              <button class="btn btn-xs btn-ghost text-red-600">Delete</button></form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-gray-500 py-10">No subscribers found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if page_obj.has_other_pages %}
+  <div class="flex items-center justify-between px-4 py-3 border-t border-gray-100 text-sm">
+    <span class="text-gray-500">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    <div class="flex gap-2">
+      {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}" class="btn btn-xs btn-ghost">← Prev</a>{% endif %}
+      {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}" class="btn btn-xs btn-ghost">Next →</a>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

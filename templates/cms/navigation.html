@@ -1,0 +1,51 @@
+{% extends "cms/base.html" %}
+{% block title %}Navigation Menus{% endblock %}
+{% block breadcrumb %}<span class="text-gray-400 mx-1">/</span> Navigation{% endblock %}
+
+{% block cms_content %}
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-bold text-navy">Navigation Menus</h1>
+</div>
+
+<div class="space-y-4 mb-8">
+  {% for menu in menus %}
+  <div class="bg-white rounded-xl shadow-card p-5 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <div class="font-semibold text-navy">{{ menu.name }}</div>
+      <div class="text-xs text-gray-500 mt-0.5">{{ menu.get_location_display }} · {{ menu.items.count }} items</div>
+    </div>
+    <div class="flex gap-2 items-center">
+      <span class="text-xs {% if menu.is_active %}text-green-600 font-semibold{% else %}text-gray-400{% endif %}">
+        {{ menu.is_active|yesno:"Active,Inactive" }}
+      </span>
+      <a href="{% url 'cms:navigation_items' menu.pk %}" class="btn btn-xs btn-secondary-kit">Manage Items</a>
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="toggle_menu" /><input type="hidden" name="menu_id" value="{{ menu.pk }}" />
+        <button class="btn btn-xs btn-ghost {% if menu.is_active %}text-red-500{% else %}text-green-600{% endif %}">
+          {{ menu.is_active|yesno:"Disable,Enable" }}
+        </button>
+      </form>
+    </div>
+  </div>
+  {% empty %}
+  <div class="bg-white rounded-xl shadow-card p-6 text-center text-gray-500 text-sm">No navigation menus yet.</div>
+  {% endfor %}
+</div>
+
+<!-- Create menu -->
+<div class="bg-white rounded-xl shadow-card p-5" x-data="{ open: false }">
+  <button @click="open = !open" class="btn btn-sm btn-primary-kit">+ Create Menu</button>
+  <div x-show="open" x-transition class="mt-4">
+    <form method="post" class="flex flex-wrap gap-3 items-end">
+      {% csrf_token %}<input type="hidden" name="action" value="create_menu" />
+      <div><label class="form-label text-xs">Menu Name</label><input type="text" name="name" class="input input-bordered input-sm w-full" placeholder="e.g. Main Navigation" required /></div>
+      <div>
+        <label class="form-label text-xs">Location</label>
+        <select name="location" class="select select-bordered select-sm">
+          {% for val, label in location_choices %}<option value="{{ val }}">{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-sm btn-primary-kit">Create</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

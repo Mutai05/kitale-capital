@@ -1,0 +1,49 @@
+{% extends "cms/base.html" %}
+{% block title %}Banners{% endblock %}
+{% block breadcrumb %}<span class="text-gray-400 mx-1">/</span> Banners{% endblock %}
+
+{% block cms_content %}
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-bold text-navy">Banners</h1>
+</div>
+
+<!-- Create form -->
+<div class="bg-white rounded-xl shadow-card p-5 mb-6" x-data="{ open: false }">
+  <button @click="open = !open" class="btn btn-sm btn-primary-kit">+ Add Banner</button>
+  <div x-show="open" x-transition class="mt-4">
+    <form method="post" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {% csrf_token %}<input type="hidden" name="action" value="create" />
+      <div><label class="form-label text-xs">Banner name (internal)</label><input type="text" name="name" class="input input-bordered input-sm w-full" required /></div>
+      <div><label class="form-label text-xs">Heading</label><input type="text" name="heading" class="input input-bordered input-sm w-full" /></div>
+      <div><label class="form-label text-xs">CTA Label</label><input type="text" name="cta_label" class="input input-bordered input-sm w-full" /></div>
+      <div><label class="form-label text-xs">CTA URL</label><input type="text" name="cta_url" class="input input-bordered input-sm w-full" /></div>
+      <div><label class="form-label text-xs">Desktop Image</label><input type="file" name="desktop_image" class="file-input file-input-bordered file-input-sm w-full" /></div>
+      <div><label class="form-label text-xs">Mobile Image</label><input type="file" name="mobile_image" class="file-input file-input-bordered file-input-sm w-full" /></div>
+      <div class="md:col-span-2"><button type="submit" class="btn btn-sm btn-primary-kit">Create Banner</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="space-y-3">
+  {% for banner in banners %}
+  <div class="bg-white rounded-xl shadow-card p-4 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-4 min-w-0">
+      {% if banner.desktop_image %}<img src="{{ banner.desktop_image.url }}" alt="{{ banner.name }}" class="h-14 w-24 rounded object-cover flex-shrink-0" />{% endif %}
+      <div class="min-w-0">
+        <div class="font-semibold text-navy text-sm">{{ banner.name }}</div>
+        {% if banner.heading %}<div class="text-xs text-gray-500 truncate">{{ banner.heading }}</div>{% endif %}
+        {% if banner.cta_label %}<div class="text-xs text-brand-blue">{{ banner.cta_label }} → {{ banner.cta_url }}</div>{% endif %}
+      </div>
+    </div>
+    <div class="flex items-center gap-2 flex-shrink-0">
+      <span class="text-xs {% if banner.is_active %}text-green-600 font-semibold{% else %}text-gray-400{% endif %}">{{ banner.is_active|yesno:"Active,Inactive" }}</span>
+      <form method="post" class="inline"><{% csrf_token %}<input type="hidden" name="action" value="toggle" /><input type="hidden" name="pk" value="{{ banner.pk }}" />
+        <button class="btn btn-xs {% if banner.is_active %}btn-ghost text-red-500{% else %}btn-ghost text-green-600{% endif %}">{{ banner.is_active|yesno:"Disable,Enable" }}</button></form>
+      <form method="post" class="inline" onsubmit="return confirm('Delete this banner?')">{% csrf_token %}<input type="hidden" name="action" value="delete" /><input type="hidden" name="pk" value="{{ banner.pk }}" />
+        <button class="btn btn-xs btn-ghost text-red-600">Delete</button></form>
+    </div>
+  </div>
+  {% empty %}<div class="text-sm text-gray-500 text-center py-10">No banners yet.</div>
+  {% endfor %}
+</div>
+{% endblock %}

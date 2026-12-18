@@ -1,0 +1,93 @@
+{% extends "cms/base.html" %}
+
+{% block title %}Homepage Sections{% endblock %}
+{% block breadcrumb %}<span class="text-gray-400 mx-1">/</span> Homepage Sections{% endblock %}
+
+{% block cms_content %}
+<div class="flex items-center justify-between mb-6">
+  <div>
+    <h1 class="text-2xl font-bold text-navy">Homepage Sections</h1>
+    <p class="text-sm text-gray-500 mt-1">Enable, disable, and edit each homepage section independently.</p>
+  </div>
+  <a href="/" target="_blank" class="btn btn-sm btn-ghost">Preview Homepage ↗</a>
+</div>
+
+<div class="space-y-4">
+  {% for section in sections %}
+  <div class="bg-white rounded-xl shadow-card overflow-hidden" x-data="{ editing: false }">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+      <div class="flex items-center gap-3">
+        <div class="w-2 h-8 rounded-full {% if section.is_enabled %}bg-green-500{% else %}bg-gray-300{% endif %}"></div>
+        <div>
+          <div class="font-semibold text-navy text-sm">{{ section.get_key_display }}</div>
+          <div class="text-xs text-gray-400 font-mono">{{ section.key }} · order {{ section.display_order }}</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-xs {% if section.is_enabled %}text-green-600 font-semibold{% else %}text-gray-400{% endif %}">
+          {% if section.is_enabled %}Enabled{% else %}Disabled{% endif %}
+        </span>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="section_key" value="{{ section.key }}" />
+          <input type="hidden" name="action" value="toggle" />
+          <button class="btn btn-xs btn-ghost {% if section.is_enabled %}text-red-500{% else %}text-green-600{% endif %}">
+            {% if section.is_enabled %}Disable{% else %}Enable{% endif %}
+          </button>
+        </form>
+        <button @click="editing = !editing" class="btn btn-xs btn-secondary-kit">
+          <span x-text="editing ? 'Cancel' : 'Edit Content'"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Edit form -->
+    <div x-show="editing" x-transition class="px-5 py-5">
+      <form method="post" class="space-y-4">
+        {% csrf_token %}
+        <input type="hidden" name="section_key" value="{{ section.key }}" />
+        <input type="hidden" name="action" value="save" />
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="form-label text-xs">Heading</label>
+            <input type="text" name="heading" value="{{ section.heading }}" class="input input-bordered input-sm w-full" />
+          </div>
+          <div>
+            <label class="form-label text-xs">Sub-heading</label>
+            <input type="text" name="subheading" value="{{ section.subheading }}" class="input input-bordered input-sm w-full" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="form-label text-xs">Body text</label>
+            <textarea name="body" rows="3" class="textarea textarea-bordered w-full text-sm">{{ section.body }}</textarea>
+          </div>
+          <div>
+            <label class="form-label text-xs">CTA label</label>
+            <input type="text" name="cta_label" value="{{ section.cta_label }}" class="input input-bordered input-sm w-full" />
+          </div>
+          <div>
+            <label class="form-label text-xs">CTA URL</label>
+            <input type="text" name="cta_url" value="{{ section.cta_url }}" class="input input-bordered input-sm w-full" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" @click="editing = false" class="btn btn-xs btn-ghost">Cancel</button>
+          <button type="submit" class="btn btn-xs btn-primary-kit">Save Changes</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Current content preview -->
+    {% if not section.heading and not section.subheading %}
+    <div class="px-5 py-3 text-xs text-gray-400 italic">No custom content set — the homepage template uses its own defaults for this section.</div>
+    {% else %}
+    <div class="px-5 py-3 text-sm text-gray-600" x-show="!editing">
+      {% if section.heading %}<span class="font-semibold text-navy">{{ section.heading }}</span> {% endif %}
+      {% if section.subheading %}<span class="text-gray-500">— {{ section.subheading }}</span>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+  {% empty %}
+  <p class="text-sm text-gray-500">No homepage sections configured. Run the seed script to create them.</p>
+  {% endfor %}
+</div>
+{% endblock %}

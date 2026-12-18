@@ -1,0 +1,99 @@
+{% extends "cms/base.html" %}
+{% load widget_tweaks %}
+
+{% block title %}{% if article %}Edit — {{ article.title }}{% else %}New Article{% endif %}{% endblock %}
+{% block breadcrumb %}
+  <span class="text-gray-400 mx-1">/</span>
+  <a href="{% url 'cms:articles' %}" class="hover:text-navy">News &amp; Updates</a>
+  <span class="text-gray-400 mx-1">/</span> {% if article %}{{ article.title|truncatechars:30 }}{% else %}New Article{% endif %}
+{% endblock %}
+
+{% block cms_content %}
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+  <h1 class="text-2xl font-bold text-navy">{% if article %}Edit Article{% else %}New Article{% endif %}</h1>
+  {% if article %}
+  <div class="flex gap-2 items-center">
+    {% if article.status == 'published' %}
+    <span class="status-active">Published</span>
+    <a href="{{ article.get_absolute_url }}" target="_blank" class="btn btn-xs btn-ghost">View ↗</a>
+    {% elif article.status == 'draft' %}
+    <span class="status-badge bg-gray-100 text-gray-600">Draft</span>
+    {% else %}
+    <span class="status-pending">{{ article.get_status_display }}</span>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<form method="post" enctype="multipart/form-data"
+      action="{% if article %}{% url 'cms:article_edit' article.pk %}{% else %}{% url 'cms:article_create' %}{% endif %}"
+      class="space-y-5" novalidate>
+  {% csrf_token %}
+
+  <!-- Core fields -->
+  <div class="bg-white rounded-xl shadow-card p-5">
+    <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-4">Article</h2>
+    <div class="space-y-4">
+      <div>
+        <label class="form-label">Title <span class="text-red-500">*</span></label>
+        <input type="text" name="title" value="{{ article.title|default:'' }}" class="input input-bordered w-full" required />
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="form-label">Category</label>
+          <select name="category" class="select select-bordered w-full">
+            {% for cat in categories %}
+            <option value="{{ cat.pk }}" {% if article and article.category_id == cat.pk %}selected{% endif %}>{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="form-label">Featured Image</label>
+          <input type="file" name="featured_image" class="file-input file-input-bordered file-input-sm w-full" />
+          {% if article and article.featured_image %}
+          <div class="mt-2"><img src="{{ article.featured_image.url }}" class="h-16 rounded object-cover" /></div>
+          {% endif %}
+        </div>
+      </div>
+      <div>
+        <label class="form-label">Summary <span class="text-gray-400 text-xs">(shown on listing pages)</span></label>
+        <textarea name="summary" rows="2" class="textarea textarea-bordered w-full">{{ article.summary|default:'' }}</textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Article body -->
+  <div class="bg-white rounded-xl shadow-card p-5">
+    <label class="form-label mb-3 block">Article Body</label>
+    <textarea name="content" rows="20" class="textarea textarea-bordered w-full font-mono text-sm"
+              placeholder="Write article content here. Use blank lines between paragraphs.">{{ article.content|default:'' }}</textarea>
+    <p class="form-hint">Plain text. Leave a blank line between paragraphs. A rich-text editor can replace this textarea in a future update.</p>
+  </div>
+
+  <!-- SEO -->
+  <div class="bg-white rounded-xl shadow-card p-5">
+    <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-4">SEO</h2>
+    <div class="space-y-3">
+      <div>
+        <label class="form-label">Meta Title <span class="text-gray-400 text-xs">(optional — defaults to article title)</span></label>
+        <input type="text" name="meta_title" value="{{ article.meta_title|default:'' }}" class="input input-bordered w-full input-sm" maxlength="200" />
+      </div>
+      <div>
+        <label class="form-label">Meta Description</label>
+        <textarea name="meta_description" rows="2" class="textarea textarea-bordered w-full text-sm">{{ article.meta_description|default:'' }}</textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="flex flex-wrap justify-end gap-2">
+    <a href="{% url 'cms:articles' %}" class="btn btn-ghost">Cancel</a>
+    <button type="submit" name="action" value="save" class="btn-secondary-kit btn">Save Draft</button>
+    {% if not article or article.status != 'published' %}
+    <button type="submit" name="action" value="publish" class="btn-primary-kit btn">Publish</button>
+    {% else %}
+    <button type="submit" name="action" value="save" class="btn-primary-kit btn">Save Changes</button>
+    {% endif %}
+  </div>
+</form>
+{% endblock %}

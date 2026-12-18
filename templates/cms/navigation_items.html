@@ -1,0 +1,83 @@
+{% extends "cms/base.html" %}
+{% block title %}{{ menu.name }} — Items{% endblock %}
+{% block breadcrumb %}
+  <span class="text-gray-400 mx-1">/</span>
+  <a href="{% url 'cms:navigation' %}" class="hover:text-navy">Navigation</a>
+  <span class="text-gray-400 mx-1">/</span> {{ menu.name }}
+{% endblock %}
+
+{% block cms_content %}
+<div class="flex items-center justify-between mb-6">
+  <div>
+    <h1 class="text-2xl font-bold text-navy">{{ menu.name }}</h1>
+    <p class="text-sm text-gray-500 mt-1">{{ menu.get_location_display }}</p>
+  </div>
+  <a href="{% url 'cms:navigation' %}" class="btn btn-ghost btn-sm">← All Menus</a>
+</div>
+
+<div class="bg-white rounded-xl shadow-card overflow-hidden mb-6">
+  <div class="px-5 py-3 border-b border-gray-100 bg-brand-bg text-xs font-semibold text-gray-500 uppercase tracking-wider">Menu Items</div>
+  {% if top_items %}
+  <ul class="divide-y divide-gray-100">
+    {% for item in top_items %}
+    <li class="px-5 py-3 {% if not item.is_active %}opacity-60{% endif %}">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="font-medium text-navy text-sm">{{ item.label }}</span>
+          {% if item.url %}<span class="font-mono text-xs text-gray-400">{{ item.url }}</span>{% endif %}
+          <span class="badge badge-xs {% if item.is_active %}bg-green-100 text-green-700{% else %}bg-gray-100 text-gray-500{% endif %}">{{ item.is_active|yesno:"Active,Hidden" }}</span>
+          <span class="badge badge-xs bg-navy/10 text-navy">order {{ item.display_order }}</span>
+        </div>
+        <div class="flex gap-1">
+          <form method="post"><{% csrf_token %}<input type="hidden" name="action" value="toggle_item" /><input type="hidden" name="item_id" value="{{ item.pk }}" />
+            <button class="btn btn-xs btn-ghost {% if item.is_active %}text-orange-500{% else %}text-green-600{% endif %}">{{ item.is_active|yesno:"Hide,Show" }}</button></form>
+          <form method="post" onsubmit="return confirm('Delete this item and all its children?')"><{% csrf_token %}<input type="hidden" name="action" value="delete_item" /><input type="hidden" name="item_id" value="{{ item.pk }}" />
+            <button class="btn btn-xs btn-ghost text-red-600">Delete</button></form>
+        </div>
+      </div>
+      {% if item.children.all %}
+      <ul class="mt-2 ml-6 space-y-1">
+        {% for child in item.children.all %}
+        <li class="flex flex-wrap items-center justify-between gap-2 py-1 {% if not child.is_active %}opacity-60{% endif %}">
+          <div class="flex items-center gap-2">
+            <span class="text-gray-400 text-xs">↳</span>
+            <span class="text-sm text-gray-700">{{ child.label }}</span>
+            {% if child.url %}<span class="font-mono text-xs text-gray-400">{{ child.url }}</span>{% endif %}
+          </div>
+          <div class="flex gap-1">
+            <form method="post"><{% csrf_token %}<input type="hidden" name="action" value="toggle_item" /><input type="hidden" name="item_id" value="{{ child.pk }}" />
+              <button class="btn btn-xs btn-ghost text-xs {% if child.is_active %}text-orange-500{% else %}text-green-600{% endif %}">{{ child.is_active|yesno:"Hide,Show" }}</button></form>
+            <form method="post"><{% csrf_token %}<input type="hidden" name="action" value="delete_item" /><input type="hidden" name="item_id" value="{{ child.pk }}" />
+              <button class="btn btn-xs btn-ghost text-red-600 text-xs">Delete</button></form>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="px-5 py-6 text-sm text-gray-500 text-center">No items yet. Add one below.</div>
+  {% endif %}
+</div>
+
+<!-- Add item form -->
+<div class="bg-white rounded-xl shadow-card p-5">
+  <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-4">Add Navigation Item</h2>
+  <form method="post" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 items-end">
+    {% csrf_token %}<input type="hidden" name="action" value="add_item" />
+    <div class="sm:col-span-1"><label class="form-label text-xs">Label <span class="text-red-500">*</span></label><input type="text" name="label" class="input input-bordered input-sm w-full" placeholder="e.g. About Us" required /></div>
+    <div class="sm:col-span-2"><label class="form-label text-xs">URL</label><input type="text" name="url" class="input input-bordered input-sm w-full" placeholder="/about/" /></div>
+    <div>
+      <label class="form-label text-xs">Parent (dropdown child)</label>
+      <select name="parent_id" class="select select-bordered select-sm w-full">
+        <option value="">Top-level item</option>
+        {% for item in top_items %}<option value="{{ item.pk }}">{{ item.label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div><label class="form-label text-xs">Order</label><input type="number" name="display_order" value="0" min="0" class="input input-bordered input-sm w-full" /></div>
+    <div class="sm:col-span-2 md:col-span-5 flex justify-end"><button type="submit" class="btn btn-sm btn-primary-kit">Add Item</button></div>
+  </form>
+</div>
+{% endblock %}

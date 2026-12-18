@@ -1,0 +1,67 @@
+{% extends "cms/base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block cms_content %}
+<div class="mb-6">
+  <h1 class="text-2xl font-bold text-navy">Website Overview</h1>
+  <p class="text-gray-500 text-sm mt-1">Welcome back, {{ request.user.first_name }}. Here is the state of your website content.</p>
+</div>
+
+<!-- KPI cards -->
+<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
+  <div class="kpi-card"><div class="kpi-value text-green-600">{{ published_pages }}</div><div class="kpi-label">Published Pages</div></div>
+  <div class="kpi-card border-l-4 border-yellow-500"><div class="kpi-value text-yellow-600">{{ draft_pages }}</div><div class="kpi-label">Draft Pages</div></div>
+  <div class="kpi-card"><div class="kpi-value text-brand-blue">{{ published_articles }}</div><div class="kpi-label">Published Articles</div></div>
+  <div class="kpi-card border-l-4 border-yellow-500"><div class="kpi-value text-yellow-600">{{ draft_articles }}</div><div class="kpi-label">Draft Articles</div></div>
+  <div class="kpi-card border-l-4 border-purple-500"><div class="kpi-value text-purple-600">{{ pending_articles }}</div><div class="kpi-label">Pending Review</div></div>
+  <div class="kpi-card"><div class="kpi-value text-gold">{{ active_banners }}</div><div class="kpi-label">Active Banners</div></div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <!-- Recent pages -->
+  <div class="bg-white rounded-xl shadow-card overflow-hidden">
+    <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+      <h2 class="font-semibold text-navy text-sm">Recently Updated Pages</h2>
+      <a href="{% url 'cms:pages' %}" class="text-xs text-brand-blue hover:underline">Manage pages →</a>
+    </div>
+    <ul class="divide-y divide-gray-100">
+      {% for page_obj in recent_pages %}
+      <li class="px-5 py-3 flex items-center justify-between hover:bg-gray-50">
+        <div class="min-w-0">
+          <div class="text-sm font-medium text-navy truncate">{{ page_obj.title }}</div>
+          <div class="text-xs text-gray-400">/{{ page_obj.slug }}/ · updated {{ page_obj.updated_at|date:"d M Y" }}</div>
+        </div>
+        {% if page_obj.status == 'published' %}<span class="status-active">Published</span>
+        {% else %}<span class="status-pending">Draft</span>{% endif %}
+      </li>
+      {% empty %}
+      <li class="px-5 py-6 text-sm text-gray-500 text-center">No pages yet.</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <!-- Recent articles -->
+  <div class="bg-white rounded-xl shadow-card overflow-hidden">
+    <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+      <h2 class="font-semibold text-navy text-sm">Recently Updated Articles</h2>
+      <a href="{% url 'cms:articles' %}" class="text-xs text-brand-blue hover:underline">Manage news →</a>
+    </div>
+    <ul class="divide-y divide-gray-100">
+      {% for article in recent_articles %}
+      <li class="px-5 py-3 flex items-center justify-between hover:bg-gray-50">
+        <div class="min-w-0">
+          <div class="text-sm font-medium text-navy truncate">{{ article.title }}</div>
+          <div class="text-xs text-gray-400">{{ article.category.name }} · updated {{ article.updated_at|date:"d M Y" }}</div>
+        </div>
+        {% if article.status == 'published' %}<span class="status-active">Published</span>
+        {% elif article.status == 'pending_review' %}<span class="status-pending">Pending Review</span>
+        {% else %}<span class="status-badge bg-gray-100 text-gray-600">Draft</span>{% endif %}
+      </li>
+      {% empty %}
+      <li class="px-5 py-6 text-sm text-gray-500 text-center">No articles yet.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

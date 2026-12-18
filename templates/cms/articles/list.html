@@ -1,0 +1,65 @@
+{% extends "cms/base.html" %}
+
+{% block title %}News & Updates{% endblock %}
+{% block breadcrumb %}<span class="text-gray-400 mx-1">/</span> News & Updates{% endblock %}
+
+{% block cms_content %}
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+  <div>
+    <h1 class="text-2xl font-bold text-navy">News &amp; Updates</h1>
+    <p class="text-sm text-gray-500 mt-1">{{ articles|length }} article{% if articles|length != 1 %}s{% endif %}</p>
+  </div>
+  <a href="{% url 'cms:article_create' %}" class="btn btn-primary-kit btn-sm">
+    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+    New Article
+  </a>
+</div>
+
+<div class="flex flex-wrap gap-2 mb-5 overflow-x-auto pb-1">
+  <a href="{% url 'cms:articles' %}" class="btn btn-xs {% if not status_filter %}btn-primary-kit{% else %}btn-ghost{% endif %}">All</a>
+  {% for val, label in status_choices %}
+  <a href="?status={{ val }}" class="btn btn-xs {% if status_filter == val %}btn-primary-kit{% else %}btn-ghost{% endif %}">{{ label }}</a>
+  {% endfor %}
+</div>
+
+<div class="bg-white rounded-xl shadow-card overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="data-table">
+      <thead><tr><th>Title</th><th>Category</th><th>Status</th><th>Published</th><th>Updated</th><th class="text-right">Actions</th></tr></thead>
+      <tbody>
+        {% for article in articles %}
+        <tr class="hover:bg-gray-50">
+          <td><div class="font-medium text-navy text-sm max-w-xs truncate">{{ article.title }}</div></td>
+          <td><span class="badge badge-sm bg-navy/10 text-navy border-navy/20">{{ article.category.name }}</span></td>
+          <td>
+            {% if article.status == 'published' %}<span class="status-active">Published</span>
+            {% elif article.status == 'pending_review' %}<span class="status-pending">Pending Review</span>
+            {% elif article.status == 'archived' %}<span class="status-closed">Archived</span>
+            {% else %}<span class="status-badge bg-gray-100 text-gray-600">Draft</span>{% endif %}
+          </td>
+          <td class="text-xs text-gray-500 whitespace-nowrap">{{ article.published_at|date:"d M Y"|default:"—" }}</td>
+          <td class="text-xs text-gray-500 whitespace-nowrap">{{ article.updated_at|date:"d M Y" }}</td>
+          <td class="text-right whitespace-nowrap">
+            <form method="post" class="inline-flex gap-2 items-center">
+              {% csrf_token %}
+              <select name="status" class="select select-bordered select-xs">
+                {% for val, label in status_choices %}
+                <option value="{{ val }}" {% if article.status == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" formaction="{% url 'cms:article_publish' article.pk %}" class="btn btn-xs btn-primary-kit">Set</button>
+            </form>
+            {% if article.status == 'published' %}
+            <a href="{{ article.get_absolute_url }}" target="_blank" class="btn btn-xs btn-ghost">View ↗</a>
+            {% endif %}
+            <a href="{% url 'cms:article_edit' article.pk %}" class="btn btn-xs btn-secondary-kit">Edit</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-gray-500 py-10 text-sm">No articles yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

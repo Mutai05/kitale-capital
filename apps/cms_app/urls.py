@@ -1,0 +1,27 @@
+from django.urls import path
+from . import views
+
+app_name = "cms"
+
+urlpatterns = [
+    path("login/", views.cms_login, name="login"),
+    path("logout/", views.cms_logout, name="logout"),
+    path("", views.cms_dashboard, name="dashboard"),
+
+    # Pages
+    path("pages/", views.cms_pages, name="pages"),
+    path("pages/<int:pk>/", views.cms_page_edit, name="page_edit"),
+
+    # Articles
+    path("news/", views.cms_articles, name="articles"),
+    path("news/<int:pk>/status/", views.cms_article_publish, name="article_publish"),
+    path("news/<int:pk>/edit/", views.cms_article_edit, name="article_edit"),
+    path("news/new/", views.cms_article_create, name="article_create"),
+    path("homepage/", views.cms_homepage, name="homepage"),
+    path("navigation/", views.cms_navigation, name="navigation"),
+    path("navigation/<int:pk>/items/", views.cms_navigation_items, name="navigation_items"),
+    path("banners/", views.cms_banners, name="banners"),
+    path("faqs/", views.cms_faqs, name="faqs"),
+    path("testimonials/", views.cms_testimonials, name="testimonials"),
+    path("newsletter/", views.cms_newsletter, name="newsletter"),
+]

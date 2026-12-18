@@ -1,0 +1,48 @@
+{% extends "cms/base.html" %}
+{% block title %}Testimonials{% endblock %}
+{% block breadcrumb %}<span class="text-gray-400 mx-1">/</span> Testimonials{% endblock %}
+
+{% block cms_content %}
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-bold text-navy">Testimonials</h1>
+</div>
+<div class="alert-info text-xs mb-6">
+  Testimonials are only published with written authorisation from the customer. Add a testimonial as inactive; enable it once you have confirmed consent.
+</div>
+
+<div class="bg-white rounded-xl shadow-card p-5 mb-6" x-data="{ open: false }">
+  <button @click="open = !open" class="btn btn-sm btn-primary-kit">+ Add Testimonial</button>
+  <div x-show="open" x-transition class="mt-4">
+    <form method="post" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {% csrf_token %}<input type="hidden" name="action" value="create" />
+      <div><label class="form-label text-xs">Customer Name</label><input type="text" name="name" class="input input-bordered input-sm w-full" required /></div>
+      <div><label class="form-label text-xs">Title / Role <span class="text-gray-400">(optional)</span></label><input type="text" name="title" class="input input-bordered input-sm w-full" /></div>
+      <div class="md:col-span-2"><label class="form-label text-xs">Testimonial content</label><textarea name="content" rows="3" class="textarea textarea-bordered w-full text-sm" required></textarea></div>
+      <div><label class="form-label text-xs">Photo <span class="text-gray-400">(optional)</span></label><input type="file" name="photo" class="file-input file-input-bordered file-input-sm w-full" /></div>
+      <div class="flex items-end"><button type="submit" class="btn btn-sm btn-primary-kit">Add (inactive)</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="space-y-3">
+  {% for t in testimonials %}
+  <div class="bg-white rounded-xl shadow-card p-4 flex flex-wrap items-center justify-between gap-3 {% if not t.is_active %}opacity-60{% endif %}">
+    <div class="flex items-center gap-3 min-w-0">
+      {% if t.photo %}<img src="{{ t.photo.url }}" class="w-10 h-10 rounded-full object-cover flex-shrink-0" />{% else %}<div class="w-10 h-10 rounded-full bg-navy/10 flex items-center justify-center flex-shrink-0"><span class="text-navy font-bold text-sm">{{ t.name|first }}</span></div>{% endif %}
+      <div class="min-w-0">
+        <div class="font-semibold text-navy text-sm">{{ t.name }}{% if t.title %} · <span class="text-gray-500 font-normal text-xs">{{ t.title }}</span>{% endif %}</div>
+        <div class="text-xs text-gray-600 mt-0.5 line-clamp-2">{{ t.content|truncatechars:100 }}</div>
+      </div>
+    </div>
+    <div class="flex gap-2 items-center flex-shrink-0">
+      <span class="text-xs {% if t.is_active %}text-green-600 font-semibold{% else %}text-gray-400{% endif %}">{{ t.is_active|yesno:"Active,Inactive" }}</span>
+      <form method="post"><{% csrf_token %}<input type="hidden" name="action" value="toggle" /><input type="hidden" name="pk" value="{{ t.pk }}" />
+        <button class="btn btn-xs btn-ghost {% if t.is_active %}text-red-500{% else %}text-green-600{% endif %}">{{ t.is_active|yesno:"Disable,Enable" }}</button></form>
+      <form method="post" onsubmit="return confirm('Delete this testimonial?')"><{% csrf_token %}<input type="hidden" name="action" value="delete" /><input type="hidden" name="pk" value="{{ t.pk }}" />
+        <button class="btn btn-xs btn-ghost text-red-600">Delete</button></form>
+    </div>
+  </div>
+  {% empty %}<div class="text-sm text-gray-500 text-center py-10">No testimonials yet.</div>
+  {% endfor %}
+</div>
+{% endblock %}

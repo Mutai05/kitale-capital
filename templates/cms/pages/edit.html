@@ -1,0 +1,76 @@
+{% extends "cms/base.html" %}
+
+{% block title %}Edit — {{ page_obj.title }}{% endblock %}
+{% block breadcrumb %}
+  <span class="text-gray-400 mx-1">/</span>
+  <a href="{% url 'cms:pages' %}" class="hover:text-navy">Pages</a>
+  <span class="text-gray-400 mx-1">/</span> {{ page_obj.title }}
+{% endblock %}
+
+{% block cms_content %}
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+  <div>
+    <h1 class="text-2xl font-bold text-navy">{{ page_obj.title }}</h1>
+    <p class="text-sm text-gray-500 mt-1 font-mono">/{{ page_obj.slug }}/</p>
+  </div>
+  <div class="flex gap-2 items-center">
+    {% if page_obj.status == 'published' %}
+    <span class="status-active">Published</span>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="unpublish" />
+      <button type="submit" class="btn btn-sm btn-ghost">Unpublish</button>
+    </form>
+    {% else %}
+    <span class="status-pending">Draft</span>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="publish" />
+      <button type="submit" class="btn btn-sm btn-primary-kit">Publish Page</button>
+    </form>
+    {% endif %}
+    <a href="/{{ page_obj.slug }}/" target="_blank" class="btn btn-sm btn-ghost">Preview ↗</a>
+  </div>
+</div>
+
+<form method="post" class="space-y-5 max-w-4xl">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="save" />
+
+  <div class="bg-white rounded-xl shadow-card p-5">
+    <label class="form-label" for="id_title">Page Title</label>
+    <input type="text" name="title" id="id_title" value="{{ page_obj.title }}" class="input input-bordered w-full" required />
+    <p class="form-hint">The slug (URL) stays fixed once the page exists.</p>
+  </div>
+
+  <div class="bg-white rounded-xl shadow-card p-5">
+    <label class="form-label" for="id_introduction">Introduction</label>
+    <textarea name="introduction" id="id_introduction" rows="2" class="textarea textarea-bordered w-full">{{ page_obj.introduction }}</textarea>
+    <p class="form-hint">Shown under the page heading.</p>
+  </div>
+
+  <div class="bg-white rounded-xl shadow-card p-5">
+    <label class="form-label" for="id_content">Main Content</label>
+    <textarea name="content" id="id_content" rows="16" class="textarea textarea-bordered w-full font-mono text-sm">{{ page_obj.content }}</textarea>
+    <p class="form-hint">Plain text with blank lines between paragraphs. Rich-text editor arrives in the next phase.</p>
+  </div>
+
+  <div class="bg-white rounded-xl shadow-card p-5">
+    <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-3">SEO</h2>
+    <div class="space-y-4">
+      <div>
+        <label class="form-label" for="id_meta_title">Meta Title</label>
+        <input type="text" name="meta_title" id="id_meta_title" value="{{ page_obj.meta_title }}" class="input input-bordered w-full" maxlength="200" />
+      </div>
+      <div>
+        <label class="form-label" for="id_meta_description">Meta Description</label>
+        <textarea name="meta_description" id="id_meta_description" rows="2" class="textarea textarea-bordered w-full">{{ page_obj.meta_description }}</textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex justify-end">
+    <button type="submit" class="btn-primary-kit btn">Save Changes</button>
+  </div>
+</form>
+{% endblock %}
