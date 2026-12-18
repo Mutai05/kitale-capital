@@ -1,0 +1,38 @@
+{% extends "portal/base.html" %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block portal_content %}
+<h1 class="text-2xl font-bold text-navy mb-6">My Profile</h1>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+  <!-- Account info -->
+  <div class="bg-white rounded-xl shadow-card p-5">
+    <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-4">Account Information</h2>
+    <dl class="space-y-3 text-sm">
+      <div class="flex justify-between"><dt class="text-gray-500">Full Name</dt><dd class="font-medium text-navy">{{ customer.get_full_name }}</dd></div>
+      <div class="flex justify-between"><dt class="text-gray-500">Phone</dt><dd class="font-medium text-navy">{{ account.phone }}</dd></div>
+      {% if customer.email %}<div class="flex justify-between"><dt class="text-gray-500">Email</dt><dd class="font-medium text-navy">{{ customer.email }}</dd></div>{% endif %}
+      <div class="flex justify-between"><dt class="text-gray-500">Customer Number</dt><dd class="font-mono text-xs font-medium text-navy">{{ customer.customer_number }}</dd></div>
+      <div class="flex justify-between"><dt class="text-gray-500">Account Since</dt><dd class="font-medium text-navy">{{ account.created_at|date:"d M Y" }}</dd></div>
+    </dl>
+  </div>
+
+  <!-- Change password -->
+  <div class="bg-white rounded-xl shadow-card p-5">
+    <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-4">Change Password</h2>
+    <form method="post" class="space-y-3" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="action" value="change_password" />
+      <div><label class="form-label text-xs">Current Password</label><input type="password" name="current_password" class="input input-bordered input-sm w-full" required /></div>
+      <div><label class="form-label text-xs">New Password</label><input type="password" name="new_password" class="input input-bordered input-sm w-full" required /></div>
+      <div><label class="form-label text-xs">Confirm New Password</label><input type="password" name="confirm_password" class="input input-bordered input-sm w-full" required /></div>
+      <button type="submit" class="btn btn-sm btn-primary-kit w-full">Update Password</button>
+    </form>
+  </div>
+</div>
+
+<div class="mt-5">
+  <a href="{% url 'portal:logout' %}" class="btn btn-ghost text-red-500">Sign Out</a>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "portal/base.html" %}
+
+{% block title %}New Support Request{% endblock %}
+
+{% block portal_content %}
+<div class="max-w-lg mx-auto">
+  <h1 class="text-2xl font-bold text-navy mb-6">New Support Request</h1>
+  <div class="bg-white rounded-xl shadow-card p-6">
+    <form method="post" class="space-y-4" novalidate>
+      {% csrf_token %}
+      <div>
+        <label class="form-label">Category</label>
+        <select name="category" class="select select-bordered w-full" required>
+          <option value="">Select a category</option>
+          {% for val, label in categories %}<option value="{{ val }}">{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="form-label">Subject</label>
+        <input type="text" name="subject" class="input input-bordered w-full" required placeholder="Brief subject" />
+      </div>
+      <div>
+        <label class="form-label">Description</label>
+        <textarea name="description" rows="5" class="textarea textarea-bordered w-full" required placeholder="Describe your issue or question in detail…"></textarea>
+      </div>
+      <div class="flex justify-end gap-2">
+        <a href="{% url 'portal:tickets' %}" class="btn btn-ghost">Cancel</a>
+        <button type="submit" class="btn-primary-kit btn">Submit Request</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

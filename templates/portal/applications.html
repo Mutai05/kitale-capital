@@ -1,0 +1,36 @@
+{% extends "portal/base.html" %}
+{% load humanize %}
+
+{% block title %}My Applications{% endblock %}
+
+{% block portal_content %}
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-bold text-navy">My Applications</h1>
+  <a href="{% url 'applications:start' %}" class="btn-primary-kit btn btn-sm">New Application</a>
+</div>
+
+<div class="space-y-3">
+  {% for app in applications %}
+  <a href="{% url 'portal:application_detail' app.reference %}"
+     class="bg-white rounded-xl shadow-card p-5 flex flex-wrap items-center justify-between gap-3 hover:shadow-card-hover transition-shadow block">
+    <div>
+      <div class="font-mono text-xs text-navy font-semibold mb-1">{{ app.reference }}</div>
+      <div class="font-semibold text-navy">{{ app.product.name|default:"Financing Enquiry" }}</div>
+      <div class="text-sm text-gray-500 mt-0.5">KES {{ app.requested_amount|floatformat:0|intcomma }} · {{ app.repayment_period }} months · {{ app.submitted_at|date:"d M Y" }}</div>
+      {% if app.preferred_branch %}<div class="text-xs text-gray-400 mt-0.5">{{ app.preferred_branch.name }}</div>{% endif %}
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="status-badge {% if app.status == 'new' %}status-new{% elif app.status == 'contacted' or app.status == 'under_review' %}status-pending{% elif app.status == 'approved' %}status-active{% elif app.status == 'declined' %}status-declined{% else %}bg-gray-100 text-gray-600{% endif %}">
+        {{ app.get_status_display }}
+      </span>
+      <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+    </div>
+  </a>
+  {% empty %}
+  <div class="bg-white rounded-xl shadow-card p-10 text-center">
+    <p class="text-gray-500 mb-4">You have no applications yet.</p>
+    <a href="{% url 'applications:start' %}" class="btn-primary-kit btn">Apply for Financing</a>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

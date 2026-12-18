@@ -1,0 +1,416 @@
+"""
+portal/views.py — Customer self-service portal.
+
+Authentication: phone number + password (OTP flow reserved for Phase 9
+SMS integration). Current auth is password-only after registration.
+"""
+
+import secrets
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
+from django.db import transaction
+from django.utils import timezone
+
+from apps.customers.models import Customer
+from apps.applications.models import LoanApplication, ApplicationActivity
+from apps.support.models import SupportTicket, SupportMessage
+from apps.core.services import generate_reference, get_client_ip
+from apps.core.ratelimit import rate_limit, rate_limit_response
+
+from .models import PortalAccount
+
+
+SESSION_KEY = "kc_portal_account"
+
+
+# ── Auth helpers ──────────────────────────────────────────────────────────────
+
+def _get_portal_account(request):
+    pk = request.session.get(SESSION_KEY)
+    if not pk:
+        return None
+    try:
+        return PortalAccount.objects.select_related("customer").get(pk=pk, status=PortalAccount.Status.ACTIVE)
+    except PortalAccount.DoesNotExist:
+        return None
+
+
+def _login_required_portal(request):
+    if _get_portal_account(request) is None:
+        return redirect("portal:login")
+    return None
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# REGISTRATION & AUTHENTICATION
+# ══════════════════════════════════════════════════════════════════════════════
+
+def portal_register(request):
+    """
+    Customer self-registration.
+    Matches the submitted phone number against an existing CRM Customer record.
+    If no CRM record exists the portal account cannot be created —
+    the customer must submit an application enquiry first.
+    """
+    if _get_portal_account(request):
+        return redirect("portal:dashboard")
+
+    if request.method == "POST":
+        if rate_limit(request, "portal_register", limit=5, window=300):
+            return rate_limit_response("the registration form")
+
+        phone = request.POST.get("phone", "").strip()
+        password = request.POST.get("password", "").strip()
+        confirm = request.POST.get("confirm_password", "").strip()
+
+        errors = {}
+        if not phone:
+            errors["phone"] = "Phone number is required."
+        if len(password) < 8:
+            errors["password"] = "Password must be at least 8 characters."
+        if password != confirm:
+            errors["confirm_password"] = "Passwords do not match."
+
+        if not errors:
+            customer = Customer.objects.filter(phone=phone).first()
+            if not customer:
+                errors["phone"] = (
+                    "No account was found for this phone number. "
+                    "Please submit a loan enquiry first — we will create your account."
+                )
+
+        if not errors:
+            if PortalAccount.objects.filter(phone=phone).exists():
+                errors["phone"] = "A portal account already exists for this number. Please log in."
+
+        if not errors:
+            with transaction.atomic():
+                account = PortalAccount(
+                    customer=customer,
+                    phone=phone,
+                    email=customer.email,
+                    is_verified=True,
+                    status=PortalAccount.Status.ACTIVE,
+                )
+                account.set_password(password)
+                account.save()
+            request.session[SESSION_KEY] = account.pk
+            messages.success(request, f"Welcome, {customer.first_name}! Your portal account is ready.")
+            return redirect("portal:dashboard")
+
+        return render(request, "portal/register.html", {"errors": errors, "phone": phone})
+
+    return render(request, "portal/register.html", {})
+
+
+def portal_login(request):
+    if _get_portal_account(request):
+        return redirect("portal:dashboard")
+
+    if request.method == "POST":
+        if rate_limit(request, "portal_login", limit=10, window=300):
+            return rate_limit_response("the portal login")
+
+        phone = request.POST.get("phone", "").strip()
+        password = request.POST.get("password", "").strip()
+        account = PortalAccount.objects.filter(phone=phone).first()
+
+        if account and account.is_active and account.check_password(password):
+            account.last_login = timezone.now()
+            account.save(update_fields=["last_login"])
+            request.session[SESSION_KEY] = account.pk
+            return redirect("portal:dashboard")
+
+        messages.error(request, "Invalid phone number or password.")
+
+    return render(request, "portal/login.html", {})
+
+
+def portal_logout(request):
+    request.session.pop(SESSION_KEY, None)
+    return redirect("portal:login")
+
+
+def portal_password_reset_request(request):
+    """Step 1: customer enters their phone number."""
+    if request.method == "POST":
+        phone = request.POST.get("phone", "").strip()
+        account = PortalAccount.objects.filter(phone=phone).first()
+        if account:
+            # Generate a reset token stored in the session (OTP via SMS in Phase 9)
+            token = secrets.token_urlsafe(32)
+            request.session["portal_reset_token"] = token
+            request.session["portal_reset_account"] = account.pk
+        # Always show the same message to avoid user enumeration
+        messages.info(request, "If a portal account exists for that number, a reset code has been generated. Enter it below.")
+        return redirect("portal:password_reset_confirm")
+    return render(request, "portal/password_reset.html", {})
+
+
+def portal_password_reset_confirm(request):
+    """Step 2: in Phase 7 this is a simple new-password form (no OTP yet)."""
+    account_pk = request.session.get("portal_reset_account")
+    if not account_pk:
+        return redirect("portal:password_reset")
+
+    if request.method == "POST":
+        password = request.POST.get("password", "").strip()
+        confirm = request.POST.get("confirm_password", "").strip()
+        if len(password) < 8:
+            messages.error(request, "Password must be at least 8 characters.")
+        elif password != confirm:
+            messages.error(request, "Passwords do not match.")
+        else:
+            account = PortalAccount.objects.filter(pk=account_pk).first()
+            if account:
+                account.set_password(password)
+                account.save()
+                request.session.pop("portal_reset_token", None)
+                request.session.pop("portal_reset_account", None)
+                messages.success(request, "Password updated. Please log in.")
+                return redirect("portal:login")
+
+    return render(request, "portal/password_reset_confirm.html", {})
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# DASHBOARD
+# ══════════════════════════════════════════════════════════════════════════════
+
+def portal_dashboard(request):
+    guard = _login_required_portal(request)
+    if guard:
+        return guard
+
+    account = _get_portal_account(request)
+    customer = account.customer
+
+    recent_applications = LoanApplication.objects.filter(
+        customer=customer
+    ).select_related("product").order_by("-submitted_at")[:5]
+
+    open_tickets = SupportTicket.objects.filter(
+        customer=customer
+    ).exclude(status=SupportTicket.Status.CLOSED).order_by("-created_at")[:5]
+
+    return render(request, "portal/dashboard.html", {
+        "account": account,
+        "customer": customer,
+        "recent_applications": recent_applications,
+        "open_tickets": open_tickets,
+        "total_applications": LoanApplication.objects.filter(customer=customer).count(),
+    })
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# APPLICATIONS
+# ══════════════════════════════════════════════════════════════════════════════
+
+def portal_applications(request):
+    guard = _login_required_portal(request)
+    if guard:
+        return guard
+
+    account = _get_portal_account(request)
+    applications = LoanApplication.objects.filter(
+        customer=account.customer
+    ).select_related("product", "preferred_branch").order_by("-submitted_at")
+
+    return render(request, "portal/applications.html", {
+        "account": account,
+        "applications": applications,
+    })
+
+
+def portal_application_detail(request, reference):
+    guard = _login_required_portal(request)
+    if guard:
+        return guard
+
+    account = _get_portal_account(request)
+    application = get_object_or_404(
+        LoanApplication, reference=reference, customer=account.customer
+    )
+    activities = application.activities.exclude(
+        activity_type=ApplicationActivity.ActivityType.NOTE_ADDED  # never show internal notes
+    ).order_by("created_at")
+
+    # Document upload
+    if request.method == "POST" and request.POST.get("action") == "upload_document":
+        from apps.applications.forms import DocumentUploadForm
+        from apps.applications.models import ApplicationDocument
+        from apps.core.storage import PrivateDocumentStorage
+        import os, uuid
+
+        if rate_limit(request, "portal_upload", limit=10, window=60):
+            messages.error(request, "Too many uploads. Please wait a moment.")
+            return redirect("portal:application_detail", reference=reference)
+
+        upload_form = DocumentUploadForm(request.POST, request.FILES)
+        if upload_form.is_valid():
+            upload = upload_form.cleaned_data["file"]
+            doc = ApplicationDocument(
+                application=application,
+                document_type=upload_form.cleaned_data["document_type"],
+            )
+            ext = os.path.splitext(upload.name)[1].lower()
+            safe_name = f"{uuid.uuid4().hex}{ext}"
+            doc.file.save(safe_name, upload, save=False)
+            doc.file_name = upload.name[:300]
+            doc.save()
+            ApplicationActivity.objects.create(
+                application=application,
+                activity_type=ApplicationActivity.ActivityType.DOCUMENT_ADDED,
+                description=f"Customer uploaded: {doc.document_type}",
+            )
+            messages.success(request, "Document uploaded successfully.")
+        else:
+            for errs in upload_form.errors.values():
+                for err in errs:
+                    messages.error(request, err)
+        return redirect("portal:application_detail", reference=reference)
+
+    from apps.applications.forms import DocumentUploadForm
+    upload_form = DocumentUploadForm()
+
+    return render(request, "portal/application_detail.html", {
+        "account": account,
+        "application": application,
+        "activities": activities,
+        "documents": application.documents.order_by("uploaded_at"),
+        "upload_form": upload_form,
+    })
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# SUPPORT TICKETS
+# ══════════════════════════════════════════════════════════════════════════════
+
+def portal_tickets(request):
+    guard = _login_required_portal(request)
+    if guard:
+        return guard
+
+    account = _get_portal_account(request)
+    tickets = SupportTicket.objects.filter(
+        customer=account.customer
+    ).order_by("-created_at")
+
+    return render(request, "portal/tickets.html", {
+        "account": account,
+        "tickets": tickets,
+    })
+
+
+def portal_ticket_submit(request):
+    guard = _login_required_portal(request)
+    if guard:
+        return guard
+
+    account = _get_portal_account(request)
+
+    if request.method == "POST":
+        if rate_limit(request, "portal_ticket", limit=5, window=120):
+            messages.error(request, "Too many requests. Please wait before submitting again.")
+            return redirect("portal:ticket_submit")
+
+        category = request.POST.get("category", "")
+        subject = request.POST.get("subject", "").strip()
+        description = request.POST.get("description", "").strip()
+
+        if not category or not subject or not description:
+            messages.error(request, "Category, subject, and description are required.")
+        else:
+            ticket = SupportTicket(
+                name=account.customer.get_full_name(),
+                phone=account.phone,
+                email=account.email,
+                category=category,
+                subject=subject,
+                description=description,
+                customer=account.customer,
+            )
+            ticket.reference = generate_reference("KC-TKT", SupportTicket)
+            ticket.save()
+            SupportMessage.objects.create(
+                ticket=ticket,
+                is_customer_message=True,
+                content=description,
+            )
+            messages.success(request, f"Support request submitted. Reference: {ticket.reference}")
+            return redirect("portal:ticket_detail", reference=ticket.reference)
+
+    categories = SupportTicket.Category.choices
+    return render(request, "portal/ticket_submit.html", {
+        "account": account,
+        "categories": categories,
+    })
+
+
+def portal_ticket_detail(request, reference):
+    guard = _login_required_portal(request)
+    if guard:
+        return guard
+
+    account = _get_portal_account(request)
+    ticket = get_object_or_404(SupportTicket, reference=reference, customer=account.customer)
+
+    # Only show non-internal messages to the customer
+    public_messages = ticket.messages.filter(is_internal_note=False).order_by("created_at")
+
+    if request.method == "POST":
+        reply = request.POST.get("reply", "").strip()
+        if reply:
+            SupportMessage.objects.create(
+                ticket=ticket,
+                is_customer_message=True,
+                content=reply,
+            )
+            if ticket.status == SupportTicket.Status.CLOSED:
+                ticket.status = SupportTicket.Status.REOPENED
+                ticket.save(update_fields=["status", "updated_at"])
+            messages.success(request, "Reply sent.")
+        return redirect("portal:ticket_detail", reference=reference)
+
+    return render(request, "portal/ticket_detail.html", {
+        "account": account,
+        "ticket": ticket,
+        "messages": public_messages,
+    })
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# PROFILE
+# ══════════════════════════════════════════════════════════════════════════════
+
+def portal_profile(request):
+    guard = _login_required_portal(request)
+    if guard:
+        return guard
+
+    account = _get_portal_account(request)
+    customer = account.customer
+
+    if request.method == "POST":
+        action = request.POST.get("action")
+        if action == "change_password":
+            current = request.POST.get("current_password", "").strip()
+            new_pw = request.POST.get("new_password", "").strip()
+            confirm = request.POST.get("confirm_password", "").strip()
+
+            if not account.check_password(current):
+                messages.error(request, "Current password is incorrect.")
+            elif len(new_pw) < 8:
+                messages.error(request, "New password must be at least 8 characters.")
+            elif new_pw != confirm:
+                messages.error(request, "New passwords do not match.")
+            else:
+                account.set_password(new_pw)
+                account.save()
+                messages.success(request, "Password changed successfully.")
+        return redirect("portal:profile")
+
+    return render(request, "portal/profile.html", {
+        "account": account,
+        "customer": customer,
+    })

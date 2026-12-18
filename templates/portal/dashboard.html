@@ -1,0 +1,83 @@
+{% extends "portal/base.html" %}
+{% load humanize %}
+
+{% block title %}My Dashboard{% endblock %}
+
+{% block portal_content %}
+<div class="mb-6">
+  <h1 class="text-2xl font-bold text-navy">Good day, {{ customer.first_name }}</h1>
+  <p class="text-gray-500 text-sm mt-1">{{ customer.customer_number }} · {{ customer.phone }}</p>
+</div>
+
+<!-- KPIs -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  <div class="kpi-card">
+    <div class="kpi-value">{{ total_applications }}</div>
+    <div class="kpi-label">Applications</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-value text-yellow-600">{{ open_tickets|length }}</div>
+    <div class="kpi-label">Open Tickets</div>
+  </div>
+  <div class="kpi-card bg-navy text-white">
+    <div class="text-xs text-navy-200 uppercase tracking-wider mb-1">Portal</div>
+    <div class="font-semibold text-sm">Active</div>
+  </div>
+  <div class="kpi-card">
+    <a href="{% url 'portal:ticket_submit' %}" class="btn-primary-kit btn btn-xs w-full">New Request</a>
+    <a href="{% url 'applications:start' %}" class="btn-secondary-kit btn btn-xs w-full mt-2">Apply Again</a>
+  </div>
+</div>
+
+<!-- Recent applications -->
+<div class="bg-white rounded-xl shadow-card overflow-hidden mb-6">
+  <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+    <h2 class="font-semibold text-navy text-sm">My Applications</h2>
+    <a href="{% url 'portal:applications' %}" class="text-xs text-brand-blue hover:underline">View all →</a>
+  </div>
+  <ul class="divide-y divide-gray-100">
+    {% for app in recent_applications %}
+    <li>
+      <a href="{% url 'portal:application_detail' app.reference %}" class="flex items-center justify-between px-5 py-3 hover:bg-gray-50">
+        <div>
+          <div class="font-mono text-xs text-navy font-semibold">{{ app.reference }}</div>
+          <div class="text-sm text-gray-700 mt-0.5">{{ app.product.name|default:"Financing Enquiry" }}</div>
+          <div class="text-xs text-gray-400">{{ app.submitted_at|date:"d M Y" }} · KES {{ app.requested_amount|floatformat:0|intcomma }}</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="status-badge {% if app.status == 'new' %}status-new{% elif app.status == 'approved' %}status-active{% elif app.status == 'declined' %}status-declined{% else %}status-pending{% endif %}">{{ app.get_status_display }}</span>
+          <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </div>
+      </a>
+    </li>
+    {% empty %}
+    <li class="px-5 py-6 text-sm text-gray-500 text-center">
+      No applications yet. <a href="{% url 'applications:start' %}" class="text-brand-blue underline">Apply now.</a>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+
+<!-- Open tickets -->
+{% if open_tickets %}
+<div class="bg-white rounded-xl shadow-card overflow-hidden">
+  <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+    <h2 class="font-semibold text-navy text-sm">Open Support Requests</h2>
+    <a href="{% url 'portal:tickets' %}" class="text-xs text-brand-blue hover:underline">View all →</a>
+  </div>
+  <ul class="divide-y divide-gray-100">
+    {% for ticket in open_tickets %}
+    <li>
+      <a href="{% url 'portal:ticket_detail' ticket.reference %}" class="flex items-center justify-between px-5 py-3 hover:bg-gray-50">
+        <div>
+          <div class="font-mono text-xs text-navy font-semibold">{{ ticket.reference }}</div>
+          <div class="text-sm text-gray-700 mt-0.5">{{ ticket.subject|truncatechars:50 }}</div>
+        </div>
+        <span class="status-badge {% if ticket.status == 'open' %}status-new{% elif ticket.status == 'resolved' %}status-active{% else %}status-pending{% endif %}">{{ ticket.get_status_display }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+{% endblock %}
