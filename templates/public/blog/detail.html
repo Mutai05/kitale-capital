@@ -1,0 +1,67 @@
+{% extends "public/base.html" %}
+{% load static %}
+
+{% block title %}{{ article.title }}{% endblock %}
+{% block meta_description %}{{ article.summary }}{% endblock %}
+
+{% block content %}
+<section class="bg-navy text-white py-12">
+  <div class="container-site">
+    <div class="flex items-center gap-2 text-navy-300 text-sm mb-4">
+      <a href="/" class="hover:text-gold">Home</a><span>/</span>
+      <a href="{% url 'blog:list' %}" class="hover:text-gold">Resources</a><span>/</span>
+      <span class="text-white truncate max-w-xs">{{ article.title }}</span>
+    </div>
+    <span class="badge badge-sm bg-gold/20 text-gold border-gold/30 mb-3">{{ article.category.name }}</span>
+    <h1 class="text-3xl md:text-4xl font-extrabold mb-3 max-w-3xl leading-tight">{{ article.title }}</h1>
+    <div class="flex items-center gap-4 text-navy-300 text-sm">
+      {% if article.author %}<span>By {{ article.author.get_full_name }}</span>{% endif %}
+      {% if article.published_at %}<span>{{ article.published_at|date:"d F Y" }}</span>{% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="section bg-brand-bg">
+  <div class="container-site">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+      <div class="lg:col-span-2">
+        {% if article.featured_image %}
+        <img src="{{ article.featured_image.url }}" alt="{{ article.title }}" class="w-full rounded-xl shadow-card mb-8 max-h-96 object-cover" />
+        {% endif %}
+        <div class="bg-white rounded-xl shadow-card p-6 md:p-10 prose prose-navy max-w-none">
+          {{ article.content|linebreaks }}
+        </div>
+        {% if article.tags.all %}
+        <div class="flex flex-wrap gap-2 mt-5">
+          {% for tag in article.tags.all %}
+          <span class="badge badge-sm bg-gray-100 text-gray-600 border-gray-200">{{ tag.name }}</span>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      <div class="space-y-5">
+        <!-- Apply CTA -->
+        <div class="bg-navy text-white rounded-xl p-5">
+          <h3 class="font-bold mb-2">Ready to Apply?</h3>
+          <p class="text-navy-200 text-sm mb-4">Explore our financing products and start your application online.</p>
+          <a href="{% url 'applications:start' %}" class="btn bg-gold text-navy border-gold w-full font-bold btn-sm">Apply Now</a>
+          <a href="{% url 'products:list' %}" class="btn btn-outline border-white text-white hover:bg-white hover:text-navy w-full mt-2 btn-sm">View All Products</a>
+        </div>
+        {% if related_articles %}
+        <div class="bg-white rounded-xl shadow-card p-5">
+          <h3 class="font-bold text-navy mb-4 text-sm uppercase tracking-wider">Related Articles</h3>
+          <ul class="space-y-3">
+            {% for ra in related_articles %}
+            <li>
+              <a href="{{ ra.get_absolute_url }}" class="text-sm text-navy font-medium hover:text-brand-blue hover:underline">{{ ra.title }}</a>
+              {% if ra.published_at %}<div class="text-xs text-gray-400 mt-0.5">{{ ra.published_at|date:"d M Y" }}</div>{% endif %}
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

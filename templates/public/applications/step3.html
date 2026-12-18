@@ -1,0 +1,105 @@
+{% extends "public/base.html" %}
+{% load static widget_tweaks %}
+
+{% block title %}Apply — Step 3: Employment Details{% endblock %}
+
+{% block content %}
+<section class="section-sm bg-brand-bg">
+  <div class="container-site max-w-2xl mx-auto">
+    {% include "public/applications/_progress.html" with step=step total_steps=total_steps label="Employment / Business Details" %}
+
+    <div class="mb-6">
+      <h1 class="text-2xl font-bold text-navy">Employment & Business Details</h1>
+      <p class="text-gray-500 text-sm mt-1">Tell us about your income source or business.</p>
+    </div>
+
+    <!-- Customer type toggle -->
+    <div class="bg-white rounded-xl shadow-card p-4 mb-5">
+      <p class="text-sm font-medium text-navy mb-3">What best describes you?</p>
+      <div class="flex gap-3">
+        <a href="?type=salaried" class="btn btn-sm flex-1 {% if customer_type != 'business' %}btn-primary-kit{% else %}btn-ghost{% endif %}">
+          Employed / Salaried
+        </a>
+        <a href="?type=business" class="btn btn-sm flex-1 {% if customer_type == 'business' %}btn-primary-kit{% else %}btn-ghost{% endif %}">
+          Business Owner
+        </a>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <form method="post" class="space-y-5" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="customer_type" value="{{ customer_type }}" />
+
+        {% if customer_type == 'business' %}
+          <div>
+            <label class="form-label" for="{{ form.business_name.id_for_label }}">Business Name <span class="text-red-500">*</span></label>
+            {% render_field form.business_name %}
+            {% if form.business_name.errors %}<p class="form-error">{{ form.business_name.errors.0 }}</p>{% endif %}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label class="form-label" for="{{ form.business_type.id_for_label }}">Business Type <span class="text-red-500">*</span></label>
+              {% render_field form.business_type %}
+              {% if form.business_type.errors %}<p class="form-error">{{ form.business_type.errors.0 }}</p>{% endif %}
+            </div>
+            <div>
+              <label class="form-label" for="{{ form.business_location.id_for_label }}">Business Location <span class="text-red-500">*</span></label>
+              {% render_field form.business_location %}
+              {% if form.business_location.errors %}<p class="form-error">{{ form.business_location.errors.0 }}</p>{% endif %}
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label class="form-label" for="{{ form.years_in_operation.id_for_label }}">Years in Operation <span class="text-gray-400 text-xs">(optional)</span></label>
+              {% render_field form.years_in_operation %}
+            </div>
+            <div>
+              <label class="form-label" for="{{ form.estimated_revenue.id_for_label }}">Monthly Revenue (KES) <span class="text-gray-400 text-xs">(optional)</span></label>
+              {% render_field form.estimated_revenue %}
+            </div>
+          </div>
+        {% else %}
+          <div>
+            <label class="form-label" for="{{ form.employer.id_for_label }}">Employer Name <span class="text-red-500">*</span></label>
+            {% render_field form.employer %}
+            {% if form.employer.errors %}<p class="form-error">{{ form.employer.errors.0 }}</p>{% endif %}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label class="form-label" for="{{ form.employment_type.id_for_label }}">Employment Type <span class="text-red-500">*</span></label>
+              {% render_field form.employment_type %}
+              {% if form.employment_type.errors %}<p class="form-error">{{ form.employment_type.errors.0 }}</p>{% endif %}
+            </div>
+            <div>
+              <label class="form-label" for="{{ form.job_title.id_for_label }}">Job Title <span class="text-gray-400 text-xs">(optional)</span></label>
+              {% render_field form.job_title %}
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label class="form-label" for="{{ form.monthly_income.id_for_label }}">Monthly Net Income (KES) <span class="text-gray-400 text-xs">(optional)</span></label>
+              {% render_field form.monthly_income %}
+            </div>
+            <div>
+              <label class="form-label" for="{{ form.employment_duration.id_for_label }}">Employment Duration <span class="text-gray-400 text-xs">(optional)</span></label>
+              {% render_field form.employment_duration %}
+            </div>
+          </div>
+        {% endif %}
+
+        <div class="flex justify-between items-center pt-2 border-t border-gray-100">
+          <a href="{% url 'applications:step2' %}" class="btn btn-ghost btn-sm">
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            Back
+          </a>
+          <button type="submit" class="btn-primary-kit btn">
+            Continue
+            <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

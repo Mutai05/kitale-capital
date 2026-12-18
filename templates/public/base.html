@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="kitalecapital">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  {% load static %}
+
+  <title>{% block title %}{{ site.site_name }}{% endblock %} {% block title_suffix %}| Kitale Capital{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}{{ site.default_meta_description }}{% endblock %}" />
+
+  <!-- Favicon -->
+  {% if site.favicon %}
+  <link rel="icon" href="{{ site.favicon.url }}" type="image/x-icon" />
+  {% endif %}
+
+  <!-- Tailwind CSS + DaisyUI -->
+  <link rel="stylesheet" href="{% static 'main.css' %}" />
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen flex flex-col bg-brand-bg">
+
+  <!-- Skip to main content (accessibility) -->
+  <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 btn btn-sm btn-primary z-50">
+    Skip to main content
+  </a>
+
+  <!-- Django messages / Toast notifications -->
+  {% if messages %}
+  <div class="fixed top-4 right-4 z-50 flex flex-col gap-2 w-80 max-w-full" aria-live="polite">
+    {% for message in messages %}
+    <div data-toast
+         class="alert {% if message.tags == 'success' %}alert-success{% elif message.tags == 'error' %}alert-error{% else %}alert-info{% endif %} shadow-lg text-sm"
+         role="alert">
+      <span>{{ message }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Top information bar -->
+  <div class="bg-navy text-white text-xs py-2 hidden md:block">
+    <div class="container-site flex items-center justify-between">
+      <div class="flex items-center gap-6">
+        {% if site.support_phone %}
+        <a href="tel:{{ site.support_phone }}" class="flex items-center gap-1 hover:text-gold transition-colors">
+          <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"/></svg>
+          {{ site.support_phone }}
+        </a>
+        {% endif %}
+        {% if site.support_email %}
+        <a href="mailto:{{ site.support_email }}" class="flex items-center gap-1 hover:text-gold transition-colors">
+          <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/></svg>
+          {{ site.support_email }}
+        </a>
+        {% endif %}
+        {% if site.working_hours %}
+        <span class="text-navy-200">{{ site.working_hours }}</span>
+        {% endif %}
+      </div>
+      <div class="flex items-center gap-3">
+        {% if site.facebook_url %}<a href="{{ site.facebook_url }}" target="_blank" rel="noopener" class="hover:text-gold" aria-label="Facebook"><svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></a>{% endif %}
+        {% if site.twitter_url %}<a href="{{ site.twitter_url }}" target="_blank" rel="noopener" class="hover:text-gold" aria-label="Twitter/X"><svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>{% endif %}
+        {% if site.linkedin_url %}<a href="{{ site.linkedin_url }}" target="_blank" rel="noopener" class="hover:text-gold" aria-label="LinkedIn"><svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Main navigation -->
+  {% include "components/navbar.html" %}
+
+  <!-- Main content -->
+  <main id="main" class="flex-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  {% include "components/footer.html" %}
+
+  <!-- Alpine.js -->
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.0/dist/cdn.min.js"></script>
+
+  <!-- HTMX -->
+  <script src="https://unpkg.com/htmx.org@1.9.12/dist/htmx.min.js"></script>
+
+  <!-- CSRF meta tag for HTMX -->
+  {% csrf_token %}
+
+  <!-- Main JS -->
+  <script src="{% static 'js/main.js' %}"></script>
+
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

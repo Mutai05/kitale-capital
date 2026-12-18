@@ -1,0 +1,11 @@
+{# Include with {% include "public/applications/_progress.html" with step=2 total_steps=5 label="Personal Information" %} #}
+<div class="mb-6">
+  <div class="flex items-center justify-between mb-2">
+    <span class="text-sm font-semibold text-navy">Step {{ step }} of {{ total_steps }}{% if label %} — {{ label }}{% endif %}</span>
+    <span class="text-xs text-gray-400">{{ step }} / {{ total_steps }}</span>
+  </div>
+  <div class="w-full bg-gray-200 rounded-full h-2">
+    <div class="bg-navy h-2 rounded-full transition-all duration-500"
+         style="width: {% widthratio step total_steps 100 %}%"></div>
+  </div>
+</div>

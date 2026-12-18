@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /administration/
+Disallow: /cms/
+Disallow: /django-admin/
+
+Sitemap: {{ site_url }}/sitemap.xml

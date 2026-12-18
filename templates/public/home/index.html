@@ -1,0 +1,271 @@
+{% extends "public/base.html" %}
+{% load static humanize kc_tags %}
+
+{% block title %}{{ site.site_name }}{% endblock %}
+{% block title_suffix %}| Your Financial Growth Partner{% endblock %}
+
+{% block content %}
+{% with hs=homepage_sections %}
+
+<!-- ══ HERO ═══════════════════════════════════════════════════════════════ -->
+{% if not hs.hero or hs.hero.is_enabled %}
+{% with h=hs.hero %}
+<section class="relative bg-navy overflow-hidden min-h-[80vh] flex items-center">
+  <div class="absolute inset-0 bg-gradient-to-br from-navy via-navy-800 to-navy-700"></div>
+  <div class="absolute top-0 right-0 w-96 h-96 bg-gold opacity-5 rounded-full -translate-y-1/2 translate-x-1/3"></div>
+  <div class="absolute bottom-0 left-0 w-72 h-72 bg-brand-blue opacity-10 rounded-full translate-y-1/2 -translate-x-1/4"></div>
+  <div class="container-site relative z-10 py-20 md:py-28">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+      <div>
+        <span class="inline-flex items-center gap-2 bg-gold/20 text-gold text-xs font-semibold px-3 py-1 rounded-full mb-5 uppercase tracking-wider">
+          Your Financial Growth Partner
+        </span>
+        <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold text-white leading-tight mb-6 text-balance">
+          {% if h %}{{ h.heading|default:"Financing That Moves You Forward" }}{% else %}Financing That Moves <span class="text-gold">You Forward</span>{% endif %}
+        </h1>
+        <p class="text-navy-200 text-lg md:text-xl leading-relaxed mb-8 max-w-lg">
+          {% if h and h.subheading %}{{ h.subheading }}{% else %}Accessible loans for individuals, employees, businesses, and entrepreneurs across Kenya.{% endif %}
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4">
+          <a href="{% if h and h.cta_url %}{{ h.cta_url }}{% else %}{% url 'applications:start' %}{% endif %}"
+             class="btn btn-lg bg-gold text-navy font-bold border-gold hover:bg-gold-dark shadow-lg">
+            {% if h and h.cta_label %}{{ h.cta_label }}{% else %}Apply Now{% endif %}
+            <svg class="w-5 h-5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+          </a>
+          <a href="{% url 'products:list' %}" class="btn btn-lg btn-outline border-white text-white hover:bg-white hover:text-navy">Explore Products</a>
+        </div>
+        <div class="flex items-center gap-6 mt-10 text-sm text-navy-200">
+          <div class="flex items-center gap-2"><svg class="w-5 h-5 text-gold" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg><span>Fast Processing</span></div>
+          <div class="flex items-center gap-2"><svg class="w-5 h-5 text-gold" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg><span>Transparent Fees</span></div>
+          <div class="flex items-center gap-2"><svg class="w-5 h-5 text-gold" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg><span>Dedicated Support</span></div>
+        </div>
+      </div>
+      <div class="hidden lg:flex justify-end">
+        <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-6 w-80">
+          <p class="text-gold font-semibold text-sm mb-4 uppercase tracking-wide">Quick Estimate</p>
+          <div class="space-y-4">
+            <div><label class="text-navy-200 text-xs mb-1 block">Loan Amount</label><div class="bg-white/10 rounded-lg px-4 py-3 text-white font-semibold">KES 100,000</div></div>
+            <div><label class="text-navy-200 text-xs mb-1 block">Repayment Period</label><div class="bg-white/10 rounded-lg px-4 py-3 text-white font-semibold">12 Months</div></div>
+            <div class="border-t border-white/20 pt-4"><p class="text-navy-200 text-xs">Estimated Monthly Repayment</p><p class="text-2xl font-bold text-gold mt-1">Use Calculator →</p></div>
+            <a href="{% url 'calculators:calculator' %}" class="btn w-full bg-gold text-navy border-gold hover:bg-gold-dark btn-sm">Calculate My Repayment</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endwith %}
+{% endif %}
+
+<!-- ══ FEATURED PRODUCTS ═══════════════════════════════════════════════════ -->
+{% if not hs.featured_products or hs.featured_products.is_enabled %}
+{% with h=hs.featured_products %}
+<section class="section bg-brand-bg">
+  <div class="container-site">
+    <div class="text-center mb-10">
+      <h2 class="section-heading">{% if h and h.heading %}{{ h.heading }}{% else %}Our Financing Products{% endif %}</h2>
+      <p class="section-subheading max-w-2xl mx-auto">{% if h and h.subheading %}{{ h.subheading }}{% else %}Choose from a range of accessible financing solutions.{% endif %}</p>
+    </div>
+    {% if featured_products %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {% for product in featured_products %}
+      <div class="product-card group">
+        {% if product.featured_image %}<img src="{{ product.featured_image.url }}" alt="{{ product.name }}" class="product-card-image" loading="lazy" />
+        {% else %}
+        <div class="product-card-image flex items-center justify-center bg-gradient-to-br from-navy to-navy-700">
+          <div class="text-center text-white"><div class="text-4xl mb-2">{{ product.icon|default:"💰" }}</div><span class="text-xs uppercase tracking-wider text-navy-200">{{ product.category.name }}</span></div>
+        </div>{% endif %}
+        <div class="product-card-body">
+          <span class="badge-navy badge-sm mb-2">{{ product.category.name }}</span>
+          <h3 class="product-card-title">{{ product.name }}</h3>
+          <p class="product-card-description">{{ product.short_description|truncatewords:18 }}</p>
+          {% if product.minimum_amount and product.maximum_amount %}
+          <p class="text-xs text-gray-500 mb-3">KES {{ product.minimum_amount|floatformat:0|intcomma }} – {{ product.maximum_amount|floatformat:0|intcomma }}</p>{% endif %}
+          <div class="product-card-actions">
+            <a href="{{ product.get_absolute_url }}" class="btn-secondary-kit btn btn-sm flex-1">Learn More</a>
+            <a href="{% url 'applications:start_with_product' product.slug %}" class="btn-primary-kit btn btn-sm flex-1">Apply</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>{% endif %}
+    <div class="text-center mt-10">
+      <a href="{% if h and h.cta_url %}{{ h.cta_url }}{% else %}{% url 'products:list' %}{% endif %}" class="btn-secondary-kit btn">
+        {% if h and h.cta_label %}{{ h.cta_label }}{% else %}View All Products{% endif %}
+        <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+{% endwith %}
+{% endif %}
+
+<!-- ══ HOW IT WORKS ════════════════════════════════════════════════════════ -->
+{% if not hs.how_it_works or hs.how_it_works.is_enabled %}
+{% with h=hs.how_it_works %}
+<section class="section bg-white">
+  <div class="container-site">
+    <div class="text-center mb-12">
+      <h2 class="section-heading">{% if h and h.heading %}{{ h.heading }}{% else %}How It Works{% endif %}</h2>
+      <p class="section-subheading">{% if h and h.subheading %}{{ h.subheading }}{% else %}Four simple steps to your financing solution.{% endif %}</p>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="text-center group"><div class="w-14 h-14 rounded-2xl bg-navy text-white flex items-center justify-center text-xl font-bold mx-auto mb-4 group-hover:bg-gold group-hover:text-navy transition-colors">1</div><h3 class="font-semibold text-navy mb-2">Explore Products</h3><p class="text-sm text-gray-600">Browse our financing catalogue and find a product that fits your needs.</p></div>
+      <div class="text-center group"><div class="w-14 h-14 rounded-2xl bg-navy text-white flex items-center justify-center text-xl font-bold mx-auto mb-4 group-hover:bg-gold group-hover:text-navy transition-colors">2</div><h3 class="font-semibold text-navy mb-2">Check Eligibility</h3><p class="text-sm text-gray-600">Review requirements and estimate your repayments with our calculator.</p></div>
+      <div class="text-center group"><div class="w-14 h-14 rounded-2xl bg-navy text-white flex items-center justify-center text-xl font-bold mx-auto mb-4 group-hover:bg-gold group-hover:text-navy transition-colors">3</div><h3 class="font-semibold text-navy mb-2">Submit Enquiry</h3><p class="text-sm text-gray-600">Complete our online application form and receive your reference number.</p></div>
+      <div class="text-center group"><div class="w-14 h-14 rounded-2xl bg-navy text-white flex items-center justify-center text-xl font-bold mx-auto mb-4 group-hover:bg-gold group-hover:text-navy transition-colors">4</div><h3 class="font-semibold text-navy mb-2">Get Follow-up</h3><p class="text-sm text-gray-600">An authorised representative contacts you to progress your application.</p></div>
+    </div>
+    <div class="text-center mt-10">
+      <a href="{% if h and h.cta_url %}{{ h.cta_url }}{% else %}{% url 'applications:start' %}{% endif %}" class="btn-primary-kit btn btn-lg">
+        {% if h and h.cta_label %}{{ h.cta_label }}{% else %}Start Your Application{% endif %}
+      </a>
+    </div>
+  </div>
+</section>
+{% endwith %}
+{% endif %}
+
+<!-- ══ CALCULATOR ══════════════════════════════════════════════════════════ -->
+{% if not hs.calculator or hs.calculator.is_enabled %}
+{% with h=hs.calculator %}
+<section class="section bg-navy relative overflow-hidden">
+  <div class="absolute inset-0 bg-gradient-to-r from-navy to-navy-800"></div>
+  <div class="container-site relative z-10">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+      <div class="text-white">
+        <h2 class="text-3xl md:text-4xl font-bold mb-4">{% if h and h.heading %}{{ h.heading }}{% else %}Estimate Your Repayment{% endif %}</h2>
+        <p class="text-navy-200 text-lg mb-6">{% if h and h.subheading %}{{ h.subheading }}{% else %}Use our calculator to get an indicative estimate before you apply. No commitment required.{% endif %}</p>
+        <div class="flex flex-wrap gap-4">
+          <div class="bg-white/10 rounded-xl px-5 py-4 text-center"><div class="text-2xl font-bold text-gold">{{ featured_products|length }}+</div><div class="text-xs text-navy-200 mt-1">Loan Products</div></div>
+          <div class="bg-white/10 rounded-xl px-5 py-4 text-center"><div class="text-2xl font-bold text-gold">KES 5K+</div><div class="text-xs text-navy-200 mt-1">Starting From</div></div>
+          <div class="bg-white/10 rounded-xl px-5 py-4 text-center"><div class="text-2xl font-bold text-gold">120</div><div class="text-xs text-navy-200 mt-1">Months Max</div></div>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl p-6 shadow-2xl">
+        <h3 class="font-semibold text-navy mb-4">Quick Calculator</h3>
+        <p class="text-sm text-gray-500 mb-5">For detailed estimates, visit our <a href="{% url 'calculators:calculator' %}" class="text-brand-blue underline">full calculator</a>.</p>
+        <a href="{% if h and h.cta_url %}{{ h.cta_url }}{% else %}{% url 'calculators:calculator' %}{% endif %}" class="btn-primary-kit btn w-full btn-lg">
+          {% if h and h.cta_label %}{{ h.cta_label }}{% else %}Open Loan Calculator{% endif %}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endwith %}
+{% endif %}
+
+<!-- ══ BRANCHES ════════════════════════════════════════════════════════════ -->
+{% if not hs.branches or hs.branches.is_enabled %}
+{% with h=hs.branches %}
+{% if featured_branches %}
+<section class="section bg-brand-bg">
+  <div class="container-site">
+    <div class="flex items-end justify-between mb-10">
+      <div>
+        <h2 class="section-heading">{% if h and h.heading %}{{ h.heading }}{% else %}Find a Branch{% endif %}</h2>
+        <p class="section-subheading">{% if h and h.subheading %}{{ h.subheading }}{% else %}Visit us at a branch near you.{% endif %}</p>
+      </div>
+      <a href="{% if h and h.cta_url %}{{ h.cta_url }}{% else %}{% url 'branches:list' %}{% endif %}" class="btn-secondary-kit btn btn-sm hidden sm:inline-flex">
+        {% if h and h.cta_label %}{{ h.cta_label }}{% else %}View All Branches{% endif %}
+      </a>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      {% for branch in featured_branches %}
+      <div class="branch-card">
+        <div class="branch-card-name">{{ branch.name }}</div>
+        <div class="branch-card-address">{{ branch.town }}, {{ branch.county }}</div>
+        {% if branch.telephone %}<a href="tel:{{ branch.telephone }}" class="text-sm text-brand-blue mt-2 block hover:underline">{{ branch.telephone }}</a>{% endif %}
+        <a href="{{ branch.get_absolute_url }}" class="btn-secondary-kit btn btn-xs mt-3">View Details</a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endwith %}
+{% endif %}
+
+<!-- ══ RESOURCES ═══════════════════════════════════════════════════════════ -->
+{% if not hs.resources or hs.resources.is_enabled %}
+{% with h=hs.resources %}
+{% if latest_articles %}
+<section class="section bg-white">
+  <div class="container-site">
+    <div class="flex items-end justify-between mb-10">
+      <div>
+        <h2 class="section-heading">{% if h and h.heading %}{{ h.heading }}{% else %}Financial Resources{% endif %}</h2>
+        <p class="section-subheading">{% if h and h.subheading %}{{ h.subheading }}{% else %}Practical financial education and loan guides.{% endif %}</p>
+      </div>
+      <a href="{% url 'blog:list' %}" class="btn-secondary-kit btn btn-sm hidden sm:inline-flex">Browse All Articles</a>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      {% for article in latest_articles %}
+      <article class="bg-white rounded-xl shadow-card overflow-hidden hover:shadow-card-hover transition-shadow group">
+        {% if article.featured_image %}<img src="{{ article.featured_image.url }}" alt="{{ article.title }}" class="w-full h-40 object-cover" loading="lazy" />
+        {% else %}<div class="w-full h-40 bg-gradient-to-br from-navy to-navy-700 flex items-center justify-center"><svg class="w-10 h-10 text-navy-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg></div>{% endif %}
+        <div class="p-5">
+          <span class="badge badge-sm bg-navy/10 text-navy border-navy/20 mb-2">{{ article.category.name }}</span>
+          <h3 class="font-bold text-navy text-sm mb-2 group-hover:text-brand-blue transition-colors">{{ article.title }}</h3>
+          <a href="{{ article.get_absolute_url }}" class="text-brand-blue text-xs font-medium hover:underline">Read Article →</a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endwith %}
+{% endif %}
+
+<!-- ══ FAQS ════════════════════════════════════════════════════════════════ -->
+{% if not hs.faqs or hs.faqs.is_enabled %}
+{% with h=hs.faqs %}
+{% if featured_faqs %}
+<section class="section bg-brand-bg">
+  <div class="container-site max-w-3xl mx-auto">
+    <div class="text-center mb-10">
+      <h2 class="section-heading">{% if h and h.heading %}{{ h.heading }}{% else %}Frequently Asked Questions{% endif %}</h2>
+    </div>
+    <div x-data="{ open: null }">
+      {% for faq in featured_faqs %}
+      <div class="faq-item">
+        <button @click="open = open === {{ forloop.counter }} ? null : {{ forloop.counter }}" class="faq-question w-full text-left" :aria-expanded="open === {{ forloop.counter }}">
+          <span>{{ faq.question }}</span>
+          <svg class="w-5 h-5 flex-shrink-0 text-gold transition-transform" :class="open === {{ forloop.counter }} && 'rotate-180'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div x-show="open === {{ forloop.counter }}" x-transition class="faq-answer mt-3">{{ faq.answer|linebreaksbr }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-8">
+      <a href="{% if h and h.cta_url %}{{ h.cta_url }}{% else %}{% url 'faqs:list' %}{% endif %}" class="btn-secondary-kit btn">
+        {% if h and h.cta_label %}{{ h.cta_label }}{% else %}View All FAQs{% endif %}
+      </a>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endwith %}
+{% endif %}
+
+<!-- ══ FINAL CTA ═══════════════════════════════════════════════════════════ -->
+{% if not hs.final_cta or hs.final_cta.is_enabled %}
+{% with h=hs.final_cta %}
+<section class="section bg-gradient-to-br from-gold to-gold-dark">
+  <div class="container-site text-center">
+    <h2 class="text-3xl md:text-4xl font-extrabold text-navy mb-4">{% if h and h.heading %}{{ h.heading }}{% else %}Ready to Get Started?{% endif %}</h2>
+    <p class="text-navy-700 text-lg mb-8 max-w-xl mx-auto">{% if h and h.subheading %}{{ h.subheading }}{% else %}Submit your application enquiry today.{% endif %}</p>
+    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+      <a href="{% if h and h.cta_url %}{{ h.cta_url }}{% else %}{% url 'applications:start' %}{% endif %}" class="btn btn-lg bg-navy text-white border-navy hover:bg-navy-800">
+        {% if h and h.cta_label %}{{ h.cta_label }}{% else %}Apply Now{% endif %}
+      </a>
+      <a href="{% url 'contact:contact' %}" class="btn btn-lg btn-outline border-navy text-navy hover:bg-navy hover:text-white">Contact Us</a>
+    </div>
+    <p class="text-xs text-navy-600 mt-5">Submitting an enquiry does not constitute an approved loan. All applications are subject to assessment and verification.</p>
+  </div>
+</section>
+{% endwith %}
+{% endif %}
+
+{% endwith %}
+{% endblock %}

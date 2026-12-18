@@ -1,0 +1,53 @@
+{% extends "public/base.html" %}
+{% load static humanize kc_tags %}
+
+{% block title %}How to Apply{% endblock %}
+
+{% block content %}
+<section class="bg-navy text-white py-14 md:py-20">
+  <div class="container-site">
+    <h1 class="text-4xl md:text-5xl font-extrabold mb-4">How to Apply</h1>
+    <p class="text-navy-200 text-lg max-w-2xl">A simple guide to submitting a financing enquiry with Kitale Capital.</p>
+  </div>
+</section>
+
+<section class="section bg-brand-bg">
+  <div class="container-site max-w-4xl">
+
+    <!-- Clean steps -->
+    <div class="bg-white rounded-xl shadow-card p-6 md:p-10 mb-8">
+      <h2 class="text-2xl font-bold text-navy mb-6">Application Steps</h2>
+      <ol class="space-y-5">
+        <li class="flex items-start gap-4"><div class="w-10 h-10 rounded-full bg-navy text-white flex items-center justify-center font-bold flex-shrink-0">1</div><div><h3 class="font-bold text-navy mb-1">Explore Products</h3><p class="text-gray-700 text-sm">Browse our loan products and find one that matches your situation and needs.</p></div></li>
+        <li class="flex items-start gap-4"><div class="w-10 h-10 rounded-full bg-navy text-white flex items-center justify-center font-bold flex-shrink-0">2</div><div><h3 class="font-bold text-navy mb-1">Check Eligibility</h3><p class="text-gray-700 text-sm">Review the eligibility criteria and required documents. Use our loan calculator to estimate repayments.</p></div></li>
+        <li class="flex items-start gap-4"><div class="w-10 h-10 rounded-full bg-navy text-white flex items-center justify-center font-bold flex-shrink-0">3</div><div><h3 class="font-bold text-navy mb-1">Complete the Application Form</h3><p class="text-gray-700 text-sm">Fill in our simple online form with your personal and employment or business details. It takes about 5 minutes.</p></div></li>
+        <li class="flex items-start gap-4"><div class="w-10 h-10 rounded-full bg-navy text-white flex items-center justify-center font-bold flex-shrink-0">4</div><div><h3 class="font-bold text-navy mb-1">Receive Your Reference Number</h3><p class="text-gray-700 text-sm">Your unique reference number is displayed immediately after submission. Keep it for all follow-up communications.</p></div></li>
+        <li class="flex items-start gap-4"><div class="w-10 h-10 rounded-full bg-navy text-white flex items-center justify-center font-bold flex-shrink-0">5</div><div><h3 class="font-bold text-navy mb-1">Our Team Contacts You</h3><p class="text-gray-700 text-sm">An authorised Kitale Capital representative contacts you to review your application, verify details, and request any outstanding documents.</p></div></li>
+        <li class="flex items-start gap-4"><div class="w-10 h-10 rounded-full bg-navy text-white flex items-center justify-center font-bold flex-shrink-0">6</div><div><h3 class="font-bold text-navy mb-1">Assessment and Decision</h3><p class="text-gray-700 text-sm">Your application is assessed and you are informed of the outcome. Approved applications proceed to a formal loan agreement.</p></div></li>
+      </ol>
+      <div class="alert-info text-xs mt-6">
+        <strong>Important:</strong> Submitting an application enquiry does not constitute an approved loan. All financing is subject to assessment, verification, and a signed loan agreement.
+      </div>
+    </div>
+
+    <!-- Products -->
+    {% if products %}
+    <h2 class="font-bold text-navy text-xl mb-5">Choose a Product to Get Started</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      {% for product in products %}
+      <div class="bg-white rounded-xl shadow-card p-4 hover:shadow-card-hover transition-shadow">
+        <div class="text-2xl mb-2">{{ product.icon|default:"💰" }}</div>
+        <h3 class="font-semibold text-navy text-sm mb-1">{{ product.name }}</h3>
+        <p class="text-xs text-gray-500 mb-3">{{ product.short_description|truncatewords:10 }}</p>
+        <a href="{% url 'applications:start_with_product' product.slug %}" class="btn-primary-kit btn btn-xs w-full">Apply</a>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="text-center">
+      <a href="{% url 'applications:start' %}" class="btn-primary-kit btn btn-lg">Start Your Application</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

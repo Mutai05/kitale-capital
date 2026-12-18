@@ -1,0 +1,21 @@
+{% extends "public/base.html" %}
+{% load static %}
+
+{% block title %}{{ page.title }}{% endblock %}
+{% block meta_description %}{{ page.meta_description }}{% endblock %}
+
+{% block content %}
+<section class="bg-navy text-white py-12">
+  <div class="container-site">
+    <h1 class="text-4xl font-extrabold">{{ page.title }}</h1>
+    {% if page.introduction %}<p class="text-navy-200 text-lg mt-3 max-w-2xl">{{ page.introduction }}</p>{% endif %}
+  </div>
+</section>
+<section class="section bg-brand-bg">
+  <div class="container-site max-w-4xl">
+    <div class="bg-white rounded-xl shadow-card p-6 md:p-10 prose prose-navy max-w-none">
+      {{ page.content|linebreaks }}
+    </div>
+  </div>
+</section>
+{% endblock %}

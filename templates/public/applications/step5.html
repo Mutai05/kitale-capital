@@ -1,0 +1,55 @@
+{% extends "public/base.html" %}
+{% load static widget_tweaks %}
+
+{% block title %}Apply — Step 5: Consent & Declaration{% endblock %}
+
+{% block content %}
+<section class="section-sm bg-brand-bg">
+  <div class="container-site max-w-2xl mx-auto">
+    {% include "public/applications/_progress.html" with step=5 total_steps=5 label="Consent & Declaration" %}
+
+    <div class="mb-6">
+      <h1 class="text-2xl font-bold text-navy">Consent & Declaration</h1>
+      <p class="text-gray-500 text-sm mt-1">Please read and confirm the following before submitting your application.</p>
+    </div>
+
+    <div class="form-section">
+      <form method="post" class="space-y-5" novalidate>
+        {% csrf_token %}
+
+        <!-- Privacy notice -->
+        <div class="bg-brand-bg rounded-xl p-4 border border-gray-200 text-sm text-gray-700 leading-relaxed">
+          <strong class="text-navy block mb-2">Privacy Notice</strong>
+          Kitale Capital will use the personal information you provide to process your loan application enquiry, verify your identity, assess your eligibility, and contact you regarding your application. Your information will be handled in accordance with our <a href="/privacy-policy/" class="text-brand-blue underline" target="_blank">Privacy Policy</a> and the Data Protection Act, 2019.
+        </div>
+
+        {% for field in form %}
+        <div class="flex items-start gap-3 p-4 rounded-xl {% if forloop.first %}bg-blue-50 border border-blue-200{% else %}bg-brand-bg border border-gray-200{% endif %}">
+          {% render_field field class+="checkbox checkbox-sm flex-shrink-0 mt-0.5" %}
+          <label for="{{ field.id_for_label }}" class="text-sm text-gray-700 leading-relaxed cursor-pointer">
+            {{ field.label }}
+            {% if not field.field.required %}<span class="text-gray-400 text-xs ml-1">(optional)</span>{% endif %}
+          </label>
+        </div>
+        {% if field.errors %}<p class="form-error -mt-3">{{ field.errors.0 }}</p>{% endif %}
+        {% endfor %}
+
+        <div class="alert-info text-xs mt-2">
+          Submitting this application enquiry does not constitute an approved loan. All applications are subject to assessment and verification by an authorised Kitale Capital representative.
+        </div>
+
+        <div class="flex justify-between items-center pt-2 border-t border-gray-100">
+          <a href="{% url 'applications:step4' %}" class="btn btn-ghost btn-sm">
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            Back
+          </a>
+          <button type="submit" class="btn-primary-kit btn">
+            Review Application
+            <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}
