@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="kitalecapital">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Administration Login | Kitale Capital</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'main.css' %}" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body class="bg-navy min-h-screen flex items-center justify-center p-4">
+  <div class="w-full max-w-md">
+    <!-- Logo -->
+    <div class="text-center mb-8">
+      <div class="inline-flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 bg-gold rounded-xl flex items-center justify-center">
+          <span class="text-navy font-bold">KC</span>
+        </div>
+        <span class="text-white font-bold text-xl">Kitale Capital</span>
+      </div>
+      <h1 class="text-white font-semibold text-lg">Administration Dashboard</h1>
+      <p class="text-navy-200 text-sm mt-1">Internal business environment — authorised staff only.</p>
+    </div>
+
+    <!-- Login card -->
+    <div class="bg-white rounded-2xl shadow-2xl p-8">
+      {% if messages %}
+      {% for message in messages %}
+      <div class="alert-error mb-4">{{ message }}</div>
+      {% endfor %}
+      {% endif %}
+
+      <form method="post" class="space-y-4">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.GET.next }}" />
+        <div>
+          <label class="form-label" for="id_email">Email Address</label>
+          <input type="email" name="email" id="id_email" required autofocus
+                 class="input input-bordered w-full" placeholder="you@kitalecapital.co.ke"
+                 autocomplete="email" />
+        </div>
+        <div>
+          <label class="form-label" for="id_password">Password</label>
+          <input type="password" name="password" id="id_password" required
+                 class="input input-bordered w-full" placeholder="••••••••"
+                 autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn-primary-kit btn w-full mt-2">Sign In</button>
+      </form>
+
+      <div class="border-t border-gray-100 mt-6 pt-4 text-center space-y-2">
+        <a href="{% url 'administration:password_reset' %}" class="text-xs text-gray-400 hover:text-navy block">
+          Forgot your password?
+        </a>
+        <a href="{% url 'cms:login' %}" class="text-xs text-gray-500 hover:text-navy block">
+          Go to CMS Dashboard instead →
+        </a>
+      </div>
+    </div>
+
+    <p class="text-center text-xs text-navy-300 mt-6">
+      This is a restricted system. Unauthorised access is prohibited.
+    </p>
+  </div>
+</body>
+</html>

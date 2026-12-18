@@ -1,0 +1,125 @@
+{% extends "administration/base.html" %}
+{% load humanize %}
+
+{% block title %}{{ customer.get_full_name }}{% endblock %}
+{% block breadcrumb %}
+  <span class="text-gray-400 mx-1">/</span>
+  <a href="{% url 'administration:customers_list' %}" class="hover:text-navy">CRM</a>
+  <span class="text-gray-400 mx-1">/</span> {{ customer.get_full_name }}
+{% endblock %}
+
+{% block admin_content %}
+<div class="flex items-center justify-between mb-6">
+  <div class="flex items-center gap-4">
+    <div class="w-12 h-12 rounded-full bg-navy text-white flex items-center justify-center font-bold text-lg">
+      {{ customer.first_name|first }}{{ customer.last_name|first }}
+    </div>
+    <div>
+      <h1 class="text-2xl font-bold text-navy">{{ customer.get_full_name }}</h1>
+      <p class="text-sm text-gray-500">{{ customer.customer_number|default:"No number assigned" }}</p>
+    </div>
+  </div>
+  <span class="status-badge {% if customer.status == 'active' %}status-active{% elif customer.status == 'inactive' %}status-closed{% else %}status-pending{% endif %}">
+    {{ customer.get_status_display }}
+  </span>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+  <div class="lg:col-span-2 space-y-5" x-data="{ tab: 'applications' }">
+
+    <!-- Contact Info -->
+    <div class="bg-white rounded-xl shadow-card p-5">
+      <h2 class="font-semibold text-navy mb-4 text-sm uppercase tracking-wider">Contact Information</h2>
+      <dl class="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
+        <div><dt class="text-gray-500">Phone</dt><dd class="mt-0.5"><a href="tel:{{ customer.phone }}" class="text-brand-blue font-medium">{{ customer.phone }}</a></dd></div>
+        {% if customer.alternative_phone %}<div><dt class="text-gray-500">Alt. Phone</dt><dd class="mt-0.5">{{ customer.alternative_phone }}</dd></div>{% endif %}
+        {% if customer.email %}<div><dt class="text-gray-500">Email</dt><dd class="mt-0.5"><a href="mailto:{{ customer.email }}" class="text-brand-blue">{{ customer.email }}</a></dd></div>{% endif %}
+        <div><dt class="text-gray-500">Location</dt><dd class="mt-0.5 font-medium">{{ customer.town|default:"—" }}, {{ customer.county|default:"—" }}</dd></div>
+        <div><dt class="text-gray-500">Customer Type</dt><dd class="mt-0.5">{{ customer.get_customer_type_display }}</dd></div>
+        {% if customer.employer %}<div><dt class="text-gray-500">Employer</dt><dd class="mt-0.5">{{ customer.employer }}</dd></div>{% endif %}
+        {% if customer.business_name %}<div><dt class="text-gray-500">Business</dt><dd class="mt-0.5">{{ customer.business_name }}</dd></div>{% endif %}
+      </dl>
+    </div>
+
+    <!-- Tabs -->
+    <div class="bg-white rounded-xl shadow-card">
+      <div class="flex border-b border-gray-100 overflow-x-auto">
+        <button @click="tab = 'applications'" :class="tab==='applications'?'border-b-2 border-navy text-navy font-semibold':'text-gray-500'" class="px-4 py-3 text-sm whitespace-nowrap">Applications ({{ applications.count }})</button>
+        <button @click="tab = 'tickets'" :class="tab==='tickets'?'border-b-2 border-navy text-navy font-semibold':'text-gray-500'" class="px-4 py-3 text-sm whitespace-nowrap">Support ({{ tickets.count }})</button>
+        <button @click="tab = 'notes'" :class="tab==='notes'?'border-b-2 border-navy text-navy font-semibold':'text-gray-500'" class="px-4 py-3 text-sm whitespace-nowrap">Notes ({{ notes.count }})</button>
+      </div>
+
+      <div x-show="tab === 'applications'" class="p-4">
+        {% if applications %}
+        <table class="data-table text-xs">
+          <thead><tr><th>Reference</th><th>Product</th><th>Amount</th><th>Status</th><th>Date</th><th></th></tr></thead>
+          <tbody>
+            {% for app in applications %}
+            <tr>
+              <td class="font-mono font-semibold">{{ app.reference }}</td>
+              <td>{{ app.product.name|default:"—" }}</td>
+              <td class="whitespace-nowrap">KES {{ app.requested_amount|floatformat:0|intcomma }}</td>
+              <td><span class="status-badge {% if app.status == 'new' %}status-new{% elif app.status == 'approved' %}status-active{% elif app.status == 'declined' %}status-declined{% else %}status-pending{% endif %}">{{ app.get_status_display }}</span></td>
+              <td class="whitespace-nowrap">{{ app.submitted_at|date:"d M Y" }}</td>
+              <td><a href="{% url 'administration:applications_detail' app.pk %}" class="btn btn-xs btn-ghost">View</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}<p class="text-sm text-gray-500 text-center py-6">No applications.</p>{% endif %}
+      </div>
+
+      <div x-show="tab === 'tickets'" class="p-4">
+        {% if tickets %}
+        <ul class="space-y-2">
+          {% for ticket in tickets %}
+          <li class="text-sm flex justify-between items-center p-2 rounded-lg hover:bg-gray-50">
+            <div>
+              <span class="font-mono text-xs text-navy font-semibold">{{ ticket.reference }}</span>
+              <span class="ml-2 text-gray-700">{{ ticket.subject|truncatechars:50 }}</span>
+            </div>
+            <span class="status-badge {% if ticket.status == 'open' %}status-new{% elif ticket.status == 'resolved' %}status-active{% else %}status-pending{% endif %}">{{ ticket.get_status_display }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}<p class="text-sm text-gray-500 text-center py-6">No support tickets.</p>{% endif %}
+      </div>
+
+      <div x-show="tab === 'notes'" class="p-4">
+        {% if notes %}
+        <ul class="space-y-3 mb-4">
+          {% for note in notes %}
+          <li class="bg-brand-bg rounded-lg p-3 text-sm">
+            <div class="flex justify-between mb-1">
+              <span class="font-medium text-navy">{{ note.author.get_full_name|default:"System" }}</span>
+              <span class="text-xs text-gray-400">{{ note.created_at|date:"d M Y, g:i A" }}</span>
+            </div>
+            <p class="text-gray-700">{{ note.content }}</p>
+          </li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+        <!-- Add note form -->
+        <form method="post" class="flex gap-2">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="add_note" />
+          <textarea name="note" class="textarea textarea-bordered flex-1 text-sm" rows="2" placeholder="Add an internal note…"></textarea>
+          <button type="submit" class="btn btn-sm btn-primary-kit self-end">Add</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="space-y-5">
+    <div class="bg-white rounded-xl shadow-card p-5 text-sm space-y-2">
+      <h3 class="font-semibold text-navy mb-3">Customer Summary</h3>
+      <div class="flex justify-between"><span class="text-gray-500">Customer #</span><span class="font-mono font-semibold text-navy">{{ customer.customer_number|default:"—" }}</span></div>
+      <div class="flex justify-between"><span class="text-gray-500">Status</span><span class="font-medium">{{ customer.get_status_display }}</span></div>
+      <div class="flex justify-between"><span class="text-gray-500">Applications</span><span class="font-medium text-navy">{{ applications.count }}</span></div>
+      <div class="flex justify-between"><span class="text-gray-500">Support tickets</span><span class="font-medium text-navy">{{ tickets.count }}</span></div>
+      <div class="flex justify-between"><span class="text-gray-500">Registered</span><span class="font-medium text-navy">{{ customer.created_at|date:"d M Y" }}</span></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

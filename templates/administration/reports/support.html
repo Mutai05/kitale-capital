@@ -1,0 +1,34 @@
+{% extends "administration/base.html" %}
+{% load humanize %}
+
+{% block title %}Support Report{% endblock %}
+{% block breadcrumb %}<span class="text-gray-400 mx-1">/</span><a href="{% url 'reports_overview' %}" class="hover:text-navy">Reports</a><span class="text-gray-400 mx-1">/</span>Support{% endblock %}
+
+{% block admin_content %}
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+  <h1 class="text-2xl font-bold text-navy">Support Report</h1>
+  <form method="get" class="flex flex-wrap gap-2 items-center">
+    <input type="date" name="since" value="{{ since|date:'Y-m-d' }}" class="input input-bordered input-sm" />
+    <button class="btn btn-sm btn-primary-kit">Apply</button>
+  </form>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  <div class="kpi-card"><div class="kpi-value">{{ total }}</div><div class="kpi-label">Total Tickets</div></div>
+  <div class="kpi-card border-l-4 border-blue-500"><div class="kpi-value text-blue-600">{{ open }}</div><div class="kpi-label">Open</div></div>
+  <div class="kpi-card border-l-4 border-green-500"><div class="kpi-value text-green-600">{{ resolved }}</div><div class="kpi-label">Resolved</div></div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <div class="bg-white rounded-xl shadow-card p-5">
+    <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-4">By Status</h2>
+    <ul class="space-y-2">{% for r in by_status %}<li class="flex justify-between text-sm"><span class="capitalize text-gray-700">{{ r.status }}</span><span class="font-semibold text-navy">{{ r.c }}</span></li>{% endfor %}</ul>
+  </div>
+  <div class="bg-white rounded-xl shadow-card p-5">
+    <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-4">By Category</h2>
+    <ul class="space-y-2">{% for r in by_category %}<li class="flex justify-between text-sm"><span class="text-gray-700">{{ r.category|default:"—" }}</span><span class="font-semibold text-navy">{{ r.c }}</span></li>{% endfor %}</ul>
+  </div>
+  <div class="bg-white rounded-xl shadow-card p-5">
+    <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-4">By Priority</h2>
+    <ul class="space-y-2">{% for r in by_priority %}<li class="flex justify-between text-sm"><span class="capitalize text-gray-700">{{ r.priority }}</span><span class="font-semibold text-navy">{{ r.c }}</span></li>{% endfor %}</ul>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "administration/base.html" %}
+{% load humanize %}
+
+{% block title %}Customer Report{% endblock %}
+{% block breadcrumb %}<span class="text-gray-400 mx-1">/</span><a href="{% url 'reports_overview' %}" class="hover:text-navy">Reports</a><span class="text-gray-400 mx-1">/</span>Customers{% endblock %}
+
+{% block admin_content %}
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+  <h1 class="text-2xl font-bold text-navy">Customer Report</h1>
+  <div class="flex gap-2 flex-wrap">
+    <form method="get" class="flex flex-wrap gap-2 items-center">
+      <input type="date" name="since" value="{{ since|date:'Y-m-d' }}" class="input input-bordered input-sm" />
+      <button class="btn btn-sm btn-primary-kit">Apply</button>
+    </form>
+    <a href="?since={{ since|date:'Y-m-d' }}&export=1" class="btn btn-sm btn-secondary-kit">Export CSV</a>
+  </div>
+</div>
+<div class="kpi-card mb-6 inline-block px-8"><div class="kpi-value">{{ total|intcomma }}</div><div class="kpi-label">New Customers since {{ since }}</div></div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="bg-white rounded-xl shadow-card p-5">
+    <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-4">By Customer Type</h2>
+    <ul class="space-y-2">{% for r in by_type %}<li class="flex justify-between text-sm"><span class="capitalize text-gray-700">{{ r.customer_type }}</span><span class="font-semibold text-navy">{{ r.c }}</span></li>{% endfor %}</ul>
+  </div>
+  <div class="bg-white rounded-xl shadow-card p-5">
+    <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-4">By County (top 10)</h2>
+    <ul class="space-y-2">{% for r in by_county %}<li class="flex justify-between text-sm"><span class="text-gray-700">{{ r.county|default:"Unspecified" }}</span><span class="font-semibold text-navy">{{ r.c }}</span></li>{% endfor %}</ul>
+  </div>
+</div>
+{% endblock %}

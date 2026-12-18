@@ -1,0 +1,42 @@
+{% extends "administration/base.html" %}
+
+{% block title %}Branches{% endblock %}
+{% block breadcrumb %}<span class="text-gray-400 mx-1">/</span> Branches{% endblock %}
+
+{% block admin_content %}
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+  <div><h1 class="text-2xl font-bold text-navy">Branches</h1><p class="text-sm text-gray-500 mt-1">{{ total }} branch{{ total|pluralize:"es" }}</p></div>
+  <a href="{% url 'administration:branch_create' %}" class="btn btn-primary-kit btn-sm">
+    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+    Add Branch
+  </a>
+</div>
+<form method="get" class="flex gap-2 mb-5">
+  <input type="text" name="q" value="{{ query }}" placeholder="Search name, town, county…" class="input input-bordered input-sm flex-1" />
+  <button class="btn btn-sm btn-primary-kit">Search</button>
+  {% if query %}<a href="{% url 'administration:branches_list' %}" class="btn btn-sm btn-ghost">Clear</a>{% endif %}
+</form>
+<div class="bg-white rounded-xl shadow-card overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="data-table">
+      <thead><tr><th>Name</th><th>Code</th><th>Town</th><th>County</th><th>Telephone</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for branch in branches %}
+        <tr class="hover:bg-gray-50 cursor-pointer" onclick="window.location='{% url 'administration:branch_edit' branch.pk %}'">
+          <td class="font-semibold text-navy text-sm">{{ branch.name }}</td>
+          <td class="font-mono text-xs text-gray-500">{{ branch.code }}</td>
+          <td class="text-sm">{{ branch.town }}</td>
+          <td class="text-sm text-gray-600">{{ branch.county }}</td>
+          <td class="text-sm"><a href="tel:{{ branch.telephone }}" class="text-brand-blue hover:underline" onclick="event.stopPropagation()">{{ branch.telephone|default:"—" }}</a></td>
+          <td>{% if branch.is_active %}<span class="status-active">Active</span>{% else %}<span class="status-closed">Inactive</span>{% endif %}
+            {% if branch.is_featured %}<span class="badge badge-sm bg-gold/20 text-gold ml-1">Featured</span>{% endif %}</td>
+          <td><a href="{% url 'administration:branch_edit' branch.pk %}" class="btn btn-xs btn-secondary-kit" onclick="event.stopPropagation()">Edit</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-gray-500 py-10">No branches found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

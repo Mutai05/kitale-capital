@@ -1,0 +1,57 @@
+{% extends "administration/base.html" %}
+{% load humanize %}
+
+{% block title %}Customers{% endblock %}
+{% block breadcrumb %}<span class="text-gray-400 mx-1">/</span> CRM — Customers{% endblock %}
+
+{% block admin_content %}
+<div class="flex items-center justify-between mb-6">
+  <div>
+    <h1 class="text-2xl font-bold text-navy">Customers</h1>
+    <p class="text-sm text-gray-500 mt-1">{{ total }} customer record{% if total != 1 %}s{% endif %}</p>
+  </div>
+</div>
+
+<form method="get" class="flex gap-2 mb-5">
+  <input type="text" name="q" value="{{ query }}" placeholder="Search name, phone, email, customer number…"
+         class="input input-bordered input-sm flex-1" />
+  <button type="submit" class="btn btn-sm btn-primary-kit">Search</button>
+  {% if query %}<a href="{% url 'administration:customers_list' %}" class="btn btn-sm btn-ghost">Clear</a>{% endif %}
+</form>
+
+<div class="bg-white rounded-xl shadow-card overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="data-table">
+      <thead><tr>
+        <th>Customer #</th><th>Name</th><th>Phone</th><th>Email</th><th>Type</th><th>Town</th><th>Applications</th><th>Registered</th><th></th>
+      </tr></thead>
+      <tbody>
+        {% for customer in customers %}
+        <tr class="cursor-pointer hover:bg-gray-50" onclick="window.location='{% url 'administration:customers_detail' customer.pk %}'">
+          <td class="font-mono text-xs text-navy font-semibold">{{ customer.customer_number|default:"—" }}</td>
+          <td><div class="font-medium text-sm">{{ customer.get_full_name }}</div></td>
+          <td class="text-sm"><a href="tel:{{ customer.phone }}" class="text-brand-blue hover:underline" onclick="event.stopPropagation()">{{ customer.phone }}</a></td>
+          <td class="text-sm text-gray-600">{{ customer.email|default:"—" }}</td>
+          <td><span class="badge badge-sm bg-navy/10 text-navy border-navy/20">{{ customer.get_customer_type_display }}</span></td>
+          <td class="text-sm text-gray-600">{{ customer.town|default:"—" }}</td>
+          <td class="text-sm font-medium text-center">{{ customer.applications.count }}</td>
+          <td class="text-xs text-gray-500 whitespace-nowrap">{{ customer.created_at|date:"d M Y" }}</td>
+          <td><a href="{% url 'administration:customers_detail' customer.pk %}" class="btn btn-xs btn-ghost" onclick="event.stopPropagation()">View →</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="9" class="text-center text-gray-500 py-10 text-sm">No customers found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if page_obj.has_other_pages %}
+  <div class="flex items-center justify-between px-4 py-3 border-t border-gray-100 text-sm">
+    <span class="text-gray-500">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    <div class="flex gap-2">
+      {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&q={{ query }}" class="btn btn-xs btn-ghost">← Previous</a>{% endif %}
+      {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&q={{ query }}" class="btn btn-xs btn-ghost">Next →</a>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

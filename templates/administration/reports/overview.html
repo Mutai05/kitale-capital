@@ -1,0 +1,113 @@
+{% extends "administration/base.html" %}
+{% load humanize %}
+
+{% block title %}Reports{% endblock %}
+{% block breadcrumb %}<span class="text-gray-400 mx-1">/</span> Reports{% endblock %}
+
+{% block admin_content %}
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+  <h1 class="text-2xl font-bold text-navy">Business Overview</h1>
+  <form method="get" class="flex flex-wrap gap-2 items-center">
+    <input type="date" name="since" value="{{ since|date:'Y-m-d' }}" class="input input-bordered input-sm" />
+    <span class="text-gray-400 text-sm">to</span>
+    <input type="date" name="until" value="{{ until|date:'Y-m-d' }}" class="input input-bordered input-sm" />
+    <button class="btn btn-sm btn-primary-kit">Apply</button>
+  </form>
+</div>
+
+<!-- KPIs -->
+<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
+  <div class="kpi-card border-l-4 border-brand-blue">
+    <div class="kpi-value text-brand-blue">{{ total_applications|intcomma }}</div>
+    <div class="kpi-label">Applications</div>
+  </div>
+  <div class="kpi-card border-l-4 border-green-500">
+    <div class="kpi-value text-green-600">{{ total_customers|intcomma }}</div>
+    <div class="kpi-label">New Customers</div>
+  </div>
+  <div class="kpi-card border-l-4 border-yellow-500">
+    <div class="kpi-value text-yellow-600">{{ total_enquiries|intcomma }}</div>
+    <div class="kpi-label">Contact Enquiries</div>
+  </div>
+  <div class="kpi-card border-l-4 border-red-400">
+    <div class="kpi-value text-red-600">{{ total_tickets|intcomma }}</div>
+    <div class="kpi-label">Support Tickets</div>
+  </div>
+  <div class="kpi-card border-l-4 border-navy">
+    <div class="kpi-value">KES {{ total_requested|floatformat:0|intcomma }}</div>
+    <div class="kpi-label">Total Requested</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-value text-yellow-600">{{ pending_applications }}</div>
+    <div class="kpi-label">Pending Follow-ups</div>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+  <!-- Status breakdown -->
+  <div class="bg-white rounded-xl shadow-card p-5">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="font-semibold text-navy text-sm uppercase tracking-wider">Applications by Status</h2>
+      <a href="{% url 'reports_applications' %}?since={{ since|date:'Y-m-d' }}&until={{ until|date:'Y-m-d' }}" class="text-xs text-brand-blue hover:underline">Full report →</a>
+    </div>
+    <ul class="space-y-2">
+      {% for row in status_breakdown %}
+      <li class="flex items-center justify-between text-sm">
+        <span class="text-gray-700 capitalize">{{ row.status|default:"unknown" }}</span>
+        <div class="flex items-center gap-2">
+          <div class="w-32 bg-gray-100 rounded-full h-2 overflow-hidden">
+            <div class="bg-navy h-2 rounded-full" style="width: {% widthratio row.count total_applications 100 %}%"></div>
+          </div>
+          <span class="font-semibold text-navy w-8 text-right">{{ row.count }}</span>
+        </div>
+      </li>
+      {% empty %}<li class="text-sm text-gray-400">No data for this period.</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <!-- Top products -->
+  <div class="bg-white rounded-xl shadow-card p-5">
+    <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-4">Applications by Product</h2>
+    <ul class="space-y-2">
+      {% for row in product_breakdown %}
+      <li class="flex items-center justify-between text-sm">
+        <span class="text-gray-700 truncate max-w-xs">{{ row.product__name|default:"Unspecified" }}</span>
+        <div class="flex items-center gap-3 flex-shrink-0">
+          <span class="text-xs text-gray-400">KES {{ row.volume|default:0|floatformat:0|intcomma }}</span>
+          <span class="font-semibold text-navy w-6 text-right">{{ row.count }}</span>
+        </div>
+      </li>
+      {% empty %}<li class="text-sm text-gray-400">No data.</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <!-- Top branches -->
+  <div class="bg-white rounded-xl shadow-card p-5">
+    <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-4">Applications by Branch</h2>
+    <ul class="space-y-2">
+      {% for row in branch_breakdown %}
+      <li class="flex items-center justify-between text-sm">
+        <span class="text-gray-700">{{ row.preferred_branch__name|default:"Unassigned" }}, {{ row.preferred_branch__town|default:"—" }}</span>
+        <span class="font-semibold text-navy">{{ row.count }}</span>
+      </li>
+      {% empty %}<li class="text-sm text-gray-400">No data.</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <!-- Quick links to sub-reports -->
+  <div class="bg-white rounded-xl shadow-card p-5">
+    <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-4">Report Sections</h2>
+    <ul class="space-y-3">
+      <li><a href="{% url 'reports_applications' %}" class="flex items-center justify-between text-sm text-navy font-medium hover:text-brand-blue"><span>Applications Report</span><span class="text-gray-400">→</span></a></li>
+      <li><a href="{% url 'reports_customers' %}" class="flex items-center justify-between text-sm text-navy font-medium hover:text-brand-blue"><span>Customer Report</span><span class="text-gray-400">→</span></a></li>
+      <li><a href="{% url 'reports_support' %}" class="flex items-center justify-between text-sm text-navy font-medium hover:text-brand-blue"><span>Support Report</span><span class="text-gray-400">→</span></a></li>
+      <li><a href="{% url 'reports_audit' %}" class="flex items-center justify-between text-sm text-navy font-medium hover:text-brand-blue"><span>Audit Log</span><span class="text-gray-400">→</span></a></li>
+      <li><a href="{% url 'reports_notifications' %}" class="flex items-center justify-between text-sm text-navy font-medium hover:text-brand-blue"><span>Notification Log</span><span class="text-gray-400">→</span></a></li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

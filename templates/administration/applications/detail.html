@@ -1,0 +1,246 @@
+{% extends "administration/base.html" %}
+{% load humanize %}
+
+{% block title %}{{ app.reference }}{% endblock %}
+{% block breadcrumb %}
+  <span class="text-gray-400 mx-1">/</span>
+  <a href="{% url 'administration:applications_list' %}" class="hover:text-navy">Applications</a>
+  <span class="text-gray-400 mx-1">/</span>
+  {{ app.reference }}
+{% endblock %}
+
+{% block admin_content %}
+<div class="flex flex-wrap items-start justify-between gap-4 mb-6">
+  <div>
+    <h1 class="text-xl font-bold text-navy font-mono">{{ app.reference }}</h1>
+    <p class="text-gray-500 text-sm mt-1">Submitted {{ app.submitted_at|date:"d F Y, g:i A" }}</p>
+  </div>
+  <div class="flex gap-2">
+    <!-- Status update: options restricted server-side to permitted transitions -->
+    <form method="post" class="flex gap-2 items-center">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="update_status" />
+      <select name="status" class="select select-bordered select-sm">
+        <option value="{{ app.status }}" selected>{{ app.get_status_display }} (current)</option>
+        {% for val in permitted_statuses %}
+        <option value="{{ val }}">{{ val|title }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-sm btn-primary-kit" {% if not permitted_statuses %}disabled{% endif %}>Update Status</button>
+    </form>
+  </div>
+</div>
+
+<!-- Status badge + channel -->
+<div class="flex gap-3 mb-6">
+  {% if app.status == 'new' %}<span class="status-new text-sm py-1 px-3">New</span>
+  {% elif app.status == 'contact_pending' %}<span class="status-pending text-sm py-1 px-3">Contact Pending</span>
+  {% elif app.status == 'contacted' %}<span class="status-active text-sm py-1 px-3">Contacted</span>
+  {% elif app.status == 'approved' %}<span class="status-active text-sm py-1 px-3">Approved</span>
+  {% elif app.status == 'declined' %}<span class="status-declined text-sm py-1 px-3">Declined</span>
+  {% else %}<span class="status-badge bg-gray-100 text-gray-700 text-sm py-1 px-3">{{ app.get_status_display }}</span>{% endif %}
+  <span class="status-badge bg-gray-100 text-gray-600">{{ app.get_channel_display }}</span>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+  <!-- Main content area with tabs -->
+  <div class="lg:col-span-2 space-y-5" x-data="{ tab: 'overview' }">
+
+    <!-- Tab nav -->
+    <div class="bg-white rounded-xl shadow-card">
+      <div class="flex border-b border-gray-100 overflow-x-auto">
+        <button @click="tab = 'overview'" :class="tab === 'overview' ? 'border-b-2 border-navy text-navy font-semibold' : 'text-gray-500'"
+                class="px-4 py-3 text-sm whitespace-nowrap hover:text-navy transition-colors">Overview</button>
+        <button @click="tab = 'customer'" :class="tab === 'customer' ? 'border-b-2 border-navy text-navy font-semibold' : 'text-gray-500'"
+                class="px-4 py-3 text-sm whitespace-nowrap hover:text-navy transition-colors">Customer</button>
+        <button @click="tab = 'documents'" :class="tab === 'documents' ? 'border-b-2 border-navy text-navy font-semibold' : 'text-gray-500'"
+                class="px-4 py-3 text-sm whitespace-nowrap hover:text-navy transition-colors">Documents</button>
+        <button @click="tab = 'activities'" :class="tab === 'activities' ? 'border-b-2 border-navy text-navy font-semibold' : 'text-gray-500'"
+                class="px-4 py-3 text-sm whitespace-nowrap hover:text-navy transition-colors">Activities</button>
+        <button @click="tab = 'followups'" :class="tab === 'followups' ? 'border-b-2 border-navy text-navy font-semibold' : 'text-gray-500'"
+                class="px-4 py-3 text-sm whitespace-nowrap hover:text-navy transition-colors">Follow-ups ({{ follow_ups|length }})</button>
+      </div>
+
+      <!-- Overview tab -->
+      <div x-show="tab === 'overview'" class="p-5">
+        <dl class="grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
+          <div><dt class="text-gray-500">Product</dt><dd class="font-medium text-navy mt-0.5">{{ app.product.name|default:"—" }}</dd></div>
+          <div><dt class="text-gray-500">Requested Amount</dt><dd class="font-medium text-navy mt-0.5">KES {{ app.requested_amount|floatformat:0|intcomma }}</dd></div>
+          <div><dt class="text-gray-500">Repayment Period</dt><dd class="font-medium text-navy mt-0.5">{{ app.repayment_period }} months</dd></div>
+          <div><dt class="text-gray-500">Preferred Branch</dt><dd class="font-medium text-navy mt-0.5">{{ app.preferred_branch.name|default:"—" }}</dd></div>
+          {% if app.loan_purpose %}<div class="col-span-2"><dt class="text-gray-500">Loan Purpose</dt><dd class="font-medium text-navy mt-0.5">{{ app.loan_purpose }}</dd></div>{% endif %}
+          <div><dt class="text-gray-500">Assigned Officer</dt><dd class="font-medium text-navy mt-0.5">{{ app.assigned_officer.get_full_name|default:"Unassigned" }}</dd></div>
+          <div><dt class="text-gray-500">Customer Type</dt><dd class="font-medium text-navy mt-0.5">{{ app.get_customer_type_display }}</dd></div>
+          {% if app.calculation_reference %}
+          <div><dt class="text-gray-500">Estimate Reference</dt><dd class="font-mono text-xs font-medium text-navy mt-1">{{ app.calculation_reference }}</dd></div>
+          <div><dt class="text-gray-500">Estimated Instalment</dt><dd class="font-medium text-navy mt-0.5">KES {{ app.estimated_instalment|floatformat:0 }}</dd></div>
+          {% endif %}
+        </dl>
+      </div>
+
+      <!-- Customer tab -->
+      <div x-show="tab === 'customer'" class="p-5">
+        <dl class="grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
+          <div><dt class="text-gray-500">Full Name</dt><dd class="font-medium text-navy mt-0.5">{{ app.get_full_name }}</dd></div>
+          <div><dt class="text-gray-500">Phone</dt><dd class="font-medium text-navy mt-0.5"><a href="tel:{{ app.phone }}" class="text-brand-blue hover:underline">{{ app.phone }}</a></dd></div>
+          {% if app.email %}<div><dt class="text-gray-500">Email</dt><dd class="font-medium text-navy mt-0.5">{{ app.email }}</dd></div>{% endif %}
+          <div><dt class="text-gray-500">Location</dt><dd class="font-medium text-navy mt-0.5">{{ app.town }}, {{ app.county }}</dd></div>
+          {% if app.employer %}<div><dt class="text-gray-500">Employer</dt><dd class="font-medium text-navy mt-0.5">{{ app.employer }}</dd></div>{% endif %}
+          {% if app.employment_type %}<div><dt class="text-gray-500">Employment Type</dt><dd class="font-medium text-navy mt-0.5">{{ app.employment_type }}</dd></div>{% endif %}
+          {% if app.business_name %}<div><dt class="text-gray-500">Business</dt><dd class="font-medium text-navy mt-0.5">{{ app.business_name }}</dd></div>{% endif %}
+        </dl>
+        {% if app.customer %}
+        <div class="mt-4 pt-4 border-t border-gray-100">
+          <a href="{% url 'administration:customers_detail' app.customer.pk %}" class="btn btn-xs btn-secondary-kit">
+            View Full Customer Profile →
+          </a>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Documents tab -->
+      <div x-show="tab === 'documents'" class="p-5">
+        {% if documents %}
+        <ul class="space-y-3 mb-5">
+          {% for doc in documents %}
+          <li class="p-3 rounded-lg bg-brand-bg">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div class="flex items-center gap-3 min-w-0">
+                <svg class="w-5 h-5 text-navy flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <div class="min-w-0">
+                  <div class="text-sm font-medium text-navy">{{ doc.document_type }}</div>
+                  <div class="text-xs text-gray-500 truncate">{{ doc.file_name }} · {{ doc.uploaded_at|date:"d M Y" }} · {{ doc.uploaded_by.get_full_name|default:"—" }}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="status-badge {% if doc.verification_status == 'verified' %}status-active{% elif doc.verification_status == 'rejected' %}status-declined{% else %}status-pending{% endif %}">
+                  {{ doc.get_verification_status_display }}</span>
+                <a href="{% url 'administration:document_download' doc.pk %}" class="btn btn-xs btn-ghost">Download</a>
+              </div>
+            </div>
+            <!-- Review controls -->
+            <form method="post" class="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-gray-200">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="verify_document" />
+              <input type="hidden" name="document_id" value="{{ doc.pk }}" />
+              <select name="verification_status" class="select select-bordered select-xs">
+                <option value="pending" {% if doc.verification_status == 'pending' %}selected{% endif %}>Pending Review</option>
+                <option value="verified" {% if doc.verification_status == 'verified' %}selected{% endif %}>Verified</option>
+                <option value="rejected" {% if doc.verification_status == 'rejected' %}selected{% endif %}>Rejected</option>
+                <option value="more_info" {% if doc.verification_status == 'more_info' %}selected{% endif %}>More Info Required</option>
+              </select>
+              <input type="text" name="review_notes" value="{{ doc.review_notes }}" placeholder="Review note…" class="input input-bordered input-xs flex-1 min-w-40" />
+              <button class="btn btn-xs btn-secondary-kit">Save Review</button>
+            </form>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-sm text-gray-500 text-center py-4 mb-4">No documents uploaded yet.</p>
+        {% endif %}
+
+        <!-- Upload form (private storage) -->
+        <form method="post" enctype="multipart/form-data" class="flex flex-wrap gap-2 items-end bg-white rounded-lg border border-dashed border-gray-300 p-4">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="upload_document" />
+          <div class="min-w-44">{{ upload_form.document_type }}</div>
+          <div class="flex-1 min-w-56">{{ upload_form.file }}</div>
+          <button class="btn btn-sm btn-primary-kit">Upload to Private Storage</button>
+        </form>
+        <p class="text-xs text-gray-400 mt-2">PDF, JPG, PNG only · max 5 MB · stored outside public media and downloadable only by authorised staff.</p>
+      </div>
+
+      <!-- Activities tab -->
+      <div x-show="tab === 'activities'" class="p-5">
+        {% if activities %}
+        <ol class="relative border-l border-gray-200 ml-3 space-y-4">
+          {% for activity in activities %}
+          <li class="ml-5">
+            <span class="absolute -left-1.5 w-3 h-3 rounded-full bg-navy border-2 border-white"></span>
+            <div class="text-xs text-gray-500 mb-0.5">{{ activity.created_at|date:"d M Y, g:i A" }} {% if activity.performed_by %}· {{ activity.performed_by.get_full_name }}{% endif %}</div>
+            <div class="text-sm text-gray-800">{{ activity.description }}</div>
+          </li>
+          {% endfor %}
+        </ol>
+        {% else %}
+        <p class="text-sm text-gray-500 text-center py-6">No activity recorded.</p>
+        {% endif %}
+      </div>
+
+      <!-- Follow-ups tab -->
+      <div x-show="tab === 'followups'" class="p-5">
+        {% if follow_ups %}
+        <ul class="space-y-3 mb-5">
+          {% for fu in follow_ups %}
+          <li class="bg-brand-bg rounded-lg p-3 text-sm">
+            <div class="flex justify-between flex-wrap gap-2 mb-1">
+              <span class="font-medium text-navy">{{ fu.get_outcome_display }} · {{ fu.get_contact_method_display|default:fu.contact_method }}</span>
+              <span class="text-xs text-gray-400">{{ fu.created_at|date:"d M Y, g:i A" }} · {{ fu.officer.get_full_name|default:"—" }}</span>
+            </div>
+            {% if fu.notes %}<p class="text-gray-700">{{ fu.notes }}</p>{% endif %}
+            {% if fu.next_follow_up_date %}<p class="text-xs text-gray-500 mt-1">Next follow-up: {{ fu.next_follow_up_date|date:"d M Y" }}</p>{% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-sm text-gray-500 text-center mb-5">No follow-ups recorded.</p>
+        {% endif %}
+        <form method="post" class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-white rounded-lg border border-gray-200 p-4">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="follow_up" />
+          {{ follow_up_form.contact_method }}
+          {{ follow_up_form.outcome }}
+          <div class="sm:col-span-2">{{ follow_up_form.notes }}</div>
+          <div>{{ follow_up_form.next_follow_up_date }}</div>
+          <div class="flex items-end justify-end"><button class="btn btn-sm btn-primary-kit">Record Follow-up</button></div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Add note -->
+    <div class="bg-white rounded-xl shadow-card p-5">
+      <h3 class="font-semibold text-navy text-sm mb-3">Add Internal Note</h3>
+      <form method="post" class="flex gap-2">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add_note" />
+        <textarea name="note" class="textarea textarea-bordered flex-1 text-sm" rows="2" placeholder="Internal note — not visible to the customer…"></textarea>
+        <button type="submit" class="btn-primary-kit btn btn-sm self-end">Add Note</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Right sidebar -->
+  <div class="space-y-5">
+
+    <!-- Assign officer -->
+    <div class="bg-white rounded-xl shadow-card p-5">
+      <h3 class="font-semibold text-navy text-sm mb-3">Assign Officer</h3>
+      <form method="post" class="space-y-2">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="assign" />
+        <select name="officer_id" class="select select-bordered select-sm w-full">
+          <option value="">Select officer…</option>
+          {% for officer in officers %}
+          <option value="{{ officer.pk }}" {% if app.assigned_officer_id == officer.pk %}selected{% endif %}>
+            {{ officer.get_full_name }} ({{ officer.get_role_display }})
+          </option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn-primary-kit btn btn-sm w-full">Assign</button>
+      </form>
+    </div>
+
+    <!-- Quick info -->
+    <div class="bg-white rounded-xl shadow-card p-5 text-sm space-y-3">
+      <h3 class="font-semibold text-navy mb-2">Quick Info</h3>
+      <div class="flex justify-between"><span class="text-gray-500">Status</span><span class="font-medium text-navy">{{ app.get_status_display }}</span></div>
+      <div class="flex justify-between"><span class="text-gray-500">Channel</span><span class="font-medium text-navy">{{ app.get_channel_display }}</span></div>
+      <div class="flex justify-between"><span class="text-gray-500">Submitted</span><span class="font-medium text-navy">{{ app.submitted_at|date:"d M Y" }}</span></div>
+      <div class="flex justify-between"><span class="text-gray-500">Last updated</span><span class="font-medium text-navy">{{ app.updated_at|date:"d M Y" }}</span></div>
+      <div class="flex justify-between"><span class="text-gray-500">Documents</span><span class="font-medium text-navy">{{ documents.count }}</span></div>
+      <div class="flex justify-between"><span class="text-gray-500">Activities</span><span class="font-medium text-navy">{{ activities.count }}</span></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

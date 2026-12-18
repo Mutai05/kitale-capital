@@ -1,0 +1,108 @@
+{% extends "administration/base.html" %}
+{% load widget_tweaks %}
+
+{% block title %}{% if branch %}Edit — {{ branch.name }}{% else %}New Branch{% endif %}{% endblock %}
+{% block breadcrumb %}
+  <span class="text-gray-400 mx-1">/</span>
+  <a href="{% url 'administration:branches_list' %}" class="hover:text-navy">Branches</a>
+  <span class="text-gray-400 mx-1">/</span> {% if branch %}{{ branch.name }}{% else %}New Branch{% endif %}
+{% endblock %}
+
+{% block admin_content %}
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-bold text-navy">{% if branch %}Edit: {{ branch.name }}{% else %}Add New Branch{% endif %}</h1>
+  {% if branch and branch.slug %}
+  <a href="/branches/{{ branch.slug }}/" target="_blank" class="btn btn-sm btn-ghost">View Public Page ↗</a>
+  {% endif %}
+</div>
+
+<form method="post" enctype="multipart/form-data" class="space-y-5 max-w-3xl" novalidate>
+  {% csrf_token %}
+
+  <div class="bg-white rounded-xl shadow-card p-5">
+    <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-4">Branch Identity</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div><label class="form-label">Branch Name</label>{% render_field form.name %}{% if form.name.errors %}<p class="form-error">{{ form.name.errors.0 }}</p>{% endif %}</div>
+      <div><label class="form-label">Branch Code</label>{% render_field form.code %}{% if form.code.errors %}<p class="form-error">{{ form.code.errors.0 }}</p>{% endif %}</div>
+      <div><label class="form-label">County</label>{% render_field form.county %}</div>
+      <div><label class="form-label">Town</label>{% render_field form.town %}</div>
+      <div class="md:col-span-2"><label class="form-label">Physical Address</label>{% render_field form.physical_address %}</div>
+      <div class="md:col-span-2"><label class="form-label">Postal Address <span class="text-gray-400 text-xs">(optional)</span></label>{% render_field form.postal_address %}</div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-xl shadow-card p-5">
+    <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-4">Contact Information</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div><label class="form-label">Telephone</label>{% render_field form.telephone %}</div>
+      <div><label class="form-label">Email</label>{% render_field form.email %}</div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-xl shadow-card p-5">
+    <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-4">Location (Maps)</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div><label class="form-label">Latitude <span class="text-gray-400 text-xs">(optional)</span></label>{% render_field form.latitude %}</div>
+      <div><label class="form-label">Longitude <span class="text-gray-400 text-xs">(optional)</span></label>{% render_field form.longitude %}</div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-xl shadow-card p-5">
+    <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-4">Media & Display</h2>
+    <div class="space-y-4">
+      <div><label class="form-label">Featured Image</label>{% render_field form.featured_image %}
+        {% if branch and branch.featured_image %}<div class="mt-2"><img src="{{ branch.featured_image.url }}" alt="{{ branch.name }}" class="h-24 rounded-lg object-cover" /></div>{% endif %}
+      </div>
+      <div><label class="form-label">Description</label>{% render_field form.description %}</div>
+      <div class="grid grid-cols-3 gap-4">
+        <div><label class="form-label">Display Order</label>{% render_field form.display_order %}</div>
+        <div class="flex items-end pb-1"><label class="flex items-center gap-2 cursor-pointer text-sm">{% render_field form.is_active class+="checkbox checkbox-sm" %} Active</label></div>
+        <div class="flex items-end pb-1"><label class="flex items-center gap-2 cursor-pointer text-sm">{% render_field form.is_featured class+="checkbox checkbox-sm" %} Featured on homepage</label></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex justify-end gap-2">
+    <a href="{% url 'administration:branches_list' %}" class="btn btn-ghost">Cancel</a>
+    <button type="submit" class="btn-primary-kit btn">{% if branch %}Save Changes{% else %}Create Branch{% endif %}</button>
+  </div>
+</form>
+
+{% if branch %}
+<!-- Operating Hours -->
+<div class="bg-white rounded-xl shadow-card p-5 mt-6 max-w-3xl">
+  <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-4">Operating Hours</h2>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="save_hours" />
+    <div class="space-y-2">
+      {% for row in hours %}
+      <div class="flex flex-wrap items-center gap-3 py-2 border-b border-gray-100 last:border-0">
+        <div class="w-24 text-sm font-medium text-navy">{{ row.name }}</div>
+        <label class="flex items-center gap-1 text-sm cursor-pointer">
+          <input type="checkbox" name="closed_{{ row.day }}" {% if row.is_closed %}checked{% endif %}
+                 class="checkbox checkbox-sm"
+                 x-data
+                 @change="$refs.times_{{ row.day }}.style.display = $event.target.checked ? 'none' : 'flex'" />
+          Closed
+        </label>
+        <div class="flex items-center gap-2 text-sm" id="times_{{ row.day }}"
+             style="display: {% if row.is_closed %}none{% else %}flex{% endif %}"
+             x-ref="times_{{ row.day }}">
+          <input type="time" name="opening_{{ row.day }}" value="{{ row.opening }}"
+                 class="input input-bordered input-xs w-28" />
+          <span class="text-gray-400">to</span>
+          <input type="time" name="closing_{{ row.day }}" value="{{ row.closing }}"
+                 class="input input-bordered input-xs w-28" />
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="flex justify-end mt-4">
+      <button type="submit" class="btn btn-sm btn-secondary-kit">Save Operating Hours</button>
+    </div>
+  </form>
+</div>
+{% endif %}
+
+{% endblock %}

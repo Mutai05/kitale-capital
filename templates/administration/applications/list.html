@@ -1,0 +1,103 @@
+{% extends "administration/base.html" %}
+{% load humanize %}
+
+{% block title %}Applications{% endblock %}
+{% block breadcrumb %}<span class="text-gray-400 mx-1">/</span> Applications{% endblock %}
+
+{% block admin_content %}
+<div class="flex items-center justify-between mb-6">
+  <div>
+    <h1 class="text-2xl font-bold text-navy">Applications</h1>
+    <p class="text-sm text-gray-500 mt-1">{{ total }} total application{% if total != 1 %}s{% endif %}</p>
+  </div>
+</div>
+
+<!-- Status filter tabs -->
+<div class="flex flex-wrap gap-2 mb-5 overflow-x-auto pb-1">
+  <a href="{% url 'administration:applications_list' %}"
+     class="btn btn-xs {% if not status_filter %}btn-primary-kit{% else %}btn-ghost{% endif %}">
+    All ({{ total_all }})
+  </a>
+  {% for tab in status_tabs %}
+  <a href="?status={{ tab.value }}"
+     class="btn btn-xs {% if status_filter == tab.value %}btn-primary-kit{% else %}btn-ghost{% endif %}">
+    {{ tab.label }} ({{ tab.count }})
+  </a>
+  {% endfor %}
+</div>
+
+<!-- Search bar -->
+<form method="get" class="flex gap-2 mb-5">
+  {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}" />{% endif %}
+  <input type="text" name="q" value="{{ query }}" placeholder="Search reference, name, phone…"
+         class="input input-bordered input-sm flex-1" />
+  <button type="submit" class="btn btn-sm btn-primary-kit">Search</button>
+  {% if query %}<a href="?{% if status_filter %}status={{ status_filter }}{% endif %}" class="btn btn-sm btn-ghost">Clear</a>{% endif %}
+</form>
+
+<!-- Table -->
+<div class="bg-white rounded-xl shadow-card overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Reference</th>
+          <th>Applicant</th>
+          <th>Product</th>
+          <th>Amount</th>
+          <th>Branch</th>
+          <th>Status</th>
+          <th>Officer</th>
+          <th>Date</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in applications %}
+        <tr class="hover:bg-gray-50 cursor-pointer" onclick="window.location='{% url 'administration:applications_detail' app.pk %}'">
+          <td class="font-mono text-xs text-navy font-semibold whitespace-nowrap">{{ app.reference }}</td>
+          <td>
+            <div class="font-medium text-sm">{{ app.first_name }} {{ app.last_name }}</div>
+            <div class="text-xs text-gray-500">{{ app.phone }}</div>
+          </td>
+          <td class="text-sm text-gray-700 max-w-32 truncate">{{ app.product.name|default:"—" }}</td>
+          <td class="text-sm font-medium whitespace-nowrap">KES {{ app.requested_amount|floatformat:0|intcomma }}</td>
+          <td class="text-sm text-gray-600">{{ app.preferred_branch.town|default:"—" }}</td>
+          <td>
+            {% if app.status == 'new' %}<span class="status-new">New</span>
+            {% elif app.status == 'contact_pending' %}<span class="status-pending">Contact Pending</span>
+            {% elif app.status == 'contacted' %}<span class="status-active">Contacted</span>
+            {% elif app.status == 'documents_requested' %}<span class="status-badge bg-purple-100 text-purple-800">Docs Requested</span>
+            {% elif app.status == 'under_review' %}<span class="status-badge bg-blue-100 text-blue-800">Under Review</span>
+            {% elif app.status == 'approved' %}<span class="status-active">Approved</span>
+            {% elif app.status == 'declined' %}<span class="status-declined">Declined</span>
+            {% elif app.status == 'closed' %}<span class="status-closed">Closed</span>
+            {% else %}<span class="status-badge bg-gray-100 text-gray-700">{{ app.get_status_display }}</span>{% endif %}
+          </td>
+          <td class="text-xs text-gray-600">{{ app.assigned_officer.get_short_name|default:"Unassigned" }}</td>
+          <td class="text-xs text-gray-500 whitespace-nowrap">{{ app.submitted_at|date:"d M Y" }}</td>
+          <td>
+            <a href="{% url 'administration:applications_detail' app.pk %}" class="btn btn-xs btn-ghost" onclick="event.stopPropagation()">
+              View →
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="9" class="text-center text-gray-500 py-10 text-sm">No applications found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  {% if page_obj.has_other_pages %}
+  <div class="flex items-center justify-between px-4 py-3 border-t border-gray-100 text-sm">
+    <span class="text-gray-500">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    <div class="flex gap-2">
+      {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&status={{ status_filter }}&q={{ query }}" class="btn btn-xs btn-ghost">← Previous</a>{% endif %}
+      {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&status={{ status_filter }}&q={{ query }}" class="btn btn-xs btn-ghost">Next →</a>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

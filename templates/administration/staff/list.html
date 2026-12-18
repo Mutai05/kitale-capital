@@ -1,0 +1,58 @@
+{% extends "administration/base.html" %}
+
+{% block title %}Staff Users{% endblock %}
+{% block breadcrumb %}<span class="text-gray-400 mx-1">/</span> Staff Users{% endblock %}
+
+{% block admin_content %}
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+  <div><h1 class="text-2xl font-bold text-navy">Staff Users</h1><p class="text-sm text-gray-500 mt-1">{{ total }} account{{ total|pluralize }}</p></div>
+  <a href="{% url 'administration:staff_create' %}" class="btn btn-primary-kit btn-sm">
+    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+    Add Staff User
+  </a>
+</div>
+<form method="get" class="flex flex-wrap gap-2 mb-5">
+  <input type="text" name="q" value="{{ query }}" placeholder="Name or email…" class="input input-bordered input-sm flex-1" />
+  <select name="role" class="select select-bordered select-sm">
+    <option value="">All roles</option>
+    {% for val, label in role_choices %}<option value="{{ val }}" {% if role_filter == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <button class="btn btn-sm btn-primary-kit">Search</button>
+  {% if query or role_filter %}<a href="{% url 'administration:staff_list' %}" class="btn btn-sm btn-ghost">Clear</a>{% endif %}
+</form>
+<div class="bg-white rounded-xl shadow-card overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="data-table">
+      <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Branch</th><th>Status</th><th>Joined</th><th></th></tr></thead>
+      <tbody>
+        {% for user in staff %}
+        <tr class="hover:bg-gray-50 {% if not user.is_active %}opacity-60{% endif %}">
+          <td><div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded-full bg-navy text-white flex items-center justify-center text-xs font-bold flex-shrink-0">{{ user.first_name|first }}{{ user.last_name|first }}</div>
+            <div class="font-medium text-sm text-navy">{{ user.get_full_name }}</div>
+          </div></td>
+          <td class="text-sm text-gray-600">{{ user.email }}</td>
+          <td><span class="badge badge-sm bg-navy/10 text-navy border-navy/20">{{ user.get_role_display }}</span></td>
+          <td class="text-sm text-gray-500">{{ user.branch.name|default:"—" }}</td>
+          <td>{% if user.is_active %}<span class="status-active">Active</span>{% else %}<span class="status-declined">Inactive</span>{% endif %}
+            {% if user.is_superuser %}<span class="badge badge-sm bg-gold/20 text-gold ml-1">Superuser</span>{% endif %}</td>
+          <td class="text-xs text-gray-400 whitespace-nowrap">{{ user.date_joined|date:"d M Y" }}</td>
+          <td><a href="{% url 'administration:staff_edit' user.pk %}" class="btn btn-xs btn-secondary-kit">Edit</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-gray-500 py-10">No staff accounts found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if page_obj.has_other_pages %}
+  <div class="flex items-center justify-between px-4 py-3 border-t border-gray-100 text-sm">
+    <span class="text-gray-500">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    <div class="flex gap-2">
+      {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}" class="btn btn-xs btn-ghost">← Prev</a>{% endif %}
+      {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}" class="btn btn-xs btn-ghost">Next →</a>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

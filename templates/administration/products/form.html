@@ -1,0 +1,244 @@
+{% extends "administration/base.html" %}
+{% load widget_tweaks %}
+
+{% block title %}{% if product %}Edit — {{ product.name }}{% else %}New Product{% endif %}{% endblock %}
+{% block breadcrumb %}
+  <span class="text-gray-400 mx-1">/</span>
+  <a href="{% url 'administration:products_list' %}" class="hover:text-navy">Products</a>
+  <span class="text-gray-400 mx-1">/</span> {% if product %}{{ product.name }}{% else %}New Product{% endif %}
+{% endblock %}
+
+{% block admin_content %}
+<div class="flex flex-wrap items-start justify-between gap-4 mb-6">
+  <div>
+    <h1 class="text-2xl font-bold text-navy">{% if product %}{{ product.name }}{% else %}Create Financial Product{% endif %}</h1>
+    {% if product %}
+    <p class="text-sm text-gray-500 mt-1 font-mono">{{ product.code }} · /loans/{{ product.slug }}/ · updated {{ product.updated_at|date:"d M Y" }}</p>
+    {% endif %}
+  </div>
+
+  {% if product %}
+  <div class="flex flex-wrap items-center gap-2">
+    {% if product.status == 'draft' %}
+      <span class="status-badge bg-gray-100 text-gray-700 text-sm px-3 py-1">Draft</span>
+      {% if can_edit %}
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="submit" />
+        <button class="btn btn-sm btn-primary-kit">Submit for Review</button></form>
+      {% endif %}
+    {% elif product.status == 'pending_review' %}
+      <span class="status-pending text-sm px-3 py-1">Pending Review</span>
+      {% if can_review %}
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="approve" />
+        <button class="btn btn-sm btn-primary-kit">Approve</button></form>
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="return" />
+        <button class="btn btn-sm btn-ghost">Return for Revision</button></form>
+      {% endif %}
+    {% elif product.status == 'approved' %}
+      <span class="status-badge bg-blue-100 text-blue-800 text-sm px-3 py-1">Approved</span>
+      {% if can_publish %}
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="publish" />
+        <button class="btn btn-sm btn-primary-kit">Publish</button></form>
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="return" />
+        <button class="btn btn-sm btn-ghost">Return to Draft</button></form>
+      {% endif %}
+    {% elif product.status == 'published' %}
+      <span class="status-active text-sm px-3 py-1">Published</span>
+      <a href="/loans/{{ product.slug }}/" target="_blank" class="btn btn-sm btn-ghost">View ↗</a>
+      {% if can_publish %}
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="suspend" />
+        <button class="btn btn-sm btn-warning">Suspend</button></form>
+      {% endif %}
+    {% elif product.status == 'suspended' %}
+      <span class="status-declined text-sm px-3 py-1">Suspended</span>
+      {% if can_publish %}
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="resume" />
+        <button class="btn btn-sm btn-primary-kit">Resume</button></form>
+      {% endif %}
+    {% elif product.status == 'archived' %}
+      <span class="status-closed text-sm px-3 py-1">Archived</span>
+    {% endif %}
+
+    {% if can_publish and product.status in 'published suspended' %}
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="archive" />
+      <button class="btn btn-sm btn-ghost">Archive</button></form>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<form method="post" enctype="multipart/form-data" class="space-y-5" novalidate>
+  {% csrf_token %}
+
+  <!-- Identity -->
+  <div class="bg-white rounded-xl shadow-card p-5">
+    <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-4">Identity</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <label class="form-label">Name</label>
+        {% render_field form.name %}
+        {% if form.name.errors %}<p class="form-error">{{ form.name.errors.0 }}</p>{% endif %}
+      </div>
+      <div>
+        <label class="form-label">Product code</label>
+        {% render_field form.code %}
+        {% if form.code.errors %}<p class="form-error">{{ form.code.errors.0 }}</p>{% endif %}
+      </div>
+      <div>
+        <label class="form-label">Category</label>
+        {% render_field form.category %}
+      </div>
+      <div>
+        <label class="form-label">Target customer</label>
+        {% render_field form.target_customer %}
+      </div>
+      <div>
+        <label class="form-label">Featured image</label>
+        {% render_field form.featured_image %}
+        {% if product and product.featured_image %}
+        <div class="mt-2"><img src="{{ product.featured_image.url }}" alt="{{ product.name }}" class="h-20 rounded-lg object-cover" /></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="bg-white rounded-xl shadow-card p-5">
+    <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-4">Content</h2>
+    <div class="space-y-4">
+      <div><label class="form-label">Short description (cards)</label>{% render_field form.short_description %}
+        {% if form.short_description.errors %}<p class="form-error">{{ form.short_description.errors.0 }}</p>{% endif %}</div>
+      <div><label class="form-label">Full description</label>{% render_field form.description %}</div>
+      <div><label class="form-label">Eligibility (free text)</label>{% render_field form.eligibility %}</div>
+      <div><label class="form-label">Requirements (free text)</label>{% render_field form.requirements %}</div>
+      <div><label class="form-label">Benefits</label>{% render_field form.benefits %}</div>
+      <div><label class="form-label">Application process</label>{% render_field form.application_process %}</div>
+    </div>
+  </div>
+
+  <!-- Financial parameters -->
+  <div class="bg-white rounded-xl shadow-card p-5">
+    <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-4">Financial Parameters</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div><label class="form-label">Minimum amount</label>{% render_field form.minimum_amount %}
+        {% if form.minimum_amount.errors %}<p class="form-error">{{ form.minimum_amount.errors.0 }}</p>{% endif %}</div>
+      <div><label class="form-label">Maximum amount</label>{% render_field form.maximum_amount %}
+        {% if form.maximum_amount.errors %}<p class="form-error">{{ form.maximum_amount.errors.0 }}</p>{% endif %}</div>
+      <div><label class="form-label">Icon (emoji/name)</label>{% render_field form.icon %}</div>
+      <div><label class="form-label">Minimum term</label>{% render_field form.minimum_term %}</div>
+      <div><label class="form-label">Maximum term</label>{% render_field form.maximum_term %}</div>
+      <div><label class="form-label">Term unit</label>{% render_field form.term_unit %}</div>
+      <div><label class="form-label">Interest type</label>{% render_field form.interest_type %}</div>
+      <div><label class="form-label">Monthly interest rate (%)</label>{% render_field form.interest_rate %}
+        {% if form.interest_rate.errors %}<p class="form-error">{{ form.interest_rate.errors.0 }}</p>{% endif %}</div>
+      <div class="flex items-end pb-1">
+        <label class="flex items-center gap-2 text-sm cursor-pointer">
+          {% render_field form.calculator_enabled class+="checkbox checkbox-sm" %} Calculator enabled
+        </label>
+      </div>
+    </div>
+    <div class="alert-info text-xs mt-4">
+      Material changes to amounts, terms, or rates on a published product are automatically returned to the review workflow before becoming public.
+    </div>
+  </div>
+
+  <!-- Display + SEO -->
+  <div class="bg-white rounded-xl shadow-card p-5">
+    <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-4">Display & SEO</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="flex items-end pb-1">
+        <label class="flex items-center gap-2 text-sm cursor-pointer">
+          {% render_field form.is_featured class+="checkbox checkbox-sm" %} Featured on homepage
+        </label>
+      </div>
+      <div><label class="form-label">Display order</label>{% render_field form.display_order %}</div>
+      <div></div>
+      <div class="md:col-span-2"><label class="form-label">Meta title</label>{% render_field form.meta_title %}</div>
+      <div class="md:col-span-3"><label class="form-label">Meta description</label>{% render_field form.meta_description %}</div>
+    </div>
+  </div>
+
+  <div class="flex justify-end gap-2">
+    <a href="{% url 'administration:products_list' %}" class="btn btn-ghost">Cancel</a>
+    <button type="submit" name="action" value="save" class="btn-primary-kit btn">
+      {% if product %}Save Product{% else %}Save as Draft{% endif %}
+    </button>
+    {% if not product and can_edit %}
+    <button type="submit" name="action" value="submit" class="btn btn-secondary-kit">Save &amp; Submit for Review</button>
+    {% endif %}
+  </div>
+</form>
+
+{% if product %}
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
+
+  <!-- Fees -->
+  <div class="bg-white rounded-xl shadow-card p-5">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="font-semibold text-navy text-sm uppercase tracking-wider">Fees & Charges</h2>
+      {% if can_publish %}
+      <span class="text-xs text-gray-400">Removal restricted to publishing roles</span>
+      {% endif %}
+    </div>
+    <ul class="divide-y divide-gray-100 mb-4">
+      {% for fee in fees %}
+      <li class="py-2 flex items-center justify-between text-sm">
+        <div>
+          <span class="font-medium text-navy">{{ fee.name }}</span>
+          <span class="text-gray-500 text-xs ml-2">
+            {% if fee.fee_type == 'percentage' %}{{ fee.amount }}% of principal{% else %}KES {{ fee.amount }}{% endif %}
+            · {{ fee.is_upfront|yesno:"upfront,amortised" }}
+          </span>
+        </div>
+        {% if can_publish %}
+        <form method="post">{% csrf_token %}
+          <input type="hidden" name="action" value="delete_fee" />
+          <input type="hidden" name="fee_id" value="{{ fee.pk }}" />
+          <button class="btn btn-xs btn-ghost text-red-600">Remove</button>
+        </form>
+        {% endif %}
+      </li>
+      {% empty %}
+      <li class="py-3 text-sm text-gray-400">No fees configured.</li>
+      {% endfor %}
+    </ul>
+    {% if can_edit %}
+    <form method="post" class="flex flex-wrap gap-2 items-end">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_fee" />
+      <div class="flex-1 min-w-32">{% render_field fee_form.name placeholder="Fee name" %}</div>
+      {% render_field fee_form.fee_type %}
+      {% render_field fee_form.amount placeholder="Value" %}
+      <label class="flex items-center gap-1 text-xs pb-2">{% render_field fee_form.is_upfront class+="checkbox checkbox-xs" %} upfront</label>
+      <button class="btn btn-sm btn-primary-kit">Add Fee</button>
+    </form>
+    {% endif %}
+  </div>
+
+  <!-- Requirements -->
+  <div class="bg-white rounded-xl shadow-card p-5">
+    <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-4">Requirements</h2>
+    <ul class="divide-y divide-gray-100 mb-4">
+      {% for req in requirements %}
+      <li class="py-2 text-sm flex items-center justify-between">
+        <span><span class="badge badge-sm bg-navy/10 text-navy mr-2">{{ req.get_requirement_type_display }}</span>
+          {{ req.description }}
+          {% if not req.is_mandatory %}<span class="text-xs text-gray-400">(optional)</span>{% endif %}</span>
+      </li>
+      {% empty %}
+      <li class="py-3 text-sm text-gray-400">No requirements configured.</li>
+      {% endfor %}
+    </ul>
+    {% if can_edit %}
+    <form method="post" class="flex flex-wrap gap-2 items-end">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_requirement" />
+      {% render_field requirement_form.requirement_type %}
+      <div class="flex-1 min-w-48">{% render_field requirement_form.description placeholder="Requirement description" %}</div>
+      <label class="flex items-center gap-1 text-xs pb-2">{% render_field requirement_form.is_mandatory class+="checkbox checkbox-xs" %} mandatory</label>
+      <button class="btn btn-sm btn-primary-kit">Add</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

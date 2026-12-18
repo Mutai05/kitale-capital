@@ -1,0 +1,52 @@
+{% extends "administration/base.html" %}
+
+{% block title %}Support Tickets{% endblock %}
+{% block breadcrumb %}<span class="text-gray-400 mx-1">/</span> Support Tickets{% endblock %}
+
+{% block admin_content %}
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-bold text-navy">Support Tickets</h1>
+</div>
+
+<div class="flex gap-2 mb-4 overflow-x-auto pb-1">
+  <a href="{% url 'administration:support_list' %}" class="btn btn-xs {% if not status_filter %}btn-primary-kit{% else %}btn-ghost{% endif %}">All</a>
+  {% for val, label in status_choices %}
+  <a href="?status={{ val }}" class="btn btn-xs {% if status_filter == val %}btn-primary-kit{% else %}btn-ghost{% endif %}">{{ label }}</a>
+  {% endfor %}
+</div>
+
+<form method="get" class="flex gap-2 mb-5">
+  {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}" />{% endif %}
+  <input type="text" name="q" value="{{ query }}" placeholder="Search reference, name, subject…" class="input input-bordered input-sm flex-1" />
+  <button type="submit" class="btn btn-sm btn-primary-kit">Search</button>
+</form>
+
+<div class="bg-white rounded-xl shadow-card overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="data-table">
+      <thead><tr><th>Reference</th><th>Customer</th><th>Category</th><th>Subject</th><th>Priority</th><th>Status</th><th>Date</th><th></th></tr></thead>
+      <tbody>
+        {% for ticket in tickets %}
+        <tr class="hover:bg-gray-50">
+          <td class="font-mono text-xs text-navy font-semibold">{{ ticket.reference }}</td>
+          <td><div class="text-sm font-medium">{{ ticket.name }}</div><div class="text-xs text-gray-500">{{ ticket.phone }}</div></td>
+          <td><span class="badge badge-sm bg-navy/10 text-navy border-navy/20 text-xs">{{ ticket.get_category_display }}</span></td>
+          <td class="text-sm text-gray-700 max-w-xs truncate">{{ ticket.subject }}</td>
+          <td><span class="status-badge {% if ticket.priority == 'urgent' %}bg-red-100 text-red-800{% elif ticket.priority == 'high' %}bg-orange-100 text-orange-800{% else %}bg-gray-100 text-gray-700{% endif %}">{{ ticket.get_priority_display }}</span></td>
+          <td>
+            {% if ticket.status == 'open' %}<span class="status-new">Open</span>
+            {% elif ticket.status == 'resolved' %}<span class="status-active">Resolved</span>
+            {% elif ticket.status == 'closed' %}<span class="status-closed">Closed</span>
+            {% else %}<span class="status-pending">{{ ticket.get_status_display }}</span>{% endif %}
+          </td>
+          <td class="text-xs text-gray-500 whitespace-nowrap">{{ ticket.created_at|date:"d M Y" }}</td>
+          <td><a href="{% url 'administration:ticket_detail' ticket.pk %}" class="btn btn-xs btn-secondary-kit" onclick="event.stopPropagation()">View</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="text-center text-gray-500 py-10">No tickets found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

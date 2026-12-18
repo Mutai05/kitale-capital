@@ -1,0 +1,52 @@
+{% extends "administration/base.html" %}
+{% load humanize %}
+
+{% block title %}Applications Report{% endblock %}
+{% block breadcrumb %}<span class="text-gray-400 mx-1">/</span><a href="{% url 'reports_overview' %}" class="hover:text-navy">Reports</a><span class="text-gray-400 mx-1">/</span>Applications{% endblock %}
+
+{% block admin_content %}
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+  <h1 class="text-2xl font-bold text-navy">Applications Report</h1>
+  <div class="flex gap-2 flex-wrap">
+    <form method="get" class="flex flex-wrap gap-2 items-center">
+      <input type="date" name="since" value="{{ since|date:'Y-m-d' }}" class="input input-bordered input-sm" />
+      <span class="text-gray-400 text-sm">to</span>
+      <input type="date" name="until" value="{{ until|date:'Y-m-d' }}" class="input input-bordered input-sm" />
+      <button class="btn btn-sm btn-primary-kit">Apply</button>
+    </form>
+    <a href="?since={{ since|date:'Y-m-d' }}&until={{ until|date:'Y-m-d' }}&export=1" class="btn btn-sm btn-secondary-kit">Export CSV</a>
+  </div>
+</div>
+
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  <div class="kpi-card"><div class="kpi-value">{{ total|intcomma }}</div><div class="kpi-label">Total Applications</div></div>
+  <div class="kpi-card"><div class="kpi-value text-brand-blue">KES {{ total_requested|floatformat:0|intcomma }}</div><div class="kpi-label">Total Requested</div></div>
+  {% for row in by_status %}<div class="kpi-card border-l-4 border-navy"><div class="kpi-value text-sm">{{ row.c }}</div><div class="kpi-label capitalize">{{ row.status }}</div></div>{% endfor %}
+</div>
+
+<div class="bg-white rounded-xl shadow-card overflow-hidden">
+  <div class="px-5 py-4 border-b border-gray-100 text-sm text-gray-500">{{ total|intcomma }} application{% if total != 1 %}s{% endif %} between {{ since }} and {{ until }}</div>
+  <div class="overflow-x-auto">
+    <table class="data-table">
+      <thead><tr><th>Reference</th><th>Applicant</th><th>Product</th><th>Amount</th><th>Status</th><th>Branch</th><th>Date</th></tr></thead>
+      <tbody>
+        {% for app in applications|slice:":200" %}
+        <tr class="hover:bg-gray-50 cursor-pointer" onclick="window.location='{% url 'administration:applications_detail' app.pk %}'">
+          <td class="font-mono text-xs text-navy font-semibold">{{ app.reference }}</td>
+          <td><div class="text-sm font-medium">{{ app.first_name }} {{ app.last_name }}</div><div class="text-xs text-gray-500">{{ app.phone }}</div></td>
+          <td class="text-sm text-gray-700">{{ app.product.name|default:"—" }}</td>
+          <td class="text-sm font-medium whitespace-nowrap">KES {{ app.requested_amount|floatformat:0|intcomma }}</td>
+          <td><span class="status-badge bg-gray-100 text-gray-700 text-xs">{{ app.get_status_display }}</span></td>
+          <td class="text-sm text-gray-500">{{ app.preferred_branch.town|default:"—" }}</td>
+          <td class="text-xs text-gray-400 whitespace-nowrap">{{ app.submitted_at|date:"d M Y" }}</td>
+        </tr>
+        {% empty %}<tr><td colspan="7" class="text-center text-gray-500 py-10">No applications in this period.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if applications|length > 200 %}
+  <div class="px-5 py-3 text-xs text-gray-500 border-t border-gray-100">Showing first 200 rows — export CSV for the full dataset.</div>
+  {% endif %}
+</div>
+{% endblock %}

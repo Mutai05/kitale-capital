@@ -1,0 +1,92 @@
+{% extends "administration/base.html" %}
+{% load widget_tweaks %}
+
+{% block title %}{% if staff_user %}Edit — {{ staff_user.get_full_name }}{% else %}New Staff User{% endif %}{% endblock %}
+{% block breadcrumb %}
+  <span class="text-gray-400 mx-1">/</span>
+  <a href="{% url 'administration:staff_list' %}" class="hover:text-navy">Staff</a>
+  <span class="text-gray-400 mx-1">/</span> {% if staff_user %}{{ staff_user.get_full_name }}{% else %}New User{% endif %}
+{% endblock %}
+
+{% block admin_content %}
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+  <h1 class="text-2xl font-bold text-navy">{% if staff_user %}Edit: {{ staff_user.get_full_name }}{% else %}Create Staff Account{% endif %}</h1>
+  {% if staff_user %}
+  <div class="flex gap-2">
+    {% if staff_user.is_active %}
+    <form method="post"><{% csrf_token %}<input type="hidden" name="action" value="deactivate" />
+      <button class="btn btn-sm btn-ghost text-red-600" onclick="return confirm('Deactivate this account?')">Deactivate</button></form>
+    {% else %}
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="reactivate" />
+      <button class="btn btn-sm btn-primary-kit">Reactivate</button></form>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <div class="lg:col-span-2">
+    <form method="post" class="space-y-5" novalidate>
+      {% csrf_token %}
+      <div class="bg-white rounded-xl shadow-card p-5">
+        <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-4">Account Details</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div><label class="form-label">First Name</label>{% render_field form.first_name %}{% if form.first_name.errors %}<p class="form-error">{{ form.first_name.errors.0 }}</p>{% endif %}</div>
+          <div><label class="form-label">Last Name</label>{% render_field form.last_name %}{% if form.last_name.errors %}<p class="form-error">{{ form.last_name.errors.0 }}</p>{% endif %}</div>
+          <div class="md:col-span-2"><label class="form-label">Email (login)</label>{% render_field form.email %}{% if form.email.errors %}<p class="form-error">{{ form.email.errors.0 }}</p>{% endif %}</div>
+          {% if form.phone %}<div><label class="form-label">Phone <span class="text-gray-400 text-xs">(optional)</span></label>{% render_field form.phone %}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl shadow-card p-5">
+        <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-4">Role & Access</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div><label class="form-label">Role</label>{% render_field form.role %}{% if form.role.errors %}<p class="form-error">{{ form.role.errors.0 }}</p>{% endif %}</div>
+          <div><label class="form-label">Branch assignment <span class="text-gray-400 text-xs">(branch managers)</span></label>{% render_field form.branch %}</div>
+          <div class="flex items-end pb-1"><label class="flex items-center gap-2 cursor-pointer text-sm">{% render_field form.is_active class+="checkbox checkbox-sm" %} Account active</label></div>
+        </div>
+      </div>
+
+      {% if not staff_user %}
+      <div class="bg-white rounded-xl shadow-card p-5">
+        <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-4">Set Password</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div><label class="form-label">Password</label>{% render_field form.password1 %}{% if form.password1.errors %}<p class="form-error">{{ form.password1.errors.0 }}</p>{% endif %}</div>
+          <div><label class="form-label">Confirm Password</label>{% render_field form.password2 %}{% if form.password2.errors %}<p class="form-error">{{ form.password2.errors.0 }}</p>{% endif %}</div>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="flex justify-end gap-2">
+        <a href="{% url 'administration:staff_list' %}" class="btn btn-ghost">Cancel</a>
+        <button type="submit" class="btn-primary-kit btn">{% if staff_user %}Save Changes{% else %}Create Account{% endif %}</button>
+      </div>
+    </form>
+  </div>
+
+  {% if staff_user %}
+  <div class="space-y-5">
+    <div class="bg-white rounded-xl shadow-card p-5 text-sm space-y-2">
+      <h3 class="font-semibold text-navy mb-2">Account Info</h3>
+      <div class="flex justify-between"><span class="text-gray-500">Joined</span><span>{{ staff_user.date_joined|date:"d M Y" }}</span></div>
+      <div class="flex justify-between"><span class="text-gray-500">Last login</span><span>{{ staff_user.last_login|date:"d M Y"|default:"Never" }}</span></div>
+      <div class="flex justify-between"><span class="text-gray-500">Status</span>
+        <span class="{% if staff_user.is_active %}text-green-600{% else %}text-red-600{% endif %} font-medium">
+          {% if staff_user.is_active %}Active{% else %}Inactive{% endif %}
+        </span></div>
+    </div>
+    <!-- Password reset by admin -->
+    <div class="bg-white rounded-xl shadow-card p-5">
+      <h3 class="font-semibold text-navy mb-3 text-sm">Reset Password</h3>
+      <form method="post" class="space-y-3">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="reset_password" />
+        <input type="password" name="new_password" class="input input-bordered input-sm w-full" placeholder="New password (min 8 chars)" />
+        <button class="btn btn-sm btn-secondary-kit w-full">Set New Password</button>
+      </form>
+      <p class="text-xs text-gray-400 mt-2">Use this for emergency access only. The staff member should use Forgot Password for self-service resets.</p>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
