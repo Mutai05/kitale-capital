@@ -1,0 +1,7 @@
+Django>=6.1,<7.0
+Pillow>=10.0
+python-dotenv>=1.0
+whitenoise>=6.5
+django-widget-tweaks>=1.5
+# Production MySQL driver — install with: pip install mysqlclient
+# mysqlclient>=2.2
