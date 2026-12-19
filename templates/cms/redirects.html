@@ -1,0 +1,116 @@
+{% extends "cms/base.html" %}
+
+{% block title %}URL Redirects{% endblock %}
+{% block breadcrumb %}<span class="text-gray-400 mx-1">/</span> SEO → Redirects{% endblock %}
+
+{% block cms_content %}
+<div class="flex items-center justify-between mb-6">
+  <div>
+    <h1 class="text-2xl font-bold text-navy">URL Redirect Manager</h1>
+    <p class="text-sm text-gray-500 mt-1">Manage 301 and 302 redirects for changed or removed pages.</p>
+  </div>
+</div>
+
+<!-- Create form -->
+<div class="bg-white rounded-xl shadow-card p-5 mb-6" x-data="{ open: false }">
+  <button @click="open = !open" class="btn btn-sm btn-primary-kit">+ Add Redirect</button>
+  <div x-show="open" x-transition class="mt-4">
+    <form method="post" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+      {% csrf_token %}<input type="hidden" name="action" value="create" />
+      <div>
+        <label class="form-label text-xs">From Path <span class="text-red-500">*</span></label>
+        <input type="text" name="from_path" class="input input-bordered input-sm w-full font-mono"
+               placeholder="/old-page/" required />
+        <p class="form-hint">Must start with /</p>
+      </div>
+      <div>
+        <label class="form-label text-xs">To Path / URL <span class="text-red-500">*</span></label>
+        <input type="text" name="to_path" class="input input-bordered input-sm w-full font-mono"
+               placeholder="/new-page/ or https://..." required />
+      </div>
+      <div>
+        <label class="form-label text-xs">Type</label>
+        <select name="redirect_type" class="select select-bordered select-sm w-full">
+          {% for val, label in redirect_type_choices %}
+          <option value="{{ val }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="form-label text-xs">Internal note (optional)</label>
+        <input type="text" name="note" class="input input-bordered input-sm w-full" placeholder="e.g. Page renamed" />
+      </div>
+      <div><button type="submit" class="btn btn-sm btn-primary-kit w-full">Add</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- Redirects table -->
+<div class="bg-white rounded-xl shadow-card overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>From Path</th>
+          <th>To Path / URL</th>
+          <th>Type</th>
+          <th class="text-center">Status</th>
+          <th class="text-right">Hits</th>
+          <th>Note</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in redirects %}
+        <tr class="hover:bg-gray-50 {% if not r.is_active %}opacity-60{% endif %}">
+          <td class="font-mono text-sm text-navy font-medium">{{ r.from_path }}</td>
+          <td class="font-mono text-sm text-gray-600 max-w-xs truncate">{{ r.to_path }}</td>
+          <td>
+            <span class="badge badge-sm {% if r.redirect_type == '301' %}bg-navy/10 text-navy{% else %}bg-blue-100 text-blue-700{% endif %}">
+              {{ r.get_redirect_type_display }}
+            </span>
+          </td>
+          <td class="text-center">
+            {% if r.is_active %}
+            <span class="status-active">Active</span>
+            {% else %}
+            <span class="status-closed">Inactive</span>
+            {% endif %}
+          </td>
+          <td class="text-right text-sm text-gray-600 font-mono">{{ r.hits }}</td>
+          <td class="text-xs text-gray-400 max-w-xs truncate">{{ r.note|default:"—" }}</td>
+          <td class="whitespace-nowrap">
+            <form method="post" class="inline">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="toggle" />
+              <input type="hidden" name="pk" value="{{ r.pk }}" />
+              <button class="btn btn-xs btn-ghost {% if r.is_active %}text-orange-500{% else %}text-green-600{% endif %}">
+                {{ r.is_active|yesno:"Disable,Enable" }}
+              </button>
+            </form>
+            <form method="post" class="inline" onsubmit="return confirm('Delete this redirect?')">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="delete" />
+              <input type="hidden" name="pk" value="{{ r.pk }}" />
+              <button class="btn btn-xs btn-ghost text-red-600">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" class="text-center text-gray-500 py-10 text-sm">
+            No redirects configured. Add one above when you rename or remove a page.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="alert-info text-xs mt-4">
+  <strong>When to use 301 vs 302:</strong>
+  Use <strong>301 Permanent</strong> when a page has moved forever (search engines transfer link equity).
+  Use <strong>302 Temporary</strong> when the move is short-term (search engines keep the original URL indexed).
+</div>
+{% endblock %}

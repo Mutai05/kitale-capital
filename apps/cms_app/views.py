@@ -33,6 +33,11 @@ def cms_login(request):
         password = request.POST.get("password")
         user = authenticate(request, email=email, password=password)
         if user and getattr(user, "is_cms_user", False):
+            if user.totp_enabled:
+                from apps.accounts.totp_views import PENDING_2FA_SESSION_KEY
+                request.session[PENDING_2FA_SESSION_KEY] = user.pk
+                request.session["kc_pending_2fa_next"] = "cms:dashboard"
+                return redirect("administration:totp_verify")
             login(request, user)
             return redirect("cms:dashboard")
         messages.error(request, "Invalid credentials or insufficient permissions.")
@@ -392,6 +397,71 @@ def cms_navigation_items(request, pk):
 
 
 # ══════════════════════════════════════════════════════════════════════════════
+# SEO REDIRECT MANAGER
+# ══════════════════════════════════════════════════════════════════════════════
+
+def cms_redirects(request):
+    guard = _require_cms(request)
+    if guard:
+        return guard
+
+    from apps.seo.models import Redirect
+    redirects = Redirect.objects.order_by("from_path")
+
+    if request.method == "POST":
+        action = request.POST.get("action")
+        pk = request.POST.get("pk")
+
+        if action == "create":
+            from_path = request.POST.get("from_path", "").strip()
+            to_path = request.POST.get("to_path", "").strip()
+            redirect_type = request.POST.get("redirect_type", "301")
+            note = request.POST.get("note", "").strip()
+
+            if not from_path or not to_path:
+                messages.error(request, "Both source and destination paths are required.")
+            elif not from_path.startswith("/"):
+                messages.error(request, "Source path must start with /")
+            elif from_path == to_path:
+                messages.error(request, "Source and destination must differ.")
+            elif Redirect.objects.filter(from_path=from_path).exists():
+                messages.error(request, f"A redirect from '{from_path}' already exists.")
+            else:
+                r = Redirect.objects.create(
+                    from_path=from_path,
+                    to_path=to_path,
+                    redirect_type=redirect_type,
+                    note=note,
+                )
+                log_action(user=request.user, action=AuditLog.Action.CREATE,
+                           description=f"Redirect created: {r.from_path} → {r.to_path}", request=request)
+                messages.success(request, f"Redirect created: {from_path} → {to_path}")
+
+        elif action == "toggle" and pk:
+            r = Redirect.objects.filter(pk=pk).first()
+            if r:
+                r.is_active = not r.is_active
+                r.save(update_fields=["is_active", "updated_at"])
+                messages.success(request, f"Redirect {'enabled' if r.is_active else 'disabled'}.")
+
+        elif action == "delete" and pk:
+            r = Redirect.objects.filter(pk=pk).first()
+            if r:
+                label = f"{r.from_path} → {r.to_path}"
+                log_action(user=request.user, action=AuditLog.Action.DELETE,
+                           description=f"Redirect deleted: {label}", request=request)
+                r.delete()
+                messages.success(request, f"Redirect deleted.")
+
+        return redirect("cms:redirects")
+
+    return render(request, "cms/redirects.html", {
+        "redirects": redirects,
+        "redirect_type_choices": Redirect.RedirectType.choices,
+    })
+
+
+# ══════════════════════════════════════════════════════════════════════════════
 # BANNERS
 # ══════════════════════════════════════════════════════════════════════════════
 
@@ -593,4 +663,70 @@ def cms_newsletter(request):
         "total": paginator.count,
         "active": NewsletterSubscriber.objects.filter(is_active=True).count(),
         "query": q,
+    })
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# NEWSLETTER BROADCAST
+# ══════════════════════════════════════════════════════════════════════════════
+
+def cms_newsletter_send(request):
+    guard = _require_cms(request)
+    if guard:
+        return guard
+
+    from apps.marketing.models import NewsletterSubscriber
+    from apps.notifications.services import send_email_notification
+
+    total_active = NewsletterSubscriber.objects.filter(is_active=True).count()
+
+    if request.method == "POST":
+        subject = request.POST.get("subject", "").strip()
+        body = request.POST.get("body", "").strip()
+
+        if not subject or not body:
+            messages.error(request, "Subject and body are required.")
+            return render(request, "cms/newsletter_send.html", {
+                "total_active": total_active, "subject": subject, "body": body,
+            })
+
+        # Confirm step — show preview first
+        if request.POST.get("step") == "preview":
+            return render(request, "cms/newsletter_send.html", {
+                "total_active": total_active,
+                "subject": subject,
+                "body": body,
+                "preview": True,
+            })
+
+        # Send step
+        if request.POST.get("step") == "send":
+            sent = 0
+            failed = 0
+            subscribers = NewsletterSubscriber.objects.filter(is_active=True)
+            for sub in subscribers:
+                log = send_email_notification(
+                    "newsletter_broadcast",
+                    sub.email,
+                    {"name": sub.name or sub.email, "subject": subject, "body": body},
+                )
+                if log and log.status == "sent":
+                    sent += 1
+                else:
+                    failed += 1
+
+            log_action(
+                user=request.user,
+                action=AuditLog.Action.UPDATE,
+                description=f"Newsletter sent: '{subject}' to {sent} subscribers ({failed} failed)",
+                request=request,
+            )
+            messages.success(
+                request,
+                f"Newsletter dispatched — {sent} sent, {failed} failed.",
+            )
+            return redirect("cms:newsletter")
+
+    return render(request, "cms/newsletter_send.html", {
+        "total_active": total_active,
     })

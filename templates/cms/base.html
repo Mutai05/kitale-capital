@@ -60,6 +60,11 @@
           <span>Navigation Menus</span>
         </a>
 
+        <a href="{% url 'cms:redirects' %}" class="sidebar-link {% if request.resolver_match.url_name == 'redirects' %}sidebar-link-active{% endif %}">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+          <span>URL Redirects</span>
+        </a>
+
         <div class="sidebar-section-label mt-4">Website</div>
         <a href="/" target="_blank" class="sidebar-link">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0zM3.6 9h16.8M3.6 15h16.8M12 3a15 15 0 010 18 15 15 0 010-18z"/></svg>
