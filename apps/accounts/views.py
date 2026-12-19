@@ -4,7 +4,6 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db.models import Count, Q
 from django.utils import timezone
-from django.conf import settings
 from django.utils.http import url_has_allowed_host_and_scheme
 
 
@@ -22,21 +21,20 @@ def administration_login(request):
         password = request.POST.get("password")
         user = authenticate(request, email=email, password=password)
         if user and getattr(user, "is_admin_user", False):
+            candidate_next = request.POST.get("next") or "/administration/"
+            if not url_has_allowed_host_and_scheme(
+                candidate_next,
+                allowed_hosts={request.get_host()},
+                require_https=request.is_secure(),
+            ):
+                candidate_next = "/administration/"
             # If 2FA is enabled, do not complete login yet — stage it
             if user.totp_enabled:
                 request.session[__import__("apps.accounts.totp_views", fromlist=["PENDING_2FA_SESSION_KEY"]).PENDING_2FA_SESSION_KEY] = user.pk
-                candidate_next = request.POST.get("next") or "/administration/"
-                if not url_has_allowed_host_and_scheme(
-                    candidate_next,
-                    allowed_hosts={request.get_host()},
-                    require_https=request.is_secure(),
-                ):
-                    candidate_next = "administration:dashboard"
                 request.session["kc_pending_2fa_next"] = candidate_next
                 return redirect("administration:totp_verify")
             login(request, user)
-            next_url = request.POST.get("next") or "administration:dashboard"
-            return redirect(next_url)
+            return redirect(candidate_next)
         messages.error(request, "Invalid credentials or insufficient permissions.")
 
     return render(request, "administration/login.html")
