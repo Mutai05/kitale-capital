@@ -3,6 +3,7 @@ from django.contrib.auth.views import (
     PasswordResetView, PasswordResetDoneView, PasswordResetConfirmView,
 )
 from . import views, admin_views, staff_views
+from . import totp_views
 
 app_name = "administration"
 
@@ -42,6 +43,10 @@ urlpatterns = [
     # Support
     path("support/", admin_views.support_list, name="support_list"),
     path("support/<int:pk>/", admin_views.ticket_detail, name="ticket_detail"),
+
+    # 2FA
+    path("2fa/", totp_views.totp_verify, name="totp_verify"),
+    path("security/2fa/", totp_views.totp_setup, name="totp_setup"),
 
     # Staff management
     path("staff/", staff_views.staff_list, name="staff_list"),

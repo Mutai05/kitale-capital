@@ -1,0 +1,95 @@
+{% extends "administration/base.html" %}
+{% load static %}
+
+{% block title %}Security — Two-Factor Authentication{% endblock %}
+{% block breadcrumb %}<span class="text-gray-400 mx-1">/</span> Security{% endblock %}
+
+{% block admin_content %}
+<div class="max-w-lg mx-auto">
+  <h1 class="text-2xl font-bold text-navy mb-6">Two-Factor Authentication (2FA)</h1>
+
+  {% if totp_enabled %}
+  <!-- 2FA is active -->
+  <div class="bg-white rounded-xl shadow-card p-6 mb-6">
+    <div class="flex items-center gap-3 mb-4">
+      <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
+        <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+      </div>
+      <div>
+        <div class="font-semibold text-navy">2FA is enabled on your account</div>
+        <div class="text-sm text-gray-500">Every login requires your authenticator app code.</div>
+      </div>
+    </div>
+
+    <!-- Disable -->
+    <div x-data="{ showDisable: false }">
+      <button @click="showDisable = !showDisable" class="btn btn-sm btn-ghost text-red-600">Disable 2FA</button>
+      <div x-show="showDisable" x-transition class="mt-4 border border-red-200 rounded-lg p-4">
+        <p class="text-sm text-red-800 mb-3">Enter your current 2FA code to confirm you want to disable it.</p>
+        <form method="post" class="flex gap-2">
+          {% csrf_token %}<input type="hidden" name="action" value="disable" />
+          <input type="text" name="code" class="input input-bordered input-sm font-mono text-center w-32" placeholder="000000" maxlength="8" autocomplete="off" />
+          <button class="btn btn-sm btn-error">Confirm Disable</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Regenerate backup codes -->
+    <div x-data="{ showRegen: false }" class="mt-4 pt-4 border-t border-gray-100">
+      <button @click="showRegen = !showRegen" class="btn btn-sm btn-secondary-kit">Regenerate Backup Codes</button>
+      <div x-show="showRegen" x-transition class="mt-3">
+        <p class="text-xs text-gray-500 mb-2">Enter your current 2FA code to generate new backup codes (old codes will be invalidated).</p>
+        <form method="post" class="flex gap-2">
+          {% csrf_token %}<input type="hidden" name="action" value="regenerate_backup" />
+          <input type="text" name="code" class="input input-bordered input-sm font-mono text-center w-32" placeholder="000000" maxlength="8" autocomplete="off" />
+          <button class="btn btn-sm btn-primary-kit">Generate</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  {% else %}
+  <!-- 2FA is not set up -->
+  <div class="bg-white rounded-xl shadow-card p-6 mb-6">
+    <div class="flex items-center gap-3 mb-5">
+      <div class="w-10 h-10 rounded-full bg-yellow-100 flex items-center justify-center">
+        <svg class="w-5 h-5 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+      </div>
+      <div>
+        <div class="font-semibold text-navy">2FA is not enabled</div>
+        <div class="text-sm text-gray-500">Enable it to add an extra layer of security to your account.</div>
+      </div>
+    </div>
+
+    <ol class="space-y-3 text-sm text-gray-700 mb-6">
+      <li class="flex gap-2"><span class="font-bold text-navy">1.</span> Install an authenticator app on your phone (Google Authenticator, Authy, or any TOTP-compatible app).</li>
+      <li class="flex gap-2"><span class="font-bold text-navy">2.</span> Scan the QR code below or enter the secret key manually.</li>
+      <li class="flex gap-2"><span class="font-bold text-navy">3.</span> Enter the 6-digit code shown in the app to confirm setup.</li>
+    </ol>
+
+    {% if qr_b64 %}
+    <div class="flex justify-center mb-5">
+      <div class="bg-white p-3 rounded-xl border-2 border-gray-100 shadow-sm">
+        <img src="data:image/png;base64,{{ qr_b64 }}" alt="2FA QR Code" class="w-48 h-48" />
+      </div>
+    </div>
+    <div class="text-center mb-5">
+      <p class="text-xs text-gray-500 mb-1">Can't scan? Enter this secret manually:</p>
+      <code class="bg-brand-bg px-3 py-1 rounded text-sm font-mono text-navy tracking-widest">{{ secret }}</code>
+    </div>
+    {% endif %}
+
+    <form method="post" class="space-y-3" autocomplete="off">
+      {% csrf_token %}<input type="hidden" name="action" value="confirm" />
+      <div>
+        <label class="form-label text-sm">Enter the 6-digit code from your app</label>
+        <input type="text" name="code" required autofocus
+               class="input input-bordered w-full text-center text-xl font-mono tracking-widest"
+               maxlength="6" placeholder="000000" inputmode="numeric" />
+      </div>
+      <button type="submit" class="btn-primary-kit btn w-full">Enable 2FA</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

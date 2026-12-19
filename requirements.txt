@@ -3,5 +3,7 @@ Pillow>=10.0
 python-dotenv>=1.0
 whitenoise>=6.5
 django-widget-tweaks>=1.5
+pyotp>=2.9
+qrcode[pil]>=8.0
 # Production MySQL driver — install with: pip install mysqlclient
 # mysqlclient>=2.2

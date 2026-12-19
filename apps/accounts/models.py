@@ -82,6 +82,11 @@ class User(AbstractBaseUser, PermissionsMixin):
     avatar = models.ImageField(upload_to="avatars/", null=True, blank=True)
     phone = models.CharField(max_length=20, blank=True)
 
+    # TOTP two-factor authentication (optional per-user)
+    totp_secret = models.CharField(max_length=64, blank=True, default="")
+    totp_enabled = models.BooleanField(default=False)
+    totp_backup_codes = models.JSONField(default=list, blank=True)
+
     objects = UserManager()
 
     USERNAME_FIELD = "email"
