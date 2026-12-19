@@ -4,12 +4,13 @@
 {% block breadcrumb %}<span class="text-gray-400 mx-1">/</span> News & Updates{% endblock %}
 
 {% block cms_content %}
-<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+<div class="page-header">
   <div>
-    <h1 class="text-2xl font-bold text-navy">News &amp; Updates</h1>
-    <p class="text-sm text-gray-500 mt-1">{{ articles|length }} article{% if articles|length != 1 %}s{% endif %}</p>
+    <p class="eyebrow">Editorial workspace</p>
+    <h1 class="page-title mt-1">News &amp; updates</h1>
+    <p class="page-description">Create, review, and publish updates for your customers.</p>
   </div>
-  <a href="{% url 'cms:article_create' %}" class="btn btn-primary-kit btn-sm">
+  <a href="{% url 'cms:article_create' %}" class="btn-primary-kit btn">
     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
     New Article
   </a>
@@ -22,7 +23,37 @@
   {% endfor %}
 </div>
 
-<div class="bg-white rounded-xl shadow-card overflow-hidden">
+<div class="grid gap-3 md:hidden">
+  {% for article in articles %}
+  <article class="mobile-record-card">
+    <div class="flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <h2 class="font-semibold text-navy">{{ article.title }}</h2>
+        <p class="text-xs text-slate-500 mt-1">{{ article.category.name }} · Updated {{ article.updated_at|date:"d M Y" }}</p>
+      </div>
+      {% if article.status == 'published' %}<span class="status-active">Published</span>
+      {% elif article.status == 'pending_review' %}<span class="status-pending">Pending review</span>
+      {% elif article.status == 'archived' %}<span class="status-closed">Archived</span>
+      {% else %}<span class="status-badge bg-gray-100 text-gray-600">Draft</span>{% endif %}
+    </div>
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+      <span class="text-xs text-slate-500">Published {{ article.published_at|date:"d M Y"|default:"—" }}</span>
+      <div class="flex gap-2">
+        <a href="{% url 'cms:article_edit' article.pk %}" class="btn-secondary-kit btn btn-sm">Edit</a>
+        {% if article.status == 'published' %}<a href="{{ article.get_absolute_url }}" target="_blank" rel="noopener" class="btn-quiet btn btn-sm">View ↗</a>{% endif %}
+      </div>
+    </div>
+  </article>
+  {% empty %}
+  <div class="empty-state surface">
+    <h2 class="font-semibold text-navy">No articles yet</h2>
+    <p class="text-sm text-slate-500 mt-1">Create your first update to share useful information with customers.</p>
+    <a href="{% url 'cms:article_create' %}" class="btn-primary-kit btn mt-4">Create an article</a>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="table-card hidden md:block">
   <div class="overflow-x-auto">
     <table class="data-table">
       <thead><tr><th>Title</th><th>Category</th><th>Status</th><th>Published</th><th>Updated</th><th class="text-right">Actions</th></tr></thead>

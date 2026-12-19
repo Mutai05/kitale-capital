@@ -8,10 +8,11 @@
 {% endblock %}
 
 {% block cms_content %}
-<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+<div class="page-header">
   <div>
-    <h1 class="text-2xl font-bold text-navy">{{ page_obj.title }}</h1>
-    <p class="text-sm text-gray-500 mt-1 font-mono">/{{ page_obj.slug }}/</p>
+    <p class="eyebrow">Page editor</p>
+    <h1 class="page-title mt-1">{{ page_obj.title }}</h1>
+    <p class="text-sm text-slate-500 mt-1 font-mono">/{{ page_obj.slug }}/</p>
   </div>
   <div class="flex gap-2 items-center">
     {% if page_obj.status == 'published' %}
@@ -29,48 +30,54 @@
       <button type="submit" class="btn btn-sm btn-primary-kit">Publish Page</button>
     </form>
     {% endif %}
-    <a href="/{{ page_obj.slug }}/" target="_blank" class="btn btn-sm btn-ghost">Preview ↗</a>
+    <a href="/{{ page_obj.slug }}/" target="_blank" rel="noopener" class="btn-secondary-kit btn btn-sm">Preview ↗</a>
   </div>
 </div>
 
-<form method="post" class="space-y-5 max-w-4xl">
+<form method="post" class="grid max-w-6xl grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-5">
   {% csrf_token %}
   <input type="hidden" name="action" value="save" />
 
-  <div class="bg-white rounded-xl shadow-card p-5">
+  <div class="surface p-5 lg:col-start-1">
     <label class="form-label" for="id_title">Page Title</label>
-    <input type="text" name="title" id="id_title" value="{{ page_obj.title }}" class="input input-bordered w-full" required />
+    <input type="text" name="title" id="id_title" value="{{ page_obj.title }}" class="kc-input w-full" required />
     <p class="form-hint">The slug (URL) stays fixed once the page exists.</p>
   </div>
 
-  <div class="bg-white rounded-xl shadow-card p-5">
+  <div class="surface p-5 lg:col-start-1">
     <label class="form-label" for="id_introduction">Introduction</label>
-    <textarea name="introduction" id="id_introduction" rows="2" class="textarea textarea-bordered w-full">{{ page_obj.introduction }}</textarea>
+    <textarea name="introduction" id="id_introduction" rows="3" class="kc-textarea w-full">{{ page_obj.introduction }}</textarea>
     <p class="form-hint">Shown under the page heading.</p>
   </div>
 
-  <div class="bg-white rounded-xl shadow-card p-5">
+  <div class="surface p-5 lg:col-start-1">
     <label class="form-label" for="id_content">Main Content</label>
-    <textarea name="content" id="id_content" rows="16" class="textarea textarea-bordered w-full font-mono text-sm">{{ page_obj.content }}</textarea>
-    <p class="form-hint">Plain text with blank lines between paragraphs. Rich-text editor arrives in the next phase.</p>
+    <textarea name="content" id="id_content" rows="22" class="kc-textarea w-full leading-7">{{ page_obj.content }}</textarea>
+    <p class="form-hint">Use short paragraphs and clear headings. Blank lines become separate paragraphs on the page.</p>
   </div>
 
-  <div class="bg-white rounded-xl shadow-card p-5">
-    <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-3">SEO</h2>
+  <aside class="surface p-5 self-start lg:col-start-2 lg:row-start-1 lg:row-span-3">
+    <p class="eyebrow">Search preview</p>
+    <h2 class="mt-1 text-base font-bold text-navy">SEO settings</h2>
+    <p class="text-xs text-slate-500 mt-1 mb-4">A clear title and summary help people recognize this page in search results.</p>
     <div class="space-y-4">
       <div>
         <label class="form-label" for="id_meta_title">Meta Title</label>
-        <input type="text" name="meta_title" id="id_meta_title" value="{{ page_obj.meta_title }}" class="input input-bordered w-full" maxlength="200" />
+        <input type="text" name="meta_title" id="id_meta_title" value="{{ page_obj.meta_title }}" class="kc-input w-full" maxlength="200" />
       </div>
       <div>
         <label class="form-label" for="id_meta_description">Meta Description</label>
-        <textarea name="meta_description" id="id_meta_description" rows="2" class="textarea textarea-bordered w-full">{{ page_obj.meta_description }}</textarea>
+        <textarea name="meta_description" id="id_meta_description" rows="4" class="kc-textarea w-full">{{ page_obj.meta_description }}</textarea>
       </div>
     </div>
-  </div>
+    <div class="mt-5 rounded-md bg-slate-50 border border-line p-3">
+      <p class="text-xs font-semibold text-slate-500">URL preview</p>
+      <p class="mt-1 text-xs font-mono text-brand-blue break-all">{{ request.scheme }}://{{ request.get_host }}/{{ page_obj.slug }}/</p>
+    </div>
+  </aside>
 
-  <div class="flex justify-end">
-    <button type="submit" class="btn-primary-kit btn">Save Changes</button>
+  <div class="lg:col-span-2 sticky bottom-3 z-10 flex justify-end rounded-lg border border-line bg-white/95 p-3 shadow-card backdrop-blur">
+    <button type="submit" class="btn-primary-kit btn">Save page changes</button>
   </div>
 </form>
 {% endblock %}

@@ -4,29 +4,59 @@
 {% block breadcrumb %}<span class="text-gray-400 mx-1">/</span> Pages{% endblock %}
 
 {% block cms_content %}
-<div class="flex items-center justify-between mb-6">
+<div class="page-header">
   <div>
-    <h1 class="text-2xl font-bold text-navy">Website Pages</h1>
-    <p class="text-sm text-gray-500 mt-1">{{ total }} page{% if total != 1 %}s{% endif %}</p>
+    <p class="eyebrow">Content library</p>
+    <h1 class="page-title mt-1">Website pages</h1>
+    <p class="page-description">{{ total }} page{% if total != 1 %}s{% endif %} across your website.</p>
   </div>
+  <a href="{% url 'cms:homepage' %}" class="btn-secondary-kit btn btn-sm">Manage homepage</a>
 </div>
 
 <!-- Filters -->
-<div class="flex flex-wrap gap-2 mb-4">
+<div class="flex flex-wrap gap-2 mb-4" aria-label="Filter pages by status">
   <a href="{% url 'cms:pages' %}" class="btn btn-xs {% if not status_filter %}btn-primary-kit{% else %}btn-ghost{% endif %}">All</a>
   {% for val, label in status_choices %}
   <a href="?status={{ val }}" class="btn btn-xs {% if status_filter == val %}btn-primary-kit{% else %}btn-ghost{% endif %}">{{ label }}</a>
   {% endfor %}
 </div>
 
-<form method="get" class="flex gap-2 mb-5">
+<form method="get" class="filter-bar mb-5">
   {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}" />{% endif %}
-  <input type="text" name="q" value="{{ query }}" placeholder="Search page title or slug…" class="input input-bordered input-sm flex-1" />
-  <button type="submit" class="btn btn-sm btn-primary-kit">Search</button>
-  {% if query %}<a href="{% url 'cms:pages' %}" class="btn btn-sm btn-ghost">Clear</a>{% endif %}
+  <div class="flex flex-1 gap-2">
+    <label class="sr-only" for="page-search">Search pages</label>
+    <input id="page-search" type="search" name="q" value="{{ query }}" placeholder="Search title or URL…" class="kc-input w-full" />
+    <button type="submit" class="btn-primary-kit btn">Search</button>
+  </div>
+  {% if query %}<a href="{% url 'cms:pages' %}" class="btn-quiet btn">Clear filters</a>{% endif %}
 </form>
 
-<div class="bg-white rounded-xl shadow-card overflow-hidden">
+<div class="grid gap-3 md:hidden">
+  {% for page_obj in pages %}
+  <article class="mobile-record-card">
+    <div class="flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <h2 class="font-semibold text-navy truncate">{{ page_obj.title }}</h2>
+        <p class="font-mono text-xs text-slate-500 mt-1 truncate">/{{ page_obj.slug }}/</p>
+      </div>
+      {% if page_obj.status == 'published' %}<span class="status-active">Published</span>
+      {% elif page_obj.status == 'draft' %}<span class="status-pending">Draft</span>
+      {% else %}<span class="status-badge bg-gray-100 text-gray-600">{{ page_obj.get_status_display }}</span>{% endif %}
+    </div>
+    <div class="mt-4 flex items-center justify-between border-t border-line pt-3">
+      <span class="text-xs text-slate-500">Updated {{ page_obj.updated_at|date:"d M Y" }}</span>
+      <a href="{% url 'cms:page_edit' page_obj.pk %}" class="btn-secondary-kit btn btn-sm">Edit page</a>
+    </div>
+  </article>
+  {% empty %}
+  <div class="empty-state surface">
+    <h2 class="font-semibold text-navy">No pages found</h2>
+    <p class="text-sm text-slate-500 mt-1">Try clearing the filters or searching another title.</p>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="table-card hidden md:block">
   <div class="overflow-x-auto">
     <table class="data-table">
       <thead><tr><th>Title</th><th>URL</th><th>Status</th><th>Updated</th><th></th></tr></thead>

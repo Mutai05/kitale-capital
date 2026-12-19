@@ -3,19 +3,21 @@
 {% block title %}Dashboard{% endblock %}
 
 {% block cms_content %}
-<div class="mb-6">
-  <h1 class="text-2xl font-bold text-navy">Website Overview</h1>
-  <p class="text-gray-500 text-sm mt-1">Welcome back, {{ request.user.first_name }}. Here is the state of your website content.</p>
+<div class="page-header">
+  <div>
+    <p class="eyebrow">Content workspace</p>
+    <h1 class="page-title mt-1">Website overview</h1>
+    <p class="page-description">Publishing status, recent changes, and content that needs attention.</p>
+  </div>
+  <a href="{% url 'cms:article_create' %}" class="btn-primary-kit btn">Create article</a>
 </div>
 
 <!-- KPI cards -->
-<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
-  <div class="kpi-card"><div class="kpi-value text-green-600">{{ published_pages }}</div><div class="kpi-label">Published Pages</div></div>
-  <div class="kpi-card border-l-4 border-yellow-500"><div class="kpi-value text-yellow-600">{{ draft_pages }}</div><div class="kpi-label">Draft Pages</div></div>
-  <div class="kpi-card"><div class="kpi-value text-brand-blue">{{ published_articles }}</div><div class="kpi-label">Published Articles</div></div>
-  <div class="kpi-card border-l-4 border-yellow-500"><div class="kpi-value text-yellow-600">{{ draft_articles }}</div><div class="kpi-label">Draft Articles</div></div>
-  <div class="kpi-card border-l-4 border-purple-500"><div class="kpi-value text-purple-600">{{ pending_articles }}</div><div class="kpi-label">Pending Review</div></div>
-  <div class="kpi-card"><div class="kpi-value text-gold">{{ active_banners }}</div><div class="kpi-label">Active Banners</div></div>
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+  <div class="kpi-card"><div class="kpi-value text-brand-green">{{ published_pages }}</div><div class="kpi-label">Published pages</div></div>
+  <div class="kpi-card"><div class="kpi-value text-amber-700">{{ draft_pages }}</div><div class="kpi-label">Draft pages</div></div>
+  <div class="kpi-card"><div class="kpi-value text-brand-blue">{{ published_articles }}</div><div class="kpi-label">Published articles</div></div>
+  <div class="kpi-card"><div class="kpi-value text-purple-700">{{ pending_articles }}</div><div class="kpi-label">Pending review</div></div>
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
