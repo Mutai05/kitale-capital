@@ -93,6 +93,16 @@ bash scripts/validate_deployment.sh https://www.kitalecapital.co.ke
 bash scripts/backup_database.sh
 ```
 
+## Automated backups (cPanel cron)
+
+Schedule a daily backup via cPanel → Cron Jobs. Set it to run at 02:00 every day:
+
+```
+0 2 * * * cd ~/kitale-capital && bash scripts/backup_database.sh >> ~/kitale-capital/logs/backup.log 2>&1
+```
+
+The script keeps 30 days of compressed backups in `backups/db/` and removes older files automatically.
+
 ## Directory permissions
 
 ```bash

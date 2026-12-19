@@ -11,29 +11,89 @@
 
 <!-- KPI Cards -->
 <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
-  <div class="kpi-card">
-    <div class="kpi-value">{{ total_customers|intcomma }}</div>
-    <div class="kpi-label">Customers</div>
+  <div class="kpi-card"><div class="kpi-value">{{ total_customers|intcomma }}</div><div class="kpi-label">Customers</div></div>
+  <div class="kpi-card border-l-4 border-blue-500"><div class="kpi-value text-blue-600">{{ new_applications }}</div><div class="kpi-label">New Applications</div></div>
+  <div class="kpi-card border-l-4 border-yellow-500"><div class="kpi-value text-yellow-600">{{ pending_followups }}</div><div class="kpi-label">Pending Follow-ups</div></div>
+  <div class="kpi-card border-l-4 border-red-500"><div class="kpi-value text-red-600">{{ open_tickets }}</div><div class="kpi-label">Open Tickets</div></div>
+  <div class="kpi-card border-l-4 border-green-500"><div class="kpi-value text-green-600">{{ active_products }}</div><div class="kpi-label">Active Products</div></div>
+  <div class="kpi-card"><div class="kpi-value">{{ active_branches }}</div><div class="kpi-label">Active Branches</div></div>
+</div>
+
+<!-- Charts row -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+
+  <!-- Applications by status donut -->
+  <div class="bg-white rounded-xl shadow-card p-5">
+    <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-4">Applications by Status</h2>
+    {% if status_chart %}
+    <div class="space-y-2">
+      {% for row in status_chart %}
+      <div>
+        <div class="flex justify-between text-xs mb-1">
+          <span class="text-gray-600 capitalize">{{ row.status|default:"unknown" }}</span>
+          <span class="font-semibold text-navy">{{ row.count }}</span>
+        </div>
+        <div class="w-full bg-gray-100 rounded-full h-2">
+          <div class="h-2 rounded-full
+            {% if row.status == 'new' %}bg-blue-500
+            {% elif row.status == 'contact_pending' %}bg-yellow-500
+            {% elif row.status == 'approved' %}bg-green-500
+            {% elif row.status == 'declined' %}bg-red-500
+            {% else %}bg-navy{% endif %}"
+            style="width: {{ row.pct }}%"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-sm text-gray-400 text-center py-6">No application data yet.</p>
+    {% endif %}
   </div>
-  <div class="kpi-card border-l-4 border-blue-500">
-    <div class="kpi-value text-blue-600">{{ new_applications }}</div>
-    <div class="kpi-label">New Applications</div>
+
+  <!-- Applications by product (bar chart) -->
+  <div class="bg-white rounded-xl shadow-card p-5">
+    <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-4">Top Products (30 days)</h2>
+    {% if product_chart %}
+    <div class="space-y-2">
+      {% for row in product_chart %}
+      <div>
+        <div class="flex justify-between text-xs mb-1">
+          <span class="text-gray-600 truncate max-w-32">{{ row.product__name|default:"Unspecified" }}</span>
+          <span class="font-semibold text-navy flex-shrink-0 ml-2">{{ row.count }}</span>
+        </div>
+        <div class="w-full bg-gray-100 rounded-full h-2">
+          <div class="h-2 rounded-full bg-gold" style="width: {{ row.pct }}%"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-sm text-gray-400 text-center py-6">No data for this period.</p>
+    {% endif %}
   </div>
-  <div class="kpi-card border-l-4 border-yellow-500">
-    <div class="kpi-value text-yellow-600">{{ pending_followups }}</div>
-    <div class="kpi-label">Pending Follow-ups</div>
-  </div>
-  <div class="kpi-card border-l-4 border-red-500">
-    <div class="kpi-value text-red-600">{{ open_tickets }}</div>
-    <div class="kpi-label">Open Tickets</div>
-  </div>
-  <div class="kpi-card border-l-4 border-green-500">
-    <div class="kpi-value text-green-600">{{ active_products }}</div>
-    <div class="kpi-label">Active Products</div>
-  </div>
-  <div class="kpi-card">
-    <div class="kpi-value">{{ active_branches }}</div>
-    <div class="kpi-label">Active Branches</div>
+
+  <!-- 7-day trend sparkline -->
+  <div class="bg-white rounded-xl shadow-card p-5">
+    <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-4">Daily Applications (7 days)</h2>
+    {% if daily_trend %}
+    <div class="flex items-end gap-1 h-24">
+      {% for day in daily_trend %}
+      <div class="flex-1 flex flex-col items-center gap-1 group">
+        <div class="relative w-full" style="height: 80px">
+          <div class="absolute bottom-0 w-full bg-navy rounded-t hover:bg-gold transition-colors"
+               style="height: {{ day.bar_pct }}%"
+               title="{{ day.label }}: {{ day.count }} application{{ day.count|pluralize }}"></div>
+        </div>
+        <span class="text-xs text-gray-400 truncate w-full text-center">{{ day.label }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="text-xs text-gray-400 text-center mt-2">
+      Total: {{ daily_trend_total }} application{{ daily_trend_total|pluralize }} in 7 days
+    </div>
+    {% else %}
+    <p class="text-sm text-gray-400 text-center py-6">No recent applications.</p>
+    {% endif %}
   </div>
 </div>
 
@@ -41,53 +101,36 @@
 <div class="bg-white rounded-xl shadow-card overflow-hidden">
   <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
     <h2 class="font-semibold text-navy text-sm">Recent Applications</h2>
-    <a href="#" class="text-xs text-brand-blue hover:underline">View all →</a>
+    <a href="{% url 'administration:applications_list' %}" class="text-xs text-brand-blue hover:underline">View all →</a>
   </div>
   <div class="overflow-x-auto">
     <table class="data-table">
       <thead>
         <tr>
-          <th>Reference</th>
-          <th>Applicant</th>
-          <th>Product</th>
-          <th>Amount</th>
-          <th>Branch</th>
-          <th>Status</th>
-          <th>Date</th>
+          <th>Reference</th><th>Applicant</th><th>Product</th><th>Amount</th><th>Branch</th><th>Status</th><th>Date</th>
         </tr>
       </thead>
       <tbody>
         {% for app in recent_applications %}
         <tr>
           <td class="font-mono text-xs text-navy font-semibold">{{ app.reference }}</td>
-          <td>
-            <div class="font-medium text-gray-900 text-sm">{{ app.get_full_name }}</div>
-            <div class="text-xs text-gray-500">{{ app.phone }}</div>
-          </td>
+          <td><div class="font-medium text-sm">{{ app.first_name }} {{ app.last_name }}</div><div class="text-xs text-gray-500">{{ app.phone }}</div></td>
           <td class="text-sm">{{ app.product.name|default:"—" }}</td>
-          <td class="text-sm font-medium">KES {{ app.requested_amount|floatformat:0|intcomma }}</td>
+          <td class="text-sm font-medium whitespace-nowrap">KES {{ app.requested_amount|floatformat:0|intcomma }}</td>
           <td class="text-sm text-gray-600">{{ app.preferred_branch.town|default:"—" }}</td>
           <td>
-            {% if app.status == 'new' %}
-              <span class="status-new">New</span>
-            {% elif app.status == 'contact_pending' %}
-              <span class="status-pending">Contact Pending</span>
-            {% elif app.status == 'contacted' %}
-              <span class="status-active">Contacted</span>
-            {% elif app.status == 'closed' %}
-              <span class="status-closed">Closed</span>
-            {% elif app.status == 'declined' %}
-              <span class="status-declined">Declined</span>
-            {% else %}
-              <span class="status-badge bg-gray-100 text-gray-700">{{ app.get_status_display }}</span>
-            {% endif %}
+            {% if app.status == 'new' %}<span class="status-new">New</span>
+            {% elif app.status == 'contact_pending' %}<span class="status-pending">Contact Pending</span>
+            {% elif app.status == 'contacted' %}<span class="status-active">Contacted</span>
+            {% elif app.status == 'approved' %}<span class="status-active">Approved</span>
+            {% elif app.status == 'declined' %}<span class="status-declined">Declined</span>
+            {% elif app.status == 'closed' %}<span class="status-closed">Closed</span>
+            {% else %}<span class="status-badge bg-gray-100 text-gray-700">{{ app.get_status_display }}</span>{% endif %}
           </td>
           <td class="text-xs text-gray-500">{{ app.submitted_at|date:"d M Y" }}</td>
         </tr>
         {% empty %}
-        <tr>
-          <td colspan="7" class="text-center text-gray-500 py-8 text-sm">No applications yet.</td>
-        </tr>
+        <tr><td colspan="7" class="text-center text-gray-500 py-8 text-sm">No applications yet.</td></tr>
         {% endfor %}
       </tbody>
     </table>

@@ -7,10 +7,12 @@ it is logged and marked failed-safe rather than crashing the request path.
 """
 
 import logging
+from datetime import timedelta
 
 from django.conf import settings
 from django.core.mail import send_mail
 from django.template import Context, Template
+from django.utils import timezone
 
 from .models import NotificationTemplate, NotificationLog
 
@@ -39,6 +41,7 @@ def send_email_notification(code: str, recipient: str, context: dict) -> Notific
         recipient=recipient,
         subject=subject,
         body=body,
+        attempt_count=1,
     )
 
     try:
@@ -53,6 +56,7 @@ def send_email_notification(code: str, recipient: str, context: dict) -> Notific
     except Exception as exc:  # noqa: BLE001 — notification failure must never break the request
         log.status = NotificationLog.Status.FAILED
         log.error = str(exc)
+        log.next_attempt_at = timezone.now() + timedelta(minutes=5 * max(1, log.attempt_count))
         logger.warning("Email notification %s to %s failed: %s", code, recipient, exc)
 
     log.save()

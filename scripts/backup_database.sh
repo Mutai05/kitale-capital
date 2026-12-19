@@ -5,13 +5,14 @@
 #  Creates a timestamped mysqldump of the production database.
 #  Run before every migration or deployment.
 #
-#  Usage (from cPanel Terminal):
+#  Usage (from cPanel Terminal or cron):
 #    bash scripts/backup_database.sh
 #
-#  Usage (local, targeting a remote DB):
-#    DB_HOST=your_host DB_NAME=your_db DB_USER=your_user bash scripts/backup_database.sh
+#  Automated via cPanel Cron Jobs (runs at 02:00 daily):
+#    0 2 * * * cd ~/kitale-capital && bash scripts/backup_database.sh >> ~/kitale-capital/logs/backup.log 2>&1
 #
 #  Backups are saved to:  backups/db/kitale_capital_YYYYMMDD_HHMMSS.sql.gz
+#  Retention: 30 days (older files deleted automatically)
 # =============================================================================
 
 set -euo pipefail

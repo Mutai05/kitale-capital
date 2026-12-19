@@ -28,6 +28,12 @@ class Customer(models.Model):
         INACTIVE = "inactive", "Inactive"
         BLACKLISTED = "blacklisted", "Blacklisted"
 
+    class DuplicateStatus(models.TextChoices):
+        NOT_REVIEWED = "not_reviewed", "Not Reviewed"
+        CONFIRMED_UNIQUE = "confirmed_unique", "Confirmed Unique"
+        CONFIRMED_DUPLICATE = "confirmed_duplicate", "Confirmed Duplicate"
+        MERGED = "merged", "Merged"
+
     # Reference
     customer_number = models.CharField(max_length=30, unique=True, blank=True)
 
@@ -75,6 +81,22 @@ class Customer(models.Model):
         on_delete=models.SET_NULL,
         related_name="customers",
     )
+
+    duplicate_status = models.CharField(
+        max_length=30,
+        choices=DuplicateStatus.choices,
+        default=DuplicateStatus.NOT_REVIEWED,
+        db_index=True,
+    )
+    duplicate_review_notes = models.TextField(blank=True)
+    duplicate_reviewed_by = models.ForeignKey(
+        "accounts.User",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="reviewed_duplicate_customers",
+    )
+    duplicate_reviewed_at = models.DateTimeField(null=True, blank=True)
 
     # Timestamps
     created_at = models.DateTimeField(auto_now_add=True)

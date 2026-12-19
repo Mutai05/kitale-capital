@@ -13,6 +13,21 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 load_dotenv(BASE_DIR / ".env")
 
+# ─── Cache ───────────────────────────────────────────────────────────────────
+
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "kitale-capital-cache",
+    }
+}
+
+TRUSTED_PROXY_IPS = {
+    ip.strip()
+    for ip in os.environ.get("TRUSTED_PROXY_IPS", "").split(",")
+    if ip.strip()
+}
+
 # ─── Security ────────────────────────────────────────────────────────────────
 
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "unsafe-default-key-change-me")
@@ -59,6 +74,7 @@ LOCAL_APPS = [
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
+TEST_RUNNER = "config.test_runner.KitaleTestRunner"
 
 # ─── Middleware ───────────────────────────────────────────────────────────────
 
@@ -160,3 +176,10 @@ SERVER_EMAIL = DEFAULT_FROM_EMAIL
 # tickets, and enquiries. Leave blank to suppress internal alerts.
 INTERNAL_NOTIFICATION_EMAILS = os.environ.get("INTERNAL_NOTIFICATION_EMAILS", "")
 INTERNAL_NOTIFICATION_EMAIL = os.environ.get("INTERNAL_NOTIFICATION_EMAIL", "")
+
+# ─── SMS ─────────────────────────────────────────────────────────────────────
+
+SMS_API_KEY = os.environ.get("SMS_API_KEY", "")
+SMS_SENDER_ID = os.environ.get("SMS_SENDER_ID", "")
+AT_USERNAME = os.environ.get("AT_USERNAME", "")
+AT_API_KEY = os.environ.get("AT_API_KEY", "")
