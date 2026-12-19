@@ -1,11 +1,14 @@
-{# Usage: {% include "public/applications/_progress.html" with step=2 total_steps=5 label="Personal Information" %} #}
+{# Usage: {% include "public/applications/_progress.html" with step=2 total_steps=6 label="Personal Information" %} #}
 {% load kc_tags %}
 <div class="mb-6">
 
   <!-- Step label and fraction -->
-  <div class="flex items-center justify-between mb-2">
-    <span class="text-sm font-semibold text-navy">Step {{ step }} of {{ total_steps }}{% if label %} — {{ label }}{% endif %}</span>
-    <span class="text-xs text-gray-400">{{ step }} / {{ total_steps }}</span>
+  <div class="flex items-center justify-between mb-3">
+    <div>
+      <span class="text-[11px] font-bold uppercase tracking-[0.12em] text-brand-blue">Step {{ step }} of {{ total_steps }}</span>
+      {% if label %}<p class="mt-1 text-base font-semibold text-navy">{{ label }}</p>{% endif %}
+    </div>
+    <span class="text-xs font-medium text-slate-400">{{ step }} / {{ total_steps }}</span>
   </div>
 
   <!-- Progress bar -->
@@ -15,8 +18,8 @@
   </div>
 
   <!-- Named step strip (desktop only) -->
-  <div class="hidden sm:grid grid-cols-5 text-center text-xs mt-1" style="gap:2px">
-    {% with steps="Product,Personal,Employment,Documents,Consent" %}
+  <div class="hidden sm:grid grid-cols-6 text-center text-[11px] mt-1" style="gap:2px">
+    {% with steps="Product,Personal,Income,Documents,Consent,Review" %}
     {% for name in steps|split:"," %}
     <div class="flex flex-col items-center">
       <div class="w-5 h-5 rounded-full mx-auto flex items-center justify-center font-bold mb-0.5

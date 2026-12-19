@@ -2,29 +2,38 @@
 {% block title %}Apply — Step 1{% endblock %}
 {% block content %}
 <section class="section-sm bg-brand-bg">
-  <div class="container-site max-w-2xl mx-auto">
-    <div class="mb-6">
-      <div class="flex items-center gap-2 text-sm text-gray-500 mb-2">
-        <span class="font-semibold text-navy">Step {{ step }} of {{ total_steps }}</span>
-        <div class="flex-1 bg-gray-200 rounded-full h-1.5"><div class="bg-navy h-1.5 rounded-full" style="width: {{ step|default:1|floatformat:0 }}0%"></div></div>
-      </div>
-      <h1 class="text-2xl font-bold text-navy">Select Your Financing Product</h1>
-      <p class="text-gray-500 text-sm mt-1">Choose the product and enter your desired loan amount.</p>
+  <div class="container-site max-w-4xl mx-auto">
+    <div class="mb-7">
+      {% include "public/applications/_progress.html" with step=step total_steps=total_steps label="Product & amount" %}
+      <h1 class="page-title mt-6">Find the right financing</h1>
+      <p class="page-description mt-2">Choose a product, then tell us the amount and repayment period you have in mind.</p>
     </div>
-    <div class="form-section">
-      <form method="post" class="space-y-5">
+    <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_250px]">
+      <div class="form-section">
+       <form method="post" class="space-y-5">
         {% csrf_token %}
         {% for field in form %}
         <div>
           <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
           {{ field }}
+          {% if field.help_text %}<p class="form-hint">{{ field.help_text }}</p>{% endif %}
           {% if field.errors %}<p class="form-error">{{ field.errors.0 }}</p>{% endif %}
         </div>
         {% endfor %}
-        <div class="flex justify-end pt-2">
-          <button type="submit" class="btn-primary-kit btn">Continue <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></button>
+        <div class="flex justify-end pt-4 border-t border-line">
+          <button type="submit" class="btn-primary-kit btn w-full sm:w-auto">Continue <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></button>
         </div>
       </form>
+      </div>
+      <aside class="surface-subtle p-5 h-fit">
+        <p class="eyebrow">Good to know</p>
+        <h2 class="mt-2 text-base font-bold text-navy">This is an enquiry, not a loan approval.</h2>
+        <p class="mt-2 text-sm text-slate-600">A Kitale Capital representative will review your details and contact you about eligibility and next steps.</p>
+        <div class="mt-5 border-t border-line pt-4">
+          <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Need help?</p>
+          <a href="{% url 'contact:contact' %}" class="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-brand-blue hover:underline">Talk to our team <span aria-hidden="true">→</span></a>
+        </div>
+      </aside>
     </div>
   </div>
 </section>

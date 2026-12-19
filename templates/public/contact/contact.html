@@ -5,10 +5,12 @@
 
 {% block content %}
 
-<section class="bg-navy text-white py-12 md:py-16">
-  <div class="container-site">
-    <h1 class="text-4xl md:text-5xl font-extrabold mb-3">Contact Us</h1>
-    <p class="text-navy-200 text-lg max-w-xl">Get in touch with our team. We're here to help with your financing enquiries.</p>
+<section class="relative overflow-hidden bg-navy text-white py-14 md:py-18">
+  <div class="absolute inset-0 bg-[radial-gradient(circle_at_85%_15%,rgba(200,169,107,0.16),transparent_30%),linear-gradient(135deg,#10243E_0%,#183452_100%)]"></div>
+  <div class="container-site relative">
+    <p class="eyebrow text-gold-light mb-3">We're here to help</p>
+    <h1 class="font-display text-4xl md:text-5xl font-extrabold mb-3 text-white">Talk to Kitale Capital</h1>
+    <p class="text-slate-200 text-lg max-w-xl">Send your question and our team will get back to you through your preferred contact details.</p>
   </div>
 </section>
 
@@ -18,8 +20,9 @@
 
       <!-- Contact form -->
       <div class="lg:col-span-2">
-        <div class="bg-white rounded-xl shadow-card p-6 md:p-8">
-          <h2 class="font-bold text-navy text-xl mb-6">Send us a Message</h2>
+        <div class="surface p-6 md:p-8">
+          <h2 class="text-xl font-bold text-navy mb-1">Send us a message</h2>
+          <p class="text-sm text-slate-500 mb-6">Fields marked as required help us respond to your enquiry.</p>
           {% if selected_branch_name %}
           <div class="alert-info text-sm mb-4">
             <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
@@ -73,14 +76,14 @@
               </label>
             </div>
             {% if form.privacy_acknowledged.errors %}<p class="form-error">{{ form.privacy_acknowledged.errors.0 }}</p>{% endif %}
-            <button type="submit" class="btn-primary-kit btn">Send Message</button>
+            <button type="submit" class="btn-primary-kit btn w-full sm:w-auto">Send message</button>
           </form>
         </div>
       </div>
 
       <!-- Contact details sidebar -->
       <div class="space-y-5">
-        <div class="bg-white rounded-xl shadow-card p-5">
+        <div class="surface p-5">
           <h3 class="font-bold text-navy mb-4">Get in Touch</h3>
           <ul class="space-y-4">
             {% if site.support_phone %}
@@ -130,13 +133,13 @@
           </ul>
         </div>
 
-        <div class="bg-brand-bg rounded-xl p-5 border border-gray-200">
+        <div class="surface-subtle rounded-lg p-5">
           <h3 class="font-semibold text-navy mb-2 text-sm">Looking to apply?</h3>
           <p class="text-xs text-gray-600 mb-3">Use our online application form to submit a loan enquiry directly.</p>
           <a href="{% url 'applications:start' %}" class="btn-primary-kit btn btn-sm w-full">Apply Now</a>
         </div>
 
-        <div class="bg-brand-bg rounded-xl p-5 border border-gray-200">
+        <div class="surface-subtle rounded-lg p-5">
           <h3 class="font-semibold text-navy mb-2 text-sm">Need support?</h3>
           <p class="text-xs text-gray-600 mb-3">For existing application enquiries or complaints, raise a support ticket.</p>
           <a href="{% url 'support:support' %}" class="btn-secondary-kit btn btn-sm w-full">Support Ticket</a>

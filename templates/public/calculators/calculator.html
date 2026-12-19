@@ -13,7 +13,7 @@
         <p class="section-subheading">Get an indicative estimate of your monthly repayments. Results are illustrative only.</p>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+      <div id="calculator" class="grid grid-cols-1 lg:grid-cols-5 gap-8 scroll-mt-24">
 
         <!-- Calculator form -->
         <div class="lg:col-span-3 form-section">
@@ -29,7 +29,7 @@
               <select name="product_id" id="id_product_id" class="select select-bordered w-full" required>
                 <option value="">Select a product</option>
                 {% for product in products %}
-                <option value="{{ product.pk }}">{{ product.name }}</option>
+                <option value="{{ product.pk }}" {% if selected_product_id == product.pk|stringformat:"s" %}selected{% endif %}>{{ product.name }}</option>
                 {% endfor %}
               </select>
             </div>

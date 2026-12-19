@@ -6,32 +6,34 @@
 {% block content %}
 
 <!-- Hero -->
-<section class="bg-navy text-white py-12 md:py-16">
-  <div class="container-site">
-    <h1 class="text-4xl md:text-5xl font-extrabold mb-3">Find a Branch</h1>
-    <p class="text-navy-200 text-lg max-w-xl">Visit a Kitale Capital branch near you. Our staff are ready to help with your financing needs.</p>
+<section class="relative overflow-hidden bg-navy text-white py-14 md:py-18">
+  <div class="absolute inset-0 bg-[radial-gradient(circle_at_85%_15%,rgba(200,169,107,0.16),transparent_30%),linear-gradient(135deg,#10243E_0%,#183452_100%)]"></div>
+  <div class="container-site relative">
+    <p class="eyebrow text-gold-light mb-3">In-person support</p>
+    <h1 class="font-display text-4xl md:text-5xl font-extrabold mb-3 text-white">Find a branch</h1>
+    <p class="text-slate-200 text-lg max-w-xl">Visit a Kitale Capital branch near you to talk through your financing enquiry with our team.</p>
   </div>
 </section>
 
 <!-- Search & Filter -->
 <section class="bg-white border-b border-gray-100 py-5">
   <div class="container-site">
-    <form method="get" class="flex flex-wrap gap-3 items-end">
+    <form method="get" class="filter-bar">
       <div class="flex-1 min-w-48">
         <label class="form-label text-xs" for="id_q">Search by name or town</label>
-        <input type="text" name="q" id="id_q" value="{{ query }}"
-               class="input input-bordered input-sm w-full" placeholder="e.g. Kitale, Eldoret" />
+        <input type="search" name="q" id="id_q" value="{{ query }}"
+               class="kc-input w-full" placeholder="e.g. Kitale, Eldoret" />
       </div>
       <div class="min-w-40">
         <label class="form-label text-xs" for="id_county">Filter by county</label>
-        <select name="county" id="id_county" class="select select-bordered select-sm w-full">
+        <select name="county" id="id_county" class="kc-select w-full">
           <option value="">All Counties</option>
           {% for county in counties %}
           <option value="{{ county }}" {% if selected_county == county %}selected{% endif %}>{{ county }}</option>
           {% endfor %}
         </select>
       </div>
-      <button type="submit" class="btn-primary-kit btn btn-sm">Search</button>
+      <button type="submit" class="btn-primary-kit btn">Search branches</button>
       {% if query or selected_county %}
       <a href="{% url 'branches:list' %}" class="btn btn-ghost btn-sm">Clear</a>
       {% endif %}
@@ -46,11 +48,11 @@
     <p class="text-sm text-gray-500 mb-6">{{ branches|length }} branch{{ branches|length|pluralize:"es" }} found.</p>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
       {% for branch in branches %}
-      <div class="bg-white rounded-xl shadow-card p-5 hover:shadow-card-hover transition-shadow">
+      <article class="surface p-5 hover:shadow-card-hover transition-shadow">
         {% if branch.featured_image %}
         <img src="{{ branch.featured_image.url }}" alt="{{ branch.name }}" class="w-full h-32 object-cover rounded-lg mb-4" />
         {% else %}
-        <div class="w-full h-32 rounded-lg mb-4 bg-gradient-to-br from-navy to-navy-700 flex items-center justify-center">
+        <div class="w-full h-32 rounded-md mb-4 bg-gradient-to-br from-navy to-navy-700 flex items-center justify-center">
           <svg class="w-10 h-10 text-navy-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
         </div>
         {% endif %}
@@ -73,7 +75,7 @@
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
           </a>
           {% endif %}
-        </div>
+        </article>
       </div>
       {% endfor %}
     </div>

@@ -43,3 +43,21 @@ function initToasts() {
     }, 5000);
   });
 }
+
+document.addEventListener("submit", function (event) {
+  const form = event.target;
+  if (!(form instanceof HTMLFormElement) || form.dataset.submitting === "true") {
+    return;
+  }
+
+  const submitters = form.querySelectorAll('button[type="submit"], input[type="submit"]');
+  submitters.forEach(function (button) {
+    if (button.disabled) {
+      return;
+    }
+    button.dataset.originalLabel = button.innerHTML;
+    button.disabled = true;
+    button.setAttribute("aria-busy", "true");
+  });
+  form.dataset.submitting = "true";
+});

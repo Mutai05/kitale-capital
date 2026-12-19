@@ -8,27 +8,27 @@
 
 <!-- ══ HERO ══════════════════════════════════════════════════════════════════ -->
 <section class="bg-navy text-white py-14 md:py-20 relative overflow-hidden">
-  <div class="absolute inset-0 bg-gradient-to-br from-navy to-navy-800"></div>
+  <div class="absolute inset-0 bg-[radial-gradient(circle_at_85%_15%,rgba(200,169,107,0.16),transparent_30%),linear-gradient(135deg,#10243E_0%,#183452_100%)]"></div>
   <div class="container-site relative z-10">
-    <div class="flex items-center gap-2 text-navy-300 text-sm mb-4">
+    <nav class="flex items-center gap-2 text-slate-300 text-sm mb-6" aria-label="Breadcrumb">
       <a href="/" class="hover:text-gold">Home</a>
       <span>/</span>
       <a href="{% url 'products:list' %}" class="hover:text-gold">Loan Products</a>
       <span>/</span>
       <span class="text-white">{{ product.name }}</span>
-    </div>
+    </nav>
     <div class="max-w-3xl">
-      <span class="inline-flex items-center gap-1 bg-gold/20 text-gold text-xs font-semibold px-3 py-1 rounded-full mb-4 uppercase tracking-wider">
+      <span class="eyebrow text-gold-light mb-4 inline-block">
         {{ product.category.name }}
       </span>
-      <h1 class="text-4xl md:text-5xl font-extrabold mb-4 leading-tight">{{ product.name }}</h1>
-      <p class="text-navy-200 text-lg leading-relaxed mb-8 max-w-2xl">{{ product.short_description }}</p>
+      <h1 class="font-display text-4xl md:text-6xl font-extrabold mb-5 leading-[1.05] text-white">{{ product.name }}</h1>
+      <p class="text-slate-200 text-lg md:text-xl leading-relaxed mb-8 max-w-2xl">{{ product.short_description }}</p>
       <div class="flex flex-wrap gap-4">
-        <a href="{% url 'applications:start_with_product' product.slug %}" class="btn btn-lg bg-gold text-navy font-bold border-gold hover:bg-gold-dark">
+        <a href="{% url 'applications:start_with_product' product.slug %}" class="btn btn-lg h-12 rounded-md bg-gold text-navy font-bold border-gold hover:bg-gold-light">
           Apply Now
           <svg class="w-5 h-5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
         </a>
-        <a href="{% url 'calculators:calculator' %}#product={{ product.pk }}" class="btn btn-lg btn-outline border-white text-white hover:bg-white hover:text-navy">
+        <a href="{% url 'calculators:calculator' %}?product={{ product.pk }}#calculator" class="btn btn-lg btn-outline border-white text-white hover:bg-white hover:text-navy">
           Calculate Repayment
         </a>
       </div>
@@ -74,7 +74,7 @@
 
         <!-- Description -->
         {% if product.description %}
-        <div class="bg-white rounded-xl shadow-card p-6 md:p-8">
+        <div class="surface p-6 md:p-8">
           <h2 class="text-xl font-bold text-navy mb-4">About This Product</h2>
           <div class="prose max-w-none text-gray-700 leading-relaxed">
             {{ product.description|linebreaks }}
@@ -84,7 +84,7 @@
 
         <!-- Benefits -->
         {% if product.benefits %}
-        <div class="bg-white rounded-xl shadow-card p-6 md:p-8">
+        <div class="surface p-6 md:p-8">
           <h2 class="text-xl font-bold text-navy mb-4">Product Benefits</h2>
           <div class="prose max-w-none text-gray-700">{{ product.benefits|linebreaks }}</div>
         </div>
@@ -92,7 +92,7 @@
 
         <!-- Eligibility -->
         {% if eligibility %}
-        <div class="bg-white rounded-xl shadow-card p-6 md:p-8">
+        <div class="surface p-6 md:p-8">
           <h2 class="text-xl font-bold text-navy mb-4">Eligibility Requirements</h2>
           <ul class="space-y-3">
             {% for req in eligibility %}
@@ -109,7 +109,7 @@
           {% endif %}
         </div>
         {% elif product.eligibility %}
-        <div class="bg-white rounded-xl shadow-card p-6 md:p-8">
+        <div class="surface p-6 md:p-8">
           <h2 class="text-xl font-bold text-navy mb-4">Eligibility Requirements</h2>
           <div class="prose max-w-none text-gray-700">{{ product.eligibility|linebreaks }}</div>
         </div>
@@ -117,7 +117,7 @@
 
         <!-- Required Documents -->
         {% if requirements %}
-        <div class="bg-white rounded-xl shadow-card p-6 md:p-8">
+        <div class="surface p-6 md:p-8">
           <h2 class="text-xl font-bold text-navy mb-4">Required Documents</h2>
           <ul class="space-y-3">
             {% for req in requirements %}
@@ -137,7 +137,7 @@
 
         <!-- Application Process -->
         {% if product.application_process %}
-        <div class="bg-white rounded-xl shadow-card p-6 md:p-8">
+        <div class="surface p-6 md:p-8">
           <h2 class="text-xl font-bold text-navy mb-4">How to Apply</h2>
           <div class="prose max-w-none text-gray-700">{{ product.application_process|linebreaks }}</div>
         </div>
@@ -161,13 +161,13 @@
           <div x-data="{ open: null }">
             {% for faq in faqs %}
             <div class="faq-item">
-              <button @click="open = open === {{ forloop.counter }} ? null : {{ forloop.counter }}"
+              <button type="button" @click="open = open === {{ forloop.counter }} ? null : {{ forloop.counter }}"
                       class="faq-question w-full text-left"
-                      :aria-expanded="open === {{ forloop.counter }}">
+                      :aria-expanded="open === {{ forloop.counter }}" aria-controls="product-faq-{{ forloop.counter }}">
                 <span class="text-sm md:text-base">{{ faq.question }}</span>
                 <svg class="w-4 h-4 flex-shrink-0 text-gold transition-transform" :class="open === {{ forloop.counter }} && 'rotate-180'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
               </button>
-              <div x-show="open === {{ forloop.counter }}" x-transition class="faq-answer mt-2 text-sm">{{ faq.answer|linebreaksbr }}</div>
+              <div id="product-faq-{{ forloop.counter }}" role="region" aria-label="{{ faq.question }}" x-cloak x-show="open === {{ forloop.counter }}" x-transition class="faq-answer mt-2 text-sm">{{ faq.answer|linebreaksbr }}</div>
             </div>
             {% endfor %}
           </div>
@@ -181,7 +181,7 @@
 
         <!-- Fees summary -->
         {% if fees %}
-        <div class="bg-white rounded-xl shadow-card p-5">
+        <div class="surface p-5">
           <h3 class="font-semibold text-navy mb-3 text-sm uppercase tracking-wider">Fees & Charges</h3>
           <ul class="space-y-2">
             {% for fee in fees %}
@@ -199,7 +199,7 @@
 
         <!-- Mini calculator -->
         {% if product.calculator_enabled %}
-        <div class="bg-white rounded-xl shadow-card p-5">
+        <div class="surface p-5">
           <h3 class="font-semibold text-navy mb-4 text-sm uppercase tracking-wider">Quick Estimate</h3>
           <form hx-post="{% url 'calculators:estimate' %}"
                 hx-target="#product-calc-result"
@@ -213,7 +213,7 @@
               <input type="number" name="amount" id="pc_amount"
                      min="{{ product.minimum_amount }}" max="{{ product.maximum_amount }}"
                      value="{{ product.minimum_amount }}"
-                     class="input input-bordered input-sm w-full" />
+                     class="kc-input w-full" />
               <div class="text-xs text-gray-400 mt-1">{{ product.minimum_amount|floatformat:0|intcomma }} – {{ product.maximum_amount|floatformat:0|intcomma }}</div>
             </div>
             <div>
@@ -221,7 +221,7 @@
               <input type="number" name="months" id="pc_months"
                      min="{{ product.minimum_term }}" max="{{ product.maximum_term }}"
                      value="{{ product.minimum_term }}"
-                     class="input input-bordered input-sm w-full" />
+                     class="kc-input w-full" />
               <div class="text-xs text-gray-400 mt-1">{{ product.minimum_term }} – {{ product.maximum_term }} months</div>
             </div>
             <button type="submit" class="btn-primary-kit btn btn-sm w-full">
@@ -235,7 +235,7 @@
         {% endif %}
 
         <!-- Apply CTA box -->
-        <div class="bg-navy rounded-xl p-5 text-white">
+        <div class="rounded-lg bg-navy p-6 text-white shadow-card">
           <h3 class="font-bold text-lg mb-2">Ready to Apply?</h3>
           <p class="text-navy-200 text-sm mb-4">Submit your application enquiry online. Our team will contact you to progress your application.</p>
           <a href="{% url 'applications:start_with_product' product.slug %}" class="btn w-full bg-gold text-navy border-gold hover:bg-gold-dark font-bold">

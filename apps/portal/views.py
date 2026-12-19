@@ -310,12 +310,16 @@ def portal_dashboard(request):
     open_tickets = SupportTicket.objects.filter(
         customer=customer
     ).exclude(status=SupportTicket.Status.CLOSED).order_by("-created_at")[:5]
+    open_ticket_count = SupportTicket.objects.filter(
+        customer=customer
+    ).exclude(status=SupportTicket.Status.CLOSED).count()
 
     return render(request, "portal/dashboard.html", {
         "account": account,
         "customer": customer,
         "recent_applications": recent_applications,
         "open_tickets": open_tickets,
+        "open_ticket_count": open_ticket_count,
         "total_applications": LoanApplication.objects.filter(customer=customer).count(),
         "docs_needed": LoanApplication.objects.filter(
             customer=customer,

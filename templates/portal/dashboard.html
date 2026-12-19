@@ -4,19 +4,26 @@
 {% block title %}My Dashboard{% endblock %}
 
 {% block portal_content %}
-<div class="mb-6">
-  <h1 class="text-2xl font-bold text-navy">Good day, {{ customer.first_name }}</h1>
-  <p class="text-gray-500 text-sm mt-1">{{ customer.customer_number }} · {{ customer.phone }}</p>
+<div class="page-header">
+  <div>
+    <p class="eyebrow">Customer account</p>
+    <h1 class="page-title mt-1">Good day, {{ customer.first_name }}</h1>
+    <p class="page-description">{{ customer.customer_number }} · {{ customer.phone }}</p>
+  </div>
+  <div class="flex gap-2">
+    <a href="{% url 'portal:ticket_submit' %}" class="btn-secondary-kit btn btn-sm">Get support</a>
+    <a href="{% url 'applications:start' %}" class="btn-primary-kit btn btn-sm">Apply for finance</a>
+  </div>
 </div>
 
 <!-- KPIs -->
-<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
   <div class="kpi-card">
     <div class="kpi-value">{{ total_applications }}</div>
     <div class="kpi-label">Applications</div>
   </div>
   <div class="kpi-card">
-    <div class="kpi-value text-yellow-600">{{ open_tickets|length }}</div>
+    <div class="kpi-value text-yellow-600">{{ open_ticket_count }}</div>
     <div class="kpi-label">Open Tickets</div>
   </div>
   {% if docs_needed %}
@@ -25,13 +32,9 @@
     <div class="kpi-label">Docs Required</div>
   </div>
   {% endif %}
-  <div class="kpi-card bg-navy text-white">
-    <div class="text-xs text-navy-200 uppercase tracking-wider mb-1">Portal</div>
-    <div class="font-semibold text-sm">Active</div>
-  </div>
   <div class="kpi-card">
-    <a href="{% url 'portal:ticket_submit' %}" class="btn-primary-kit btn btn-xs w-full">New Request</a>
-    <a href="{% url 'applications:start' %}" class="btn-secondary-kit btn btn-xs w-full mt-2">Apply Again</a>
+    <div class="kpi-value text-brand-green">Active</div>
+    <div class="kpi-label">Portal status</div>
   </div>
 </div>
 

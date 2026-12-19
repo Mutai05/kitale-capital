@@ -2,34 +2,34 @@
 {% block title %}Sign In{% endblock %}
 
 {% block portal_content %}
-<div class="max-w-md mx-auto">
-  <div class="text-center mb-8">
-    <div class="inline-flex items-center gap-3 mb-3">
-      <div class="w-10 h-10 bg-navy rounded-xl flex items-center justify-center"><span class="text-gold font-bold">KC</span></div>
-      <span class="text-navy font-bold text-xl">My Account</span>
-    </div>
-    <h1 class="text-navy font-semibold text-lg">Customer Portal</h1>
-    <p class="text-gray-500 text-sm mt-1">Track your applications and manage your account.</p>
+<div class="max-w-md mx-auto py-4">
+  <div class="text-center mb-7">
+    <p class="eyebrow">Secure customer access</p>
+    <h1 class="font-display text-3xl font-extrabold text-navy mt-2">Welcome back</h1>
+    <p class="text-slate-500 text-sm mt-2">Sign in to track applications, upload documents, and contact support.</p>
   </div>
-  <div class="bg-white rounded-2xl shadow-card p-8">
+  <div class="surface p-6 sm:p-8">
     <form method="post" class="space-y-4" novalidate>
       {% csrf_token %}
       <div>
         <label class="form-label" for="id_phone">Phone Number</label>
-        <input type="tel" name="phone" id="id_phone" required class="input input-bordered w-full" placeholder="07XXXXXXXX" autocomplete="tel" />
+        <input type="tel" name="phone" id="id_phone" required class="kc-input w-full" placeholder="07XXXXXXXX" autocomplete="tel" inputmode="tel" />
       </div>
       <div>
-        <label class="form-label" for="id_password">Password</label>
-        <input type="password" name="password" id="id_password" required class="input input-bordered w-full" autocomplete="current-password" />
+        <div class="flex items-center justify-between">
+          <label class="form-label" for="id_password">Password</label>
+          <a href="{% url 'portal:password_reset' %}" class="text-xs font-medium text-brand-blue hover:underline">Forgot password?</a>
+        </div>
+        <input type="password" name="password" id="id_password" required class="kc-input w-full" autocomplete="current-password" />
       </div>
-      <button type="submit" class="btn-primary-kit btn w-full">Sign In</button>
+      <button type="submit" class="btn-primary-kit btn w-full">Sign in to your account</button>
     </form>
-    <div class="border-t border-gray-100 mt-5 pt-4 text-center space-y-2">
-      <a href="{% url 'portal:password_reset' %}" class="text-xs text-gray-400 hover:text-navy block">Forgot password?</a>
-      <a href="{% url 'portal:register' %}" class="text-xs text-gray-500 hover:text-navy block">New customer? Create portal account →</a>
+    <div class="border-t border-line mt-6 pt-5 text-center">
+      <p class="text-sm text-slate-600">First time using the portal?</p>
+      <a href="{% url 'portal:register' %}" class="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-brand-blue hover:underline">Create your account <span aria-hidden="true">→</span></a>
     </div>
   </div>
-  <p class="text-center text-xs text-gray-400 mt-5">
+  <p class="text-center text-xs text-slate-500 mt-5">
     Not a customer yet? <a href="{% url 'applications:start' %}" class="text-brand-blue underline">Apply for financing</a> first.
   </p>
 </div>

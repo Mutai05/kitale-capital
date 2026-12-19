@@ -5,18 +5,19 @@
 
 {% block content %}
 <section class="section-sm bg-brand-bg">
-  <div class="container-site max-w-2xl mx-auto">
+  <div class="container-site max-w-3xl mx-auto">
     {% include "public/applications/_progress.html" with step=step total_steps=total_steps label="Employment / Business Details" %}
 
-    <div class="mb-6">
-      <h1 class="text-2xl font-bold text-navy">Employment & Business Details</h1>
-      <p class="text-gray-500 text-sm mt-1">Tell us about your income source or business.</p>
+    <div class="mb-7">
+      <p class="eyebrow">Income profile</p>
+      <h1 class="page-title mt-1">How do you earn?</h1>
+      <p class="page-description">Choose the option that best describes your income source. This helps us route your enquiry correctly.</p>
     </div>
 
     <!-- Customer type toggle -->
-    <div class="bg-white rounded-xl shadow-card p-4 mb-5">
-      <p class="text-sm font-medium text-navy mb-3">What best describes you?</p>
-      <div class="flex gap-3">
+    <div class="surface p-4 mb-5">
+      <p class="text-sm font-semibold text-navy mb-3">Select your income type</p>
+      <div class="grid grid-cols-2 gap-3">
         <a href="?type=salaried" class="btn btn-sm flex-1 {% if customer_type != 'business' %}btn-primary-kit{% else %}btn-ghost{% endif %}">
           Employed / Salaried
         </a>
@@ -88,12 +89,12 @@
           </div>
         {% endif %}
 
-        <div class="flex justify-between items-center pt-2 border-t border-gray-100">
-          <a href="{% url 'applications:step2' %}" class="btn btn-ghost btn-sm">
+        <div class="flex justify-between items-center gap-3 pt-4 border-t border-line">
+          <a href="{% url 'applications:step2' %}" class="btn-quiet btn btn-sm">
             <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
             Back
           </a>
-          <button type="submit" class="btn-primary-kit btn">
+          <button type="submit" class="btn-primary-kit btn w-full sm:w-auto">
             Continue
             <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
           </button>

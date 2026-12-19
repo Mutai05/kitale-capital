@@ -1,20 +1,26 @@
 {% extends "public/base.html" %}
+{% load humanize %}
 {% block title %}Loan Products{% endblock %}
 {% block content %}
-<section class="section-sm bg-navy text-white">
-  <div class="container-site py-10">
-    <h1 class="text-4xl font-extrabold mb-2">Our Financing Products</h1>
-    <p class="text-navy-200 text-lg max-w-2xl">Accessible loans for individuals, employees, businesses, and entrepreneurs across Kenya.</p>
+<section class="relative overflow-hidden bg-navy text-white">
+  <div class="absolute inset-0 bg-[radial-gradient(circle_at_85%_15%,rgba(200,169,107,0.16),transparent_30%),linear-gradient(135deg,#10243E_0%,#183452_100%)]"></div>
+  <div class="container-site relative py-14 md:py-18">
+    <p class="eyebrow text-gold-light mb-3">Find a product that fits</p>
+    <h1 class="font-display text-4xl md:text-5xl font-extrabold mb-3 text-white">Financing for your next step</h1>
+    <p class="text-slate-200 text-base md:text-lg max-w-2xl">Explore available options, review the requirements, and estimate repayments before you apply.</p>
   </div>
 </section>
 <section class="section bg-brand-bg">
   <div class="container-site">
     <!-- Filters -->
-    <div class="flex flex-wrap gap-3 mb-8">
+    <div class="mb-7">
+      <p class="text-sm font-semibold text-slate-700 mb-3">Browse by category</p>
+      <div class="flex flex-wrap gap-2">
       <a href="{% url 'products:list' %}" class="btn btn-sm {% if not selected_category %}btn-primary-kit{% else %}btn-ghost{% endif %}">All</a>
       {% for cat in categories %}
       <a href="?category={{ cat.slug }}" class="btn btn-sm {% if selected_category == cat.slug %}btn-primary-kit{% else %}btn-ghost{% endif %}">{{ cat.name }}</a>
       {% endfor %}
+      </div>
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
       {% for product in products %}
@@ -23,13 +29,19 @@
         <img src="{{ product.featured_image.url }}" alt="{{ product.name }}" class="product-card-image" loading="lazy" />
         {% else %}
         <div class="product-card-image flex items-center justify-center bg-gradient-to-br from-navy to-navy-700 text-white">
-          <div class="text-center"><div class="text-5xl mb-2">💰</div><div class="text-xs uppercase tracking-wider text-navy-200">{{ product.category.name }}</div></div>
+          <div class="text-center">
+            <svg class="w-14 h-14 mx-auto mb-3 text-gold-light" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 9v1m9-5a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <div class="text-xs uppercase tracking-wider text-slate-300">{{ product.category.name }}</div>
+          </div>
         </div>
         {% endif %}
         <div class="product-card-body">
           <span class="badge-navy badge-sm mb-2">{{ product.category.name }}</span>
           <h2 class="product-card-title">{{ product.name }}</h2>
           <p class="product-card-description">{{ product.short_description|truncatewords:20 }}</p>
+          {% if product.minimum_amount and product.maximum_amount %}
+          <p class="text-xs font-medium text-slate-500 mb-4">KES {{ product.minimum_amount|floatformat:0|intcomma }}–{{ product.maximum_amount|floatformat:0|intcomma }}</p>
+          {% endif %}
           <div class="product-card-actions">
             <a href="{{ product.get_absolute_url }}" class="btn-secondary-kit btn btn-sm flex-1">Learn More</a>
             <a href="{% url 'applications:start_with_product' product.slug %}" class="btn-primary-kit btn btn-sm flex-1">Apply</a>
@@ -37,7 +49,12 @@
         </div>
       </div>
       {% empty %}
-      <div class="col-span-3 text-center py-16 text-gray-500">No products found.</div>
+      <div class="col-span-full empty-state surface">
+        <div class="empty-state-icon"><svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0l-3.5-3.5a2 2 0 00-2.8 0L10 15m10-2l-3.5 3.5a2 2 0 01-2.8 0L10 15m0 0l-2.5 2.5a2 2 0 01-2.8 0L4 17"/></svg></div>
+        <h2 class="text-base font-bold text-navy">No products in this category</h2>
+        <p class="text-sm text-slate-500 mt-1">Try another category or return to all products.</p>
+        <a href="{% url 'products:list' %}" class="btn-secondary-kit btn btn-sm mt-4">View all products</a>
+      </div>
       {% endfor %}
     </div>
     {% if is_paginated %}

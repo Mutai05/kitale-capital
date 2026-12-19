@@ -1,7 +1,7 @@
 {% load static %}
-<header class="bg-white shadow-sm sticky top-0 z-40" x-data="{ mobileOpen: false, productsOpen: false }">
+<header class="bg-white/95 backdrop-blur border-b border-line sticky top-0 z-40" x-data="{ mobileOpen: false }" @keydown.escape.window="mobileOpen = false">
   <div class="container-site">
-    <div class="flex items-center justify-between h-16">
+    <div class="flex items-center justify-between h-[72px]">
 
       <!-- Logo -->
       <a href="{% url 'core:home' %}" class="flex items-center gap-2 flex-shrink-0">
@@ -9,8 +9,8 @@
         <img src="{{ site.logo.url }}" alt="{{ site.site_name }}" class="h-10 w-auto" />
         {% else %}
         <div class="flex items-center gap-2">
-          <div class="w-8 h-8 bg-navy rounded-lg flex items-center justify-center">
-            <span class="text-gold font-bold text-sm">KC</span>
+          <div class="w-9 h-9 bg-navy rounded-md flex items-center justify-center">
+            <span class="text-gold font-extrabold text-xs">KC</span>
           </div>
           <span class="font-bold text-navy text-lg hidden sm:block">{{ site.site_name }}</span>
         </div>
@@ -22,9 +22,10 @@
         {% for item in nav_items %}
           {% if item.children or item.dropdown %}
             <!-- Dropdown item (product mega menu) -->
-            <div class="relative" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
+            <div class="relative" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false"
+                 @focusin="open = true" @focusout="if (!$el.contains($event.relatedTarget)) open = false">
               <a href="{{ item.url }}" class="nav-link px-3 py-2 rounded-lg hover:bg-gray-100 flex items-center gap-1"
-                 :aria-expanded="open" aria-haspopup="true">
+                 :aria-expanded="open" aria-haspopup="true" {% if request.path == item.url %}aria-current="page"{% endif %}>
                 {{ item.label }}
                 <svg class="w-4 h-4 transition-transform" :class="open && 'rotate-180'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
               </a>
@@ -39,7 +40,7 @@
               </div>
             </div>
           {% else %}
-            <a href="{{ item.url }}" class="nav-link px-3 py-2 rounded-lg hover:bg-gray-100">{{ item.label }}</a>
+            <a href="{{ item.url }}" class="nav-link px-3 py-2 rounded-lg hover:bg-gray-100 {% if request.path == item.url %}nav-link-active bg-slate-50{% endif %}" {% if request.path == item.url %}aria-current="page"{% endif %}>{{ item.label }}</a>
           {% endif %}
         {% endfor %}
       </nav>
@@ -69,21 +70,31 @@
   </div>
 
   <!-- Mobile navigation drawer -->
-  <div x-show="mobileOpen" x-transition:enter="transition ease-out duration-200"
-       x-transition:enter-start="opacity-0 -translate-y-2"
-       x-transition:enter-end="opacity-100 translate-y-0"
-       x-transition:leave="transition ease-in duration-150"
-       x-transition:leave-start="opacity-100 translate-y-0"
-       x-transition:leave-end="opacity-0 -translate-y-2"
-       class="lg:hidden bg-white border-t border-gray-100 shadow-lg">
-    <nav class="container-site py-4 flex flex-col gap-1" aria-label="Mobile navigation">
-      {% for item in nav_items %}
-      <a href="{{ item.url }}" @click="mobileOpen = false" class="nav-link px-3 py-2.5 rounded-lg hover:bg-gray-100">{{ item.label }}</a>
-      {% endfor %}
-      <a href="{% url 'faqs:list' %}" @click="mobileOpen = false" class="nav-link px-3 py-2.5 rounded-lg hover:bg-gray-100">FAQs</a>
-      <div class="pt-2 border-t border-gray-100 mt-1">
-        <a href="{% url 'applications:start' %}" @click="mobileOpen = false" class="btn-primary-kit btn w-full">Apply Now</a>
+  <div x-show="mobileOpen" x-cloak class="lg:hidden fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Mobile navigation">
+    <button type="button" class="absolute inset-0 bg-slate-950/40 backdrop-blur-[2px]" @click="mobileOpen = false" aria-label="Close navigation"></button>
+    <div x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="translate-x-full"
+         x-transition:enter-end="translate-x-0"
+         x-transition:leave="transition ease-in duration-150"
+         x-transition:leave-start="translate-x-0"
+         x-transition:leave-end="translate-x-full"
+         class="absolute right-0 inset-y-0 w-[min(88vw,360px)] bg-white shadow-2xl">
+      <div class="h-[72px] px-5 border-b border-line flex items-center justify-between">
+        <span class="font-bold text-navy">{{ site.site_name }}</span>
+        <button type="button" @click="mobileOpen = false" class="h-10 w-10 rounded-md border border-line flex items-center justify-center text-slate-500" aria-label="Close navigation">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
       </div>
-    </nav>
+      <nav class="p-4 flex flex-col gap-1" aria-label="Mobile navigation">
+        {% for item in nav_items %}
+        <a href="{{ item.url }}" @click="mobileOpen = false" class="nav-link px-3 py-3 rounded-md hover:bg-slate-50 {% if request.path == item.url %}nav-link-active bg-slate-50{% endif %}" {% if request.path == item.url %}aria-current="page"{% endif %}>{{ item.label }}</a>
+        {% endfor %}
+        <a href="{% url 'portal:login' %}" @click="mobileOpen = false" class="nav-link px-3 py-3 rounded-md hover:bg-slate-50">My Account</a>
+        <a href="{% url 'faqs:list' %}" @click="mobileOpen = false" class="nav-link px-3 py-3 rounded-md hover:bg-slate-50">FAQs</a>
+        <div class="pt-4 mt-3 border-t border-line">
+          <a href="{% url 'applications:start' %}" @click="mobileOpen = false" class="btn-primary-kit btn w-full">Apply for financing</a>
+        </div>
+      </nav>
+    </div>
   </div>
 </header>

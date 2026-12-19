@@ -3,16 +3,20 @@
 {% block title %}My Support Requests{% endblock %}
 
 {% block portal_content %}
-<div class="flex items-center justify-between mb-6">
-  <h1 class="text-2xl font-bold text-navy">Support Requests</h1>
-  <a href="{% url 'portal:ticket_submit' %}" class="btn-primary-kit btn btn-sm">New Request</a>
+<div class="page-header">
+  <div>
+    <p class="eyebrow">Customer care</p>
+    <h1 class="page-title mt-1">Support requests</h1>
+    <p class="page-description">View replies and follow the status of questions sent to our team.</p>
+  </div>
+  <a href="{% url 'portal:ticket_submit' %}" class="btn-primary-kit btn">New request</a>
 </div>
 <div class="space-y-3">
   {% for ticket in tickets %}
   <a href="{% url 'portal:ticket_detail' ticket.reference %}"
-     class="bg-white rounded-xl shadow-card p-5 flex flex-wrap items-center justify-between gap-3 hover:shadow-card-hover transition-shadow block">
+     class="mobile-record-card block hover:shadow-card-hover transition-shadow">
     <div>
-      <div class="font-mono text-xs text-navy font-semibold mb-1">{{ ticket.reference }}</div>
+      <div class="font-mono text-xs text-brand-blue font-semibold mb-1">{{ ticket.reference }}</div>
       <div class="font-semibold text-navy">{{ ticket.subject }}</div>
       <div class="text-xs text-gray-500 mt-0.5">{{ ticket.get_category_display }} · {{ ticket.created_at|date:"d M Y" }}</div>
     </div>
@@ -21,9 +25,10 @@
     </span>
   </a>
   {% empty %}
-  <div class="bg-white rounded-xl shadow-card p-10 text-center">
-    <p class="text-gray-500 mb-4">No support requests yet.</p>
-    <a href="{% url 'portal:ticket_submit' %}" class="btn-primary-kit btn btn-sm">Submit a Request</a>
+  <div class="empty-state surface">
+    <h2 class="font-semibold text-navy">No support requests</h2>
+    <p class="text-sm text-slate-500 mt-1">If you need help with an application or account, send a request to our team.</p>
+    <a href="{% url 'portal:ticket_submit' %}" class="btn-primary-kit btn btn-sm mt-4">Submit a request</a>
   </div>
   {% endfor %}
 </div>

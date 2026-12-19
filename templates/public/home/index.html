@@ -10,25 +10,22 @@
 <!-- ══ HERO ═══════════════════════════════════════════════════════════════ -->
 {% if not hs.hero or hs.hero.is_enabled %}
 {% with h=hs.hero %}
-<section class="relative bg-navy overflow-hidden min-h-[80vh] flex items-center">
-  <div class="absolute inset-0 bg-gradient-to-br from-navy via-navy-800 to-navy-700"></div>
-  <div class="absolute top-0 right-0 w-96 h-96 bg-gold opacity-5 rounded-full -translate-y-1/2 translate-x-1/3"></div>
-  <div class="absolute bottom-0 left-0 w-72 h-72 bg-brand-blue opacity-10 rounded-full translate-y-1/2 -translate-x-1/4"></div>
-  <div class="container-site relative z-10 py-20 md:py-28">
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+<section class="relative bg-navy overflow-hidden">
+  <div class="absolute inset-0 bg-[radial-gradient(circle_at_85%_15%,rgba(200,169,107,0.16),transparent_28%),linear-gradient(135deg,#10243E_0%,#183452_100%)]"></div>
+  <div class="absolute inset-x-0 bottom-0 h-px bg-white/10"></div>
+  <div class="container-site relative z-10 py-16 md:py-24 lg:py-28">
+    <div class="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-12 items-center">
       <div>
-        <span class="inline-flex items-center gap-2 bg-gold/20 text-gold text-xs font-semibold px-3 py-1 rounded-full mb-5 uppercase tracking-wider">
-          Your Financial Growth Partner
-        </span>
-        <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold text-white leading-tight mb-6 text-balance">
+        <p class="eyebrow text-gold-light mb-5">Financing built around real goals</p>
+        <h1 class="font-display text-4xl md:text-[56px] lg:text-[64px] font-extrabold text-white leading-[1.04] mb-6 text-balance">
           {% if h %}{{ h.heading|default:"Financing That Moves You Forward" }}{% else %}Financing That Moves <span class="text-gold">You Forward</span>{% endif %}
         </h1>
-        <p class="text-navy-200 text-lg md:text-xl leading-relaxed mb-8 max-w-lg">
+        <p class="text-slate-200 text-lg md:text-xl leading-relaxed mb-8 max-w-xl">
           {% if h and h.subheading %}{{ h.subheading }}{% else %}Accessible loans for individuals, employees, businesses, and entrepreneurs across Kenya.{% endif %}
         </p>
         <div class="flex flex-col sm:flex-row gap-4">
           <a href="{% if h and h.cta_url %}{{ h.cta_url }}{% else %}{% url 'applications:start' %}{% endif %}"
-             class="btn btn-lg bg-gold text-navy font-bold border-gold hover:bg-gold-dark shadow-lg">
+             class="btn btn-lg h-12 rounded-md bg-gold text-navy font-bold border-gold hover:bg-gold-light shadow-lg">
             {% if h and h.cta_label %}{{ h.cta_label }}{% else %}Apply Now{% endif %}
             <svg class="w-5 h-5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
           </a>
@@ -40,14 +37,22 @@
           <div class="flex items-center gap-2"><svg class="w-5 h-5 text-gold" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg><span>Dedicated Support</span></div>
         </div>
       </div>
-      <div class="hidden lg:flex justify-end">
-        <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-6 w-80">
-          <p class="text-gold font-semibold text-sm mb-4 uppercase tracking-wide">Quick Estimate</p>
-          <div class="space-y-4">
-            <div><label class="text-navy-200 text-xs mb-1 block">Loan Amount</label><div class="bg-white/10 rounded-lg px-4 py-3 text-white font-semibold">KES 100,000</div></div>
-            <div><label class="text-navy-200 text-xs mb-1 block">Repayment Period</label><div class="bg-white/10 rounded-lg px-4 py-3 text-white font-semibold">12 Months</div></div>
-            <div class="border-t border-white/20 pt-4"><p class="text-navy-200 text-xs">Estimated Monthly Repayment</p><p class="text-2xl font-bold text-gold mt-1">Use Calculator →</p></div>
-            <a href="{% url 'calculators:calculator' %}" class="btn w-full bg-gold text-navy border-gold hover:bg-gold-dark btn-sm">Calculate My Repayment</a>
+      <div class="hidden lg:block">
+        <div class="rounded-xl border border-white/15 bg-white/[0.08] backdrop-blur-md p-5">
+          <p class="text-xs font-bold uppercase tracking-[0.14em] text-gold-light mb-4">Choose a path</p>
+          <div class="grid gap-2">
+            <a href="{% url 'applications:start' %}" class="group flex items-center justify-between rounded-lg border border-white/10 bg-white/[0.06] px-4 py-3.5 text-white hover:bg-white hover:text-navy transition-colors">
+              <span><span class="block text-sm font-semibold">Salaried customers</span><span class="mt-0.5 block text-xs text-slate-300 group-hover:text-slate-500">Employment-based financing</span></span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <a href="{% url 'applications:start' %}" class="group flex items-center justify-between rounded-lg border border-white/10 bg-white/[0.06] px-4 py-3.5 text-white hover:bg-white hover:text-navy transition-colors">
+              <span><span class="block text-sm font-semibold">Business owners</span><span class="mt-0.5 block text-xs text-slate-300 group-hover:text-slate-500">Working capital and growth</span></span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <a href="{% url 'calculators:calculator' %}" class="group flex items-center justify-between rounded-lg border border-gold/30 bg-gold/[0.12] px-4 py-3.5 text-white hover:border-gold hover:bg-gold hover:text-navy transition-colors">
+              <span><span class="block text-sm font-semibold">Estimate a repayment</span><span class="mt-0.5 block text-xs text-slate-300 group-hover:text-navy/70">Compare before applying</span></span>
+              <span aria-hidden="true">→</span>
+            </a>
           </div>
         </div>
       </div>
@@ -73,7 +78,10 @@
         {% if product.featured_image %}<img src="{{ product.featured_image.url }}" alt="{{ product.name }}" class="product-card-image" loading="lazy" />
         {% else %}
         <div class="product-card-image flex items-center justify-center bg-gradient-to-br from-navy to-navy-700">
-          <div class="text-center text-white"><div class="text-4xl mb-2">{{ product.icon|default:"💰" }}</div><span class="text-xs uppercase tracking-wider text-navy-200">{{ product.category.name }}</span></div>
+          <div class="text-center text-white">
+            <svg class="w-12 h-12 mx-auto mb-3 text-gold-light" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 9v1m9-5a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span class="text-xs uppercase tracking-wider text-slate-300">{{ product.category.name }}</span>
+          </div>
         </div>{% endif %}
         <div class="product-card-body">
           <span class="badge-navy badge-sm mb-2">{{ product.category.name }}</span>
@@ -135,10 +143,10 @@
       <div class="text-white">
         <h2 class="text-3xl md:text-4xl font-bold mb-4">{% if h and h.heading %}{{ h.heading }}{% else %}Estimate Your Repayment{% endif %}</h2>
         <p class="text-navy-200 text-lg mb-6">{% if h and h.subheading %}{{ h.subheading }}{% else %}Use our calculator to get an indicative estimate before you apply. No commitment required.{% endif %}</p>
-        <div class="flex flex-wrap gap-4">
-          <div class="bg-white/10 rounded-xl px-5 py-4 text-center"><div class="text-2xl font-bold text-gold">{{ featured_products|length }}+</div><div class="text-xs text-navy-200 mt-1">Loan Products</div></div>
-          <div class="bg-white/10 rounded-xl px-5 py-4 text-center"><div class="text-2xl font-bold text-gold">KES 5K+</div><div class="text-xs text-navy-200 mt-1">Starting From</div></div>
-          <div class="bg-white/10 rounded-xl px-5 py-4 text-center"><div class="text-2xl font-bold text-gold">120</div><div class="text-xs text-navy-200 mt-1">Months Max</div></div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="rounded-lg border border-white/10 bg-white/[0.06] px-4 py-4"><div class="font-semibold text-white text-sm">Clear requirements</div><div class="text-xs text-slate-300 mt-1">Know what to prepare before you apply.</div></div>
+          <div class="rounded-lg border border-white/10 bg-white/[0.06] px-4 py-4"><div class="font-semibold text-white text-sm">Online enquiry</div><div class="text-xs text-slate-300 mt-1">Start your application from anywhere.</div></div>
+          <div class="rounded-lg border border-white/10 bg-white/[0.06] px-4 py-4"><div class="font-semibold text-white text-sm">Local support</div><div class="text-xs text-slate-300 mt-1">Our team can help you with the next steps.</div></div>
         </div>
       </div>
       <div class="bg-white rounded-2xl p-6 shadow-2xl">
