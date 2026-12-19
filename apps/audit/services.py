@@ -1,11 +1,10 @@
-"""
-audit/services.py — audit trail writer.
+"""Audit trail writer for sensitive operations."""
 
-Sensitive operations across the dashboards call log_action so that every
-material change is captured in one tamper-evident table.
-"""
+import logging
 
 from .models import AuditLog
+
+logger = logging.getLogger(__name__)
 
 
 def log_action(*, user, action, description, obj=None, request=None):
@@ -23,5 +22,12 @@ def log_action(*, user, action, description, obj=None, request=None):
             ip_address=ip,
             content_object=obj,
         )
-    except Exception:  # noqa: BLE001
-        pass
+    except Exception as exc:  # noqa: BLE001
+        logger.exception(
+            "Audit log write failed",
+            extra={
+                "audit_action": action,
+                "audit_description": description[:500],
+                "audit_object": obj.__class__.__name__ if obj is not None else None,
+            },
+        )

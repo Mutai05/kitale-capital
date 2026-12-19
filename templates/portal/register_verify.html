@@ -1,0 +1,16 @@
+{% extends "portal/base.html" %}
+
+{% block title %}Verify Phone — Kitale Capital{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto bg-white rounded-xl shadow-card p-6">
+  <h1 class="text-xl font-bold text-navy mb-2">Verify your account</h1>
+  <p class="text-sm text-gray-600 mb-5">Enter the six-digit code sent to your registered contact.</p>
+  <form method="post" class="space-y-4">
+    {% csrf_token %}
+    <input type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6"
+           class="input input-bordered w-full" placeholder="000000" required />
+    <button type="submit" class="btn bg-navy text-white w-full">Verify account</button>
+  </form>
+</div>
+{% endblock %}

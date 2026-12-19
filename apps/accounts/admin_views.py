@@ -17,6 +17,9 @@ from django.core.files.storage import FileSystemStorage
 from django.http import FileResponse, Http404
 from django.utils import timezone
 from django.conf import settings
+from django.utils.encoding import smart_str
+import mimetypes
+import os
 
 from apps.accounts.permissions import (
     can_edit_products, can_review_products, can_publish_products,
@@ -347,10 +350,21 @@ def application_document_download(request, pk):
     storage = FileSystemStorage(location=settings.PRIVATE_STORAGE_ROOT)
     try:
         handle = storage.open(doc.file.name)
-    except FileNotFoundError:
+    except (FileNotFoundError, OSError):
         raise Http404("Document file is missing.")
 
-    response = FileResponse(handle, as_attachment=True, filename=doc.file_name or "document")
+    safe_filename = os.path.basename(doc.file_name or "document")
+    safe_filename = smart_str(safe_filename)
+    content_type = mimetypes.guess_type(safe_filename)[0] or "application/octet-stream"
+    response = FileResponse(
+        handle,
+        as_attachment=True,
+        filename=safe_filename,
+        content_type=content_type,
+    )
+    response["X-Content-Type-Options"] = "nosniff"
+    response["Cache-Control"] = "private, no-store, max-age=0"
+    response["Pragma"] = "no-cache"
     return response
 
 

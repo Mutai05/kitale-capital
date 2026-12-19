@@ -25,7 +25,29 @@ from .models import PortalAccount, PortalOTP
 SESSION_KEY = "kc_portal_account"
 PORTAL_RESET_ACCOUNT_KEY = "portal_reset_account"
 PORTAL_RESET_OTP_KEY = "portal_reset_otp"
+PORTAL_VERIFY_ACCOUNT_KEY = "portal_verify_account"
+PORTAL_VERIFY_OTP_KEY = "portal_verify_otp"
 logger = logging.getLogger(__name__)
+
+
+def _send_portal_verification(account, code):
+    message = f"Your Kitale Capital verification code is {code}. It expires in 15 minutes."
+    if account.email:
+        from django.core.mail import send_mail
+        from django.conf import settings
+        try:
+            send_mail(
+                "Kitale Capital phone verification",
+                message,
+                settings.DEFAULT_FROM_EMAIL,
+                [account.email],
+                fail_silently=False,
+            )
+        except Exception as exc:
+            logger.warning("Portal verification email failed for account %s: %s", account.pk, exc)
+    else:
+        from apps.notifications.sms import send_sms
+        send_sms(account.phone, message)
 
 
 # ── Auth helpers ──────────────────────────────────────────────────────────────
@@ -94,18 +116,67 @@ def portal_register(request):
                     customer=customer,
                     phone=phone,
                     email=customer.email,
-                    is_verified=True,
-                    status=PortalAccount.Status.ACTIVE,
+                    is_verified=False,
+                    status=PortalAccount.Status.PENDING_VERIFICATION,
                 )
                 account.set_password(password)
                 account.save()
-            request.session[SESSION_KEY] = account.pk
-            messages.success(request, f"Welcome, {customer.first_name}! Your portal account is ready.")
-            return redirect("portal:dashboard")
+                PortalOTP.objects.filter(
+                    account=account,
+                    purpose="verify_phone",
+                    is_used=False,
+                ).update(is_used=True)
+                code = f"{secrets.randbelow(1000000):06d}"
+                otp = PortalOTP.objects.create(
+                    account=account,
+                    code=code,
+                    purpose="verify_phone",
+                    expires_at=timezone.now() + timedelta(minutes=15),
+                )
+                _send_portal_verification(account, code)
+            request.session[PORTAL_VERIFY_ACCOUNT_KEY] = account.pk
+            request.session[PORTAL_VERIFY_OTP_KEY] = otp.pk
+            messages.info(request, "Enter the verification code sent to your registered contact.")
+            return redirect("portal:register_verify")
 
         return render(request, "portal/register.html", {"errors": errors, "phone": phone})
 
     return render(request, "portal/register.html", {})
+
+
+def portal_register_verify(request):
+    account_pk = request.session.get(PORTAL_VERIFY_ACCOUNT_KEY)
+    otp_pk = request.session.get(PORTAL_VERIFY_OTP_KEY)
+    if not account_pk or not otp_pk:
+        return redirect("portal:register")
+
+    if request.method == "POST":
+        code = request.POST.get("code", "").strip()
+        account = PortalAccount.objects.filter(
+            pk=account_pk,
+            status=PortalAccount.Status.PENDING_VERIFICATION,
+        ).first()
+        otp = PortalOTP.objects.filter(
+            pk=otp_pk,
+            account=account,
+            purpose="verify_phone",
+            is_used=False,
+        ).first()
+        if not otp or not otp.is_valid() or otp.code != code:
+            messages.error(request, "The verification code is invalid or has expired.")
+        else:
+            otp.is_used = True
+            otp.save(update_fields=["is_used"])
+            account.is_verified = True
+            account.status = PortalAccount.Status.ACTIVE
+            account.save(update_fields=["is_verified", "status", "updated_at"])
+            request.session.pop(PORTAL_VERIFY_ACCOUNT_KEY, None)
+            request.session.pop(PORTAL_VERIFY_OTP_KEY, None)
+            request.session[SESSION_KEY] = account.pk
+            messages.success(request, f"Welcome, {account.customer.first_name}! Your portal account is ready.")
+            return redirect("portal:dashboard")
+
+    return render(request, "portal/register_verify.html", {})
 
 
 def portal_login(request):
