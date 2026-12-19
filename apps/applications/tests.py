@@ -9,6 +9,9 @@ from .workflow import can_transition, DECISION_STATUSES
 from .forms import DocumentUploadForm
 from .models import LoanApplication
 from apps.accounts.models import User
+from django.urls import reverse
+from apps.products.models import Product, ProductCategory
+from apps.branches.models import Branch
 
 
 class TransitionTableTests(TestCase):
@@ -86,3 +89,88 @@ class DocumentUploadFormTests(TestCase):
         upload = FakeFile("fake.pdf", b"not-a-pdf", 10)
         form = DocumentUploadForm(data={"document_type": "Other"}, files={"file": upload})
         self.assertFalse(form.is_valid())
+
+
+class ApplicationSubmissionSafetyTests(TestCase):
+    def setUp(self):
+        category = ProductCategory.objects.create(name="Personal")
+        self.product = Product.objects.create(
+            name="Test Loan",
+            code="TEST-LOAN",
+            category=category,
+            short_description="Test",
+            description="Test",
+            minimum_amount=1000,
+            maximum_amount=100000,
+            minimum_term=1,
+            maximum_term=24,
+            status=Product.Status.PUBLISHED,
+        )
+        self.branch = Branch.objects.create(
+            name="Kitale",
+            code="KIT",
+            slug="kitale",
+            county="Trans Nzoia",
+            town="Kitale",
+            physical_address="Kitale town",
+            is_active=True,
+        )
+
+    def test_duplicate_submission_token_returns_existing_application(self):
+        session = self.client.session
+        session["kc_application_data"] = {
+            "step1": {
+                "product_id": self.product.pk,
+                "requested_amount": "10000",
+                "repayment_period": 12,
+                "preferred_branch_id": self.branch.pk,
+            },
+            "step2": {
+                "first_name": "Jane",
+                "last_name": "Doe",
+                "phone": "0700000000",
+                "email": "",
+            },
+            "step3": {"customer_type": "salaried", "employer": "Employer"},
+            "step5": {
+                "privacy_acknowledged": True,
+                "contact_consent": True,
+                "accuracy_declaration": True,
+            },
+            "submission_token": "duplicate-token",
+        }
+        session.save()
+
+        existing = LoanApplication.objects.create(
+            reference="KC-APP-TEST",
+            submission_token="duplicate-token",
+            first_name="Jane",
+            last_name="Doe",
+            phone="0700000000",
+            product=self.product,
+        )
+
+        response = self.client.post(
+            reverse("applications:review"),
+            {"submission_token": "duplicate-token"},
+        )
+        self.assertRedirects(
+            response,
+            reverse("applications:confirmation", kwargs={"reference": existing.reference}),
+        )
+        self.assertEqual(LoanApplication.objects.count(), 1)
+
+    def test_stale_unpublished_product_cannot_be_submitted(self):
+        self.product.status = Product.Status.SUSPENDED
+        self.product.save(update_fields=["status"])
+        session = self.client.session
+        session["kc_application_data"] = {
+            "step1": {"product_id": self.product.pk, "requested_amount": "10000", "repayment_period": 12},
+            "step2": {"first_name": "Jane", "last_name": "Doe", "phone": "0700000000"},
+            "step3": {"customer_type": "salaried"},
+            "step5": {"privacy_acknowledged": True, "contact_consent": True, "accuracy_declaration": True},
+        }
+        session.save()
+
+        response = self.client.post(reverse("applications:review"), {"submission_token": "stale-token"})
+        self.assertRedirects(response, reverse("applications:start"))

@@ -89,3 +89,29 @@ class ValidationTests(TestCase):
     def test_money_uses_decimal_not_float(self):
         result = calculate(D("100000"), D("2.5"), 12, "flat")
         self.assertIsInstance(result.periodic_instalment, Decimal)
+
+
+class InterestOnlyAndBulletTests(TestCase):
+    def test_interest_only_final_payment_contains_principal(self):
+        result = calculate(
+            D("100000"), D("2"), 12, "interest_only", D("1200")
+        )
+        self.assertIsNone(result.error)
+        self.assertEqual(len(result.schedule), 12)
+        self.assertEqual(result.total_interest, D("24000.00"))
+        self.assertEqual(result.schedule[-1].principal_payment, D("100000.00"))
+        self.assertEqual(result.schedule[-1].closing_balance, D("0.00"))
+
+    def test_bullet_reconciles_to_total_repayment(self):
+        result = calculate(
+            D("50000"), D("3"), 10, "bullet", D("500")
+        )
+        schedule_total = sum(
+            (row.total_payment for row in result.schedule),
+            D("0"),
+        )
+        self.assertEqual(result.schedule[-1].principal_payment, D("50000.00"))
+        self.assertLessEqual(
+            abs(schedule_total - result.total_repayment),
+            D("1.00"),
+        )

@@ -161,6 +161,57 @@ def calculate_reducing_balance(inp: CalculationInput) -> CalculationResult:
     )
 
 
+def calculate_interest_only(inp: CalculationInput) -> CalculationResult:
+    """Interest-only calculation: interest and fees are paid periodically,
+    with the principal repaid in full on the final instalment."""
+    r = inp.monthly_rate / HUNDRED
+    monthly_interest = _round(inp.principal * r)
+    fee_payment = _round(inp.fees / inp.num_instalments)
+    monthly_payment = _round(monthly_interest + fee_payment)
+    total_interest = _round(monthly_interest * inp.num_instalments)
+    total_fees = _round(inp.fees)
+    total_repayment = _round(inp.principal + total_interest + total_fees)
+
+    schedule = []
+    balance = inp.principal
+    for period in range(1, inp.num_instalments + 1):
+        is_final = period == inp.num_instalments
+        principal_payment = inp.principal if is_final else ZERO
+        principal_payment = _round(principal_payment)
+        fee_pmt = fee_payment
+        if is_final:
+            fee_pmt = inp.fees - (fee_payment * (inp.num_instalments - 1))
+            fee_pmt = _round(fee_pmt)
+        balance = _round(balance - principal_payment)
+        schedule.append(InstalmentsRow(
+            period=period,
+            opening_balance=_round(balance + principal_payment),
+            principal_payment=principal_payment,
+            interest_payment=monthly_interest,
+            fee_payment=fee_pmt,
+            total_payment=_round(monthly_interest + principal_payment + fee_pmt),
+            closing_balance=_round(max(balance, ZERO)),
+        ))
+
+    return CalculationResult(
+        principal=inp.principal,
+        monthly_rate=inp.monthly_rate,
+        num_instalments=inp.num_instalments,
+        interest_type=inp.interest_type,
+        total_interest=total_interest,
+        total_fees=total_fees,
+        total_repayment=total_repayment,
+        periodic_instalment=monthly_payment,
+        schedule=schedule,
+    )
+
+
+def calculate_bullet(inp: CalculationInput) -> CalculationResult:
+    """Bullet calculation: only periodic interest and fees are paid until the
+    principal is repaid in full in the final period."""
+    return calculate_interest_only(inp)
+
+
 def calculate(
     principal: Decimal,
     monthly_rate: Decimal,
@@ -210,6 +261,10 @@ def calculate(
         return calculate_flat_rate(inp)
     elif interest_type in ("reducing", "fixed_instalment"):
         return calculate_reducing_balance(inp)
+    elif interest_type == "interest_only":
+        return calculate_interest_only(inp)
+    elif interest_type == "bullet":
+        return calculate_bullet(inp)
     else:
         # Default to flat rate for unrecognised types
         return calculate_flat_rate(inp)

@@ -1,5 +1,9 @@
 """applications/views.py — Multi-step application form."""
 
+import logging
+import secrets
+from decimal import Decimal, InvalidOperation
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.generic import TemplateView
 from django.contrib import messages
@@ -19,6 +23,7 @@ from .forms import (
 )
 
 SESSION_KEY = "kc_application_data"
+logger = logging.getLogger(__name__)
 
 
 def _get_session_data(request):
@@ -166,13 +171,65 @@ def apply_review(request):
 
     step1 = session["step1"]
     product = Product.objects.filter(pk=step1.get("product_id")).first()
+    if not product or product.status != Product.Status.PUBLISHED:
+        messages.error(request, "The selected product is no longer available.")
+        return redirect("applications:start")
+
+    submission_token = session.get("submission_token")
+    if not submission_token:
+        submission_token = secrets.token_urlsafe(32)
+        _save_session_data(request, {"submission_token": submission_token})
+        session = _get_session_data(request)
 
     if request.method == "POST":
+        if request.POST.get("submission_token") != submission_token:
+            messages.error(request, "This application submission has expired. Please review and submit again.")
+            return redirect("applications:review")
+
+        existing = LoanApplication.objects.filter(submission_token=submission_token).first()
+        if existing:
+            request.session.pop(SESSION_KEY, None)
+            return redirect("applications:confirmation", reference=existing.reference)
+
+        try:
+            requested_amount = Decimal(step1["requested_amount"])
+        except (InvalidOperation, KeyError, TypeError):
+            requested_amount = None
+
+        try:
+            repayment_period = int(step1["repayment_period"])
+        except (KeyError, TypeError, ValueError):
+            repayment_period = None
+
+        branch_id = step1.get("preferred_branch_id")
+        preferred_branch = None
+        if branch_id:
+            from apps.branches.models import Branch
+            preferred_branch = Branch.objects.filter(pk=branch_id, is_active=True).first()
+            if not preferred_branch:
+                messages.error(request, "The selected branch is no longer available.")
+                return redirect("applications:start")
+
+        step5 = session["step5"]
+        if not step5.get("privacy_acknowledged") or not step5.get("contact_consent") or not step5.get("accuracy_declaration"):
+            messages.error(request, "You must confirm the privacy notice, contact consent, and accuracy declaration.")
+            return redirect("applications:step5")
+
+        if (
+            requested_amount is None
+            or repayment_period is None
+            or requested_amount < product.minimum_amount
+            or requested_amount > product.maximum_amount
+            or repayment_period < product.minimum_term
+            or repayment_period > product.maximum_term
+        ):
+            messages.error(request, "The selected product limits have changed. Please review your application.")
+            return redirect("applications:start")
+
         try:
             with transaction.atomic():
                 step2 = session["step2"]
                 step3 = session["step3"]
-                step5 = session["step5"]
 
                 # Resolve or create customer
                 customer = _match_or_create_customer(step2, step3)
@@ -206,21 +263,20 @@ def apply_review(request):
                     business_type=step3.get("business_type", ""),
                     business_location=step3.get("business_location", ""),
                     years_in_operation=step3.get("years_in_operation", ""),
+                    estimated_revenue=step3.get("estimated_revenue"),
                     # Consent
                     privacy_acknowledged=step5.get("privacy_acknowledged", False),
                     contact_consent=step5.get("contact_consent", False),
                     marketing_consent=step5.get("marketing_consent", False),
+                    submission_token=submission_token,
                     channel=LoanApplication.Channel.WEBSITE,
                     status=LoanApplication.Status.NEW,
                 )
 
                 # Set preferred branch
                 branch_id = step1.get("preferred_branch_id")
-                if branch_id:
-                    from apps.branches.models import Branch
-                    branch = Branch.objects.filter(pk=branch_id).first()
-                    if branch:
-                        app.preferred_branch = branch
+                if preferred_branch:
+                    app.preferred_branch = preferred_branch
 
                 # Generate reference
                 app.reference = generate_reference("KC-APP", LoanApplication)
@@ -283,12 +339,25 @@ def apply_review(request):
 
                 return redirect("applications:confirmation", reference=app.reference)
 
-        except Exception as e:
+        except Exception as exc:
+            logger.exception(
+                "Application submission failed",
+                extra={
+                    "submission_token": submission_token,
+                    "product_id": step1.get("product_id"),
+                    "preferred_branch_id": branch_id,
+                },
+            )
+            existing = LoanApplication.objects.filter(submission_token=submission_token).first()
+            if existing:
+                request.session.pop(SESSION_KEY, None)
+                return redirect("applications:confirmation", reference=existing.reference)
             messages.error(request, "There was a problem submitting your application. Please try again.")
 
     return render(request, "public/applications/review.html", {
         "session": session,
         "product": product,
+        "submission_token": submission_token,
         "step": 6,
         "total_steps": 5,
     })

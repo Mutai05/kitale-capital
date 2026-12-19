@@ -46,6 +46,13 @@ class LoanApplication(models.Model):
 
     # Reference
     reference = models.CharField(max_length=30, unique=True, blank=True, db_index=True)
+    submission_token = models.CharField(
+        max_length=64,
+        unique=True,
+        blank=True,
+        db_index=True,
+        help_text="One-time browser submission identifier.",
+    )
 
     # Customer
     customer = models.ForeignKey(
