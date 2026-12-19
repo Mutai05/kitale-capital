@@ -5,21 +5,51 @@
 {% block breadcrumb %}<span class="text-gray-400 mx-1">/</span> CRM — Customers{% endblock %}
 
 {% block admin_content %}
-<div class="flex items-center justify-between mb-6">
+<div class="page-header">
   <div>
-    <h1 class="text-2xl font-bold text-navy">Customers</h1>
-    <p class="text-sm text-gray-500 mt-1">{{ total }} customer record{% if total != 1 %}s{% endif %}</p>
+    <p class="eyebrow">Customer relationship management</p>
+    <h1 class="page-title mt-1">Customers</h1>
+    <p class="page-description">{{ total }} customer record{% if total != 1 %}s{% endif %}. Search contact details and review customer history.</p>
   </div>
 </div>
 
-<form method="get" class="flex gap-2 mb-5">
-  <input type="text" name="q" value="{{ query }}" placeholder="Search name, phone, email, customer number…"
-         class="input input-bordered input-sm flex-1" />
-  <button type="submit" class="btn btn-sm btn-primary-kit">Search</button>
-  {% if query %}<a href="{% url 'administration:customers_list' %}" class="btn btn-sm btn-ghost">Clear</a>{% endif %}
+<form method="get" class="filter-bar mb-5">
+  <div class="flex flex-1 gap-2">
+    <label class="sr-only" for="customer-search">Search customers</label>
+    <input id="customer-search" type="search" name="q" value="{{ query }}" placeholder="Name, phone, email, customer number…"
+           class="kc-input w-full" />
+    <button type="submit" class="btn-primary-kit btn">Search</button>
+  </div>
+  {% if query %}<a href="{% url 'administration:customers_list' %}" class="btn-quiet btn">Clear</a>{% endif %}
 </form>
 
-<div class="bg-white rounded-xl shadow-card overflow-hidden">
+<div class="grid gap-3 md:hidden">
+  {% for customer in customers %}
+  <article class="mobile-record-card">
+    <div class="flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <a href="{% url 'administration:customers_detail' customer.pk %}" class="font-semibold text-navy hover:text-brand-blue">{{ customer.get_full_name }}</a>
+        <p class="font-mono text-xs text-slate-500 mt-1">{{ customer.customer_number|default:"No customer number" }}</p>
+      </div>
+      <span class="badge badge-sm bg-navy/10 text-navy border-navy/20">{{ customer.get_customer_type_display }}</span>
+    </div>
+    <div class="mt-4 grid grid-cols-2 gap-3 border-t border-line pt-3">
+      <div><p class="text-[10px] uppercase tracking-wide text-slate-500">Phone</p><a href="tel:{{ customer.phone }}" class="text-sm font-medium text-brand-blue mt-0.5 inline-block">{{ customer.phone }}</a></div>
+      <div><p class="text-[10px] uppercase tracking-wide text-slate-500">Applications</p><p class="text-sm font-medium text-navy mt-0.5">{{ customer.applications.count }}</p></div>
+      <div><p class="text-[10px] uppercase tracking-wide text-slate-500">Town</p><p class="text-sm text-slate-700 mt-0.5">{{ customer.town|default:"—" }}</p></div>
+      <div><p class="text-[10px] uppercase tracking-wide text-slate-500">Registered</p><p class="text-sm text-slate-700 mt-0.5">{{ customer.created_at|date:"d M Y" }}</p></div>
+    </div>
+    {% if customer.email %}<p class="mt-3 text-xs text-slate-500 truncate">{{ customer.email }}</p>{% endif %}
+  </article>
+  {% empty %}
+  <div class="empty-state surface">
+    <h2 class="font-semibold text-navy">No customers found</h2>
+    <p class="text-sm text-slate-500 mt-1">Try searching by a different name, phone, or customer number.</p>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="table-card hidden md:block">
   <div class="overflow-x-auto">
     <table class="data-table">
       <thead><tr>
@@ -27,16 +57,16 @@
       </tr></thead>
       <tbody>
         {% for customer in customers %}
-        <tr class="cursor-pointer hover:bg-gray-50" onclick="window.location='{% url 'administration:customers_detail' customer.pk %}'">
+        <tr class="hover:bg-gray-50">
           <td class="font-mono text-xs text-navy font-semibold">{{ customer.customer_number|default:"—" }}</td>
-          <td><div class="font-medium text-sm">{{ customer.get_full_name }}</div></td>
-          <td class="text-sm"><a href="tel:{{ customer.phone }}" class="text-brand-blue hover:underline" onclick="event.stopPropagation()">{{ customer.phone }}</a></td>
+          <td><a href="{% url 'administration:customers_detail' customer.pk %}" class="font-medium text-sm text-navy hover:text-brand-blue hover:underline">{{ customer.get_full_name }}</a></td>
+          <td class="text-sm"><a href="tel:{{ customer.phone }}" class="text-brand-blue hover:underline">{{ customer.phone }}</a></td>
           <td class="text-sm text-gray-600">{{ customer.email|default:"—" }}</td>
           <td><span class="badge badge-sm bg-navy/10 text-navy border-navy/20">{{ customer.get_customer_type_display }}</span></td>
           <td class="text-sm text-gray-600">{{ customer.town|default:"—" }}</td>
           <td class="text-sm font-medium text-center">{{ customer.applications.count }}</td>
           <td class="text-xs text-gray-500 whitespace-nowrap">{{ customer.created_at|date:"d M Y" }}</td>
-          <td><a href="{% url 'administration:customers_detail' customer.pk %}" class="btn btn-xs btn-ghost" onclick="event.stopPropagation()">View →</a></td>
+          <td><a href="{% url 'administration:customers_detail' customer.pk %}" class="btn btn-xs btn-secondary-kit">View</a></td>
         </tr>
         {% empty %}
         <tr><td colspan="9" class="text-center text-gray-500 py-10 text-sm">No customers found.</td></tr>

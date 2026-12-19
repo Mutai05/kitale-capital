@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{% block title %}My Account{% endblock %} | Kitale Capital</title>
-  {% load static %}<link rel="stylesheet" href="{% static 'main.css' %}" />
+  {% load static %}<link rel="icon" type="image/svg+xml" href="{% static 'images/kitale-capital-mark.svg' %}" /><link rel="stylesheet" href="{% static 'main.css' %}" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 </head>
 <body class="bg-brand-bg font-sans" x-data="{}">
@@ -13,7 +13,7 @@
   <header class="bg-navy text-white">
     <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
       <a href="{% url 'portal:dashboard' %}" class="flex items-center gap-2">
-        <div class="w-9 h-9 bg-gold rounded-md flex items-center justify-center"><span class="text-navy font-bold text-xs">KC</span></div>
+        <img src="{% static 'images/kitale-capital-mark-reverse.svg' %}" alt="" class="w-9 h-9" />
         <span class="font-bold text-sm">My Account</span>
       </a>
       {% if account %}

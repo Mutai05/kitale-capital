@@ -9,13 +9,17 @@
 {% endblock %}
 
 {% block cms_content %}
-<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
-  <h1 class="text-2xl font-bold text-navy">{% if article %}Edit Article{% else %}New Article{% endif %}</h1>
+<div class="page-header">
+  <div>
+    <p class="eyebrow">Editorial workspace</p>
+    <h1 class="page-title mt-1">{% if article %}Edit article{% else %}Create an article{% endif %}</h1>
+    <p class="page-description">Write a useful update, check how it will appear, and save it as a draft or publish it.</p>
+  </div>
   {% if article %}
   <div class="flex gap-2 items-center">
     {% if article.status == 'published' %}
     <span class="status-active">Published</span>
-    <a href="{{ article.get_absolute_url }}" target="_blank" class="btn btn-xs btn-ghost">View ↗</a>
+    <a href="{{ article.get_absolute_url }}" target="_blank" rel="noopener" class="btn btn-xs btn-ghost">View ↗</a>
     {% elif article.status == 'draft' %}
     <span class="status-badge bg-gray-100 text-gray-600">Draft</span>
     {% else %}
@@ -27,67 +31,74 @@
 
 <form method="post" enctype="multipart/form-data"
       action="{% if article %}{% url 'cms:article_edit' article.pk %}{% else %}{% url 'cms:article_create' %}{% endif %}"
-      class="space-y-5" novalidate>
+      class="grid max-w-6xl grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-5" novalidate>
   {% csrf_token %}
 
   <!-- Core fields -->
-  <div class="bg-white rounded-xl shadow-card p-5">
-    <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-4">Article</h2>
+  <div class="surface p-5 lg:col-start-1">
+    <h2 class="text-base font-bold text-navy mb-4">Article details</h2>
     <div class="space-y-4">
       <div>
-        <label class="form-label">Title <span class="text-red-500">*</span></label>
-        <input type="text" name="title" value="{{ article.title|default:'' }}" class="input input-bordered w-full" required />
+        <label class="form-label" for="article-title">Title <span class="text-red-500">*</span></label>
+        <input id="article-title" type="text" name="title" value="{{ article.title|default:'' }}" class="kc-input w-full" required />
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label class="form-label">Category</label>
-          <select name="category" class="select select-bordered w-full">
+          <label class="form-label" for="article-category">Category</label>
+          <select id="article-category" name="category" class="kc-select w-full">
             {% for cat in categories %}
             <option value="{{ cat.pk }}" {% if article and article.category_id == cat.pk %}selected{% endif %}>{{ cat.name }}</option>
             {% endfor %}
           </select>
         </div>
         <div>
-          <label class="form-label">Featured Image</label>
-          <input type="file" name="featured_image" class="file-input file-input-bordered file-input-sm w-full" />
+          <label class="form-label" for="article-image">Featured image</label>
+          <input id="article-image" type="file" name="featured_image" class="file-input file-input-bordered w-full rounded-md border-slate-300 bg-white" accept="image/*" />
           {% if article and article.featured_image %}
-          <div class="mt-2"><img src="{{ article.featured_image.url }}" class="h-16 rounded object-cover" /></div>
+          <div class="mt-2"><img src="{{ article.featured_image.url }}" alt="Current featured image" class="h-20 rounded-md object-cover" /></div>
           {% endif %}
         </div>
       </div>
       <div>
-        <label class="form-label">Summary <span class="text-gray-400 text-xs">(shown on listing pages)</span></label>
-        <textarea name="summary" rows="2" class="textarea textarea-bordered w-full">{{ article.summary|default:'' }}</textarea>
+        <label class="form-label" for="article-summary">Summary <span class="text-slate-500 text-xs">(shown on listing pages)</span></label>
+        <textarea id="article-summary" name="summary" rows="3" class="kc-textarea w-full">{{ article.summary|default:'' }}</textarea>
       </div>
     </div>
   </div>
 
   <!-- Article body -->
-  <div class="bg-white rounded-xl shadow-card p-5">
-    <label class="form-label mb-3 block">Article Body</label>
-    <textarea name="content" rows="20" class="textarea textarea-bordered w-full font-mono text-sm"
+  <div class="surface p-5 lg:col-start-1">
+    <label class="form-label mb-3 block" for="article-content">Article body</label>
+    <textarea id="article-content" name="content" rows="22" class="kc-textarea w-full leading-7"
               placeholder="Write article content here. Use blank lines between paragraphs.">{{ article.content|default:'' }}</textarea>
-    <p class="form-hint">Plain text. Leave a blank line between paragraphs. A rich-text editor can replace this textarea in a future update.</p>
+    <p class="form-hint">Use short paragraphs and clear headings. Leave a blank line between paragraphs.</p>
   </div>
 
   <!-- SEO -->
-  <div class="bg-white rounded-xl shadow-card p-5">
-    <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-4">SEO</h2>
+  <aside class="surface p-5 self-start lg:col-start-2 lg:row-start-1 lg:row-span-2">
+    <p class="eyebrow">Search preview</p>
+    <h2 class="text-base font-bold text-navy mt-1 mb-4">SEO settings</h2>
     <div class="space-y-3">
       <div>
-        <label class="form-label">Meta Title <span class="text-gray-400 text-xs">(optional — defaults to article title)</span></label>
-        <input type="text" name="meta_title" value="{{ article.meta_title|default:'' }}" class="input input-bordered w-full input-sm" maxlength="200" />
+        <label class="form-label" for="article-meta-title">Meta title <span class="text-slate-500 text-xs">(optional)</span></label>
+        <input id="article-meta-title" type="text" name="meta_title" value="{{ article.meta_title|default:'' }}" class="kc-input w-full" maxlength="200" />
       </div>
       <div>
-        <label class="form-label">Meta Description</label>
-        <textarea name="meta_description" rows="2" class="textarea textarea-bordered w-full text-sm">{{ article.meta_description|default:'' }}</textarea>
+        <label class="form-label" for="article-meta-description">Meta description</label>
+        <textarea id="article-meta-description" name="meta_description" rows="4" class="kc-textarea w-full">{{ article.meta_description|default:'' }}</textarea>
       </div>
     </div>
-  </div>
+    {% if article %}
+    <div class="mt-5 border-t border-line pt-4">
+      <p class="text-xs font-semibold text-slate-500">Article URL</p>
+      <p class="font-mono text-xs text-brand-blue mt-1 break-all">{{ request.scheme }}://{{ request.get_host }}{{ article.get_absolute_url }}</p>
+    </div>
+    {% endif %}
+  </aside>
 
   <!-- Actions -->
-  <div class="flex flex-wrap justify-end gap-2">
-    <a href="{% url 'cms:articles' %}" class="btn btn-ghost">Cancel</a>
+  <div class="lg:col-span-2 sticky bottom-3 z-10 flex flex-wrap justify-end gap-2 rounded-lg border border-line bg-white/95 p-3 shadow-card backdrop-blur">
+    <a href="{% url 'cms:articles' %}" class="btn-quiet btn">Cancel</a>
     <button type="submit" name="action" value="save" class="btn-secondary-kit btn">Save Draft</button>
     {% if not article or article.status != 'published' %}
     <button type="submit" name="action" value="publish" class="btn-primary-kit btn">Publish</button>

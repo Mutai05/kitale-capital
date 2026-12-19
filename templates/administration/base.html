@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{% block title %}Administration{% endblock %} | Kitale Capital</title>
   {% load static %}
+  <link rel="icon" type="image/svg+xml" href="{% static 'images/kitale-capital-mark.svg' %}" />
   <link rel="stylesheet" href="{% static 'main.css' %}" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -29,9 +30,7 @@
 
         <!-- Logo -->
         <div class="flex items-center gap-3 px-4 py-5 border-b border-navy-800">
-          <div class="w-8 h-8 bg-gold rounded-lg flex items-center justify-center flex-shrink-0">
-            <span class="text-navy font-bold text-xs">KC</span>
-          </div>
+          <img src="{% static 'images/kitale-capital-mark-reverse.svg' %}" alt="" class="w-8 h-8 flex-shrink-0" />
           <span class="font-bold text-white text-sm truncate" :class="!sidebarOpen && 'lg:hidden'">
             Administration
           </span>

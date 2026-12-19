@@ -37,14 +37,14 @@
           <td class="text-xs text-gray-500 whitespace-nowrap">{{ sub.subscribed_at|date:"d M Y" }}</td>
           <td class="whitespace-nowrap">
             {% if sub.is_active %}
-            <form method="post" class="inline"><{% csrf_token %}<input type="hidden" name="action" value="unsubscribe" /><input type="hidden" name="pk" value="{{ sub.pk }}" />
-              <button class="btn btn-xs btn-ghost text-orange-500">Unsubscribe</button></form>
+            <form method="post" class="inline">{% csrf_token %}<input type="hidden" name="action" value="unsubscribe" /><input type="hidden" name="pk" value="{{ sub.pk }}" />
+              <button type="submit" class="btn btn-xs btn-ghost text-orange-700">Unsubscribe</button></form>
             {% else %}
-            <form method="post" class="inline"><{% csrf_token %}<input type="hidden" name="action" value="resubscribe" /><input type="hidden" name="pk" value="{{ sub.pk }}" />
-              <button class="btn btn-xs btn-ghost text-green-600">Resubscribe</button></form>
+            <form method="post" class="inline">{% csrf_token %}<input type="hidden" name="action" value="resubscribe" /><input type="hidden" name="pk" value="{{ sub.pk }}" />
+              <button type="submit" class="btn btn-xs btn-ghost text-green-700">Resubscribe</button></form>
             {% endif %}
-            <form method="post" class="inline" onsubmit="return confirm('Delete permanently?')"><{% csrf_token %}<input type="hidden" name="action" value="delete" /><input type="hidden" name="pk" value="{{ sub.pk }}" />
-              <button class="btn btn-xs btn-ghost text-red-600">Delete</button></form>
+            <form method="post" class="inline" onsubmit="return confirm('Delete permanently?')">{% csrf_token %}<input type="hidden" name="action" value="delete" /><input type="hidden" name="pk" value="{{ sub.pk }}" />
+              <button type="submit" class="btn btn-xs btn-ghost text-red-700">Delete</button></form>
           </td>
         </tr>
         {% empty %}

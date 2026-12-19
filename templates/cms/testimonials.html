@@ -36,10 +36,10 @@
     </div>
     <div class="flex gap-2 items-center flex-shrink-0">
       <span class="text-xs {% if t.is_active %}text-green-600 font-semibold{% else %}text-gray-400{% endif %}">{{ t.is_active|yesno:"Active,Inactive" }}</span>
-      <form method="post"><{% csrf_token %}<input type="hidden" name="action" value="toggle" /><input type="hidden" name="pk" value="{{ t.pk }}" />
-        <button class="btn btn-xs btn-ghost {% if t.is_active %}text-red-500{% else %}text-green-600{% endif %}">{{ t.is_active|yesno:"Disable,Enable" }}</button></form>
-      <form method="post" onsubmit="return confirm('Delete this testimonial?')"><{% csrf_token %}<input type="hidden" name="action" value="delete" /><input type="hidden" name="pk" value="{{ t.pk }}" />
-        <button class="btn btn-xs btn-ghost text-red-600">Delete</button></form>
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="toggle" /><input type="hidden" name="pk" value="{{ t.pk }}" />
+        <button type="submit" class="btn btn-xs btn-ghost {% if t.is_active %}text-red-700{% else %}text-green-700{% endif %}">{{ t.is_active|yesno:"Disable,Enable" }}</button></form>
+      <form method="post" onsubmit="return confirm('Delete this testimonial?')">{% csrf_token %}<input type="hidden" name="action" value="delete" /><input type="hidden" name="pk" value="{{ t.pk }}" />
+        <button type="submit" class="btn btn-xs btn-ghost text-red-700">Delete</button></form>
     </div>
   </div>
   {% empty %}<div class="text-sm text-gray-500 text-center py-10">No testimonials yet.</div>

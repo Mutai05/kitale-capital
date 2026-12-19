@@ -141,7 +141,11 @@ USE_TZ = True
 # ─── Static files ─────────────────────────────────────────────────────────────
 
 STATIC_URL = "/static/"
-STATICFILES_DIRS = [BASE_DIR / "static" / "src", BASE_DIR / "static" / "dist"]
+STATICFILES_DIRS = [
+    BASE_DIR / "static" / "src",
+    BASE_DIR / "static" / "dist",
+    ("images", BASE_DIR / "static" / "images"),
+]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
 # Use simple storage in base; production.py overrides this

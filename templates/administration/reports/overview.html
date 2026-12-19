@@ -5,13 +5,16 @@
 {% block breadcrumb %}<span class="text-gray-400 mx-1">/</span> Reports{% endblock %}
 
 {% block admin_content %}
-<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
-  <h1 class="text-2xl font-bold text-navy">Business Overview</h1>
-  <form method="get" class="flex flex-wrap gap-2 items-center">
-    <input type="date" name="since" value="{{ since|date:'Y-m-d' }}" class="input input-bordered input-sm" />
-    <span class="text-gray-400 text-sm">to</span>
-    <input type="date" name="until" value="{{ until|date:'Y-m-d' }}" class="input input-bordered input-sm" />
-    <button class="btn btn-sm btn-primary-kit">Apply</button>
+<div class="page-header">
+  <div>
+    <p class="eyebrow">Performance and operations</p>
+    <h1 class="page-title mt-1">Business overview</h1>
+    <p class="page-description">A snapshot of customer activity and incoming work for the selected period.</p>
+  </div>
+  <form method="get" class="filter-bar">
+    <div><label class="form-label text-xs" for="report-since">From</label><input id="report-since" type="date" name="since" value="{{ since|date:'Y-m-d' }}" class="kc-input" /></div>
+    <div><label class="form-label text-xs" for="report-until">To</label><input id="report-until" type="date" name="until" value="{{ until|date:'Y-m-d' }}" class="kc-input" /></div>
+    <button type="submit" class="btn-primary-kit btn">Apply</button>
   </form>
 </div>
 
@@ -46,9 +49,9 @@
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
   <!-- Status breakdown -->
-  <div class="bg-white rounded-xl shadow-card p-5">
+  <div class="surface p-5">
     <div class="flex items-center justify-between mb-4">
-      <h2 class="font-semibold text-navy text-sm uppercase tracking-wider">Applications by Status</h2>
+      <h2 class="text-base font-bold text-navy">Applications by status</h2>
       <a href="{% url 'reports_applications' %}?since={{ since|date:'Y-m-d' }}&until={{ until|date:'Y-m-d' }}" class="text-xs text-brand-blue hover:underline">Full report →</a>
     </div>
     <ul class="space-y-2">
@@ -68,8 +71,8 @@
   </div>
 
   <!-- Top products -->
-  <div class="bg-white rounded-xl shadow-card p-5">
-    <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-4">Applications by Product</h2>
+  <div class="surface p-5">
+    <h2 class="text-base font-bold text-navy mb-4">Applications by product</h2>
     <ul class="space-y-2">
       {% for row in product_breakdown %}
       <li class="flex items-center justify-between text-sm">
@@ -85,8 +88,8 @@
   </div>
 
   <!-- Top branches -->
-  <div class="bg-white rounded-xl shadow-card p-5">
-    <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-4">Applications by Branch</h2>
+  <div class="surface p-5">
+    <h2 class="text-base font-bold text-navy mb-4">Applications by branch</h2>
     <ul class="space-y-2">
       {% for row in branch_breakdown %}
       <li class="flex items-center justify-between text-sm">
@@ -99,8 +102,8 @@
   </div>
 
   <!-- Quick links to sub-reports -->
-  <div class="bg-white rounded-xl shadow-card p-5">
-    <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-4">Report Sections</h2>
+  <div class="surface p-5">
+    <h2 class="text-base font-bold text-navy mb-4">Report sections</h2>
     <ul class="space-y-3">
       <li><a href="{% url 'reports_applications' %}" class="flex items-center justify-between text-sm text-navy font-medium hover:text-brand-blue"><span>Applications Report</span><span class="text-gray-400">→</span></a></li>
       <li><a href="{% url 'reports_customers' %}" class="flex items-center justify-between text-sm text-navy font-medium hover:text-brand-blue"><span>Customer Report</span><span class="text-gray-400">→</span></a></li>

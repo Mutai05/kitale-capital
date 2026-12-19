@@ -37,10 +37,10 @@
     </div>
     <div class="flex items-center gap-2 flex-shrink-0">
       <span class="text-xs {% if banner.is_active %}text-green-600 font-semibold{% else %}text-gray-400{% endif %}">{{ banner.is_active|yesno:"Active,Inactive" }}</span>
-      <form method="post" class="inline"><{% csrf_token %}<input type="hidden" name="action" value="toggle" /><input type="hidden" name="pk" value="{{ banner.pk }}" />
-        <button class="btn btn-xs {% if banner.is_active %}btn-ghost text-red-500{% else %}btn-ghost text-green-600{% endif %}">{{ banner.is_active|yesno:"Disable,Enable" }}</button></form>
+      <form method="post" class="inline">{% csrf_token %}<input type="hidden" name="action" value="toggle" /><input type="hidden" name="pk" value="{{ banner.pk }}" />
+        <button type="submit" class="btn btn-xs {% if banner.is_active %}btn-ghost text-red-700{% else %}btn-ghost text-green-700{% endif %}">{{ banner.is_active|yesno:"Disable,Enable" }}</button></form>
       <form method="post" class="inline" onsubmit="return confirm('Delete this banner?')">{% csrf_token %}<input type="hidden" name="action" value="delete" /><input type="hidden" name="pk" value="{{ banner.pk }}" />
-        <button class="btn btn-xs btn-ghost text-red-600">Delete</button></form>
+        <button type="submit" class="btn btn-xs btn-ghost text-red-700">Delete</button></form>
     </div>
   </div>
   {% empty %}<div class="text-sm text-gray-500 text-center py-10">No banners yet.</div>

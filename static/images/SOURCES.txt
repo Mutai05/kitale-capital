@@ -1,0 +1,11 @@
+Project-created brand assets:
+- kitale-capital-logo.svg
+- kitale-capital-logo-reverse.svg
+- kitale-capital-mark.svg
+- kitale-capital-mark-reverse.svg
+
+Stock photography downloaded from Unsplash and optimized locally as WebP:
+- financial-consultation.webp: photo-1551836022-d5d88e9218df
+- small-business-retail.webp: photo-1441986300917-64674bd600d8
+
+Unsplash license: https://unsplash.com/license

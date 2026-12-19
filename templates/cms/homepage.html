@@ -4,17 +4,18 @@
 {% block breadcrumb %}<span class="text-gray-400 mx-1">/</span> Homepage Sections{% endblock %}
 
 {% block cms_content %}
-<div class="flex items-center justify-between mb-6">
+<div class="page-header">
   <div>
-    <h1 class="text-2xl font-bold text-navy">Homepage Sections</h1>
-    <p class="text-sm text-gray-500 mt-1">Enable, disable, and edit each homepage section independently.</p>
+    <p class="eyebrow">Public website</p>
+    <h1 class="page-title mt-1">Homepage sections</h1>
+    <p class="page-description">Enable, disable, and edit each section of the public homepage.</p>
   </div>
-  <a href="/" target="_blank" class="btn btn-sm btn-ghost">Preview Homepage ↗</a>
+  <a href="/" target="_blank" rel="noopener" class="btn-secondary-kit btn btn-sm">Preview homepage ↗</a>
 </div>
 
 <div class="space-y-4">
   {% for section in sections %}
-  <div class="bg-white rounded-xl shadow-card overflow-hidden" x-data="{ editing: false }">
+  <section class="surface overflow-hidden" x-data="{ editing: false }">
     <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">
       <div class="flex items-center gap-3">
         <div class="w-2 h-8 rounded-full {% if section.is_enabled %}bg-green-500{% else %}bg-gray-300{% endif %}"></div>
@@ -42,31 +43,31 @@
     </div>
 
     <!-- Edit form -->
-    <div x-show="editing" x-transition class="px-5 py-5">
+    <div x-cloak x-show="editing" x-transition class="px-5 py-5">
       <form method="post" class="space-y-4">
         {% csrf_token %}
         <input type="hidden" name="section_key" value="{{ section.key }}" />
         <input type="hidden" name="action" value="save" />
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label class="form-label text-xs">Heading</label>
-            <input type="text" name="heading" value="{{ section.heading }}" class="input input-bordered input-sm w-full" />
+            <label class="form-label" for="section-heading-{{ section.pk }}">Heading</label>
+            <input id="section-heading-{{ section.pk }}" type="text" name="heading" value="{{ section.heading }}" class="kc-input w-full" />
           </div>
           <div>
-            <label class="form-label text-xs">Sub-heading</label>
-            <input type="text" name="subheading" value="{{ section.subheading }}" class="input input-bordered input-sm w-full" />
+            <label class="form-label" for="section-subheading-{{ section.pk }}">Sub-heading</label>
+            <input id="section-subheading-{{ section.pk }}" type="text" name="subheading" value="{{ section.subheading }}" class="kc-input w-full" />
           </div>
           <div class="md:col-span-2">
-            <label class="form-label text-xs">Body text</label>
-            <textarea name="body" rows="3" class="textarea textarea-bordered w-full text-sm">{{ section.body }}</textarea>
+            <label class="form-label" for="section-body-{{ section.pk }}">Body text</label>
+            <textarea id="section-body-{{ section.pk }}" name="body" rows="3" class="kc-textarea w-full">{{ section.body }}</textarea>
           </div>
           <div>
-            <label class="form-label text-xs">CTA label</label>
-            <input type="text" name="cta_label" value="{{ section.cta_label }}" class="input input-bordered input-sm w-full" />
+            <label class="form-label" for="section-cta-label-{{ section.pk }}">CTA label</label>
+            <input id="section-cta-label-{{ section.pk }}" type="text" name="cta_label" value="{{ section.cta_label }}" class="kc-input w-full" />
           </div>
           <div>
-            <label class="form-label text-xs">CTA URL</label>
-            <input type="text" name="cta_url" value="{{ section.cta_url }}" class="input input-bordered input-sm w-full" />
+            <label class="form-label" for="section-cta-url-{{ section.pk }}">CTA URL</label>
+            <input id="section-cta-url-{{ section.pk }}" type="text" name="cta_url" value="{{ section.cta_url }}" class="kc-input w-full" />
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
@@ -85,7 +86,7 @@
       {% if section.subheading %}<span class="text-gray-500">— {{ section.subheading }}</span>{% endif %}
     </div>
     {% endif %}
-  </div>
+  </section>
   {% empty %}
   <p class="text-sm text-gray-500">No homepage sections configured. Run the seed script to create them.</p>
   {% endfor %}

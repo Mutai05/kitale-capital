@@ -1,5 +1,5 @@
 {% extends "public/base.html" %}
-{% load humanize %}
+{% load humanize static %}
 {% block title %}Loan Products{% endblock %}
 {% block content %}
 <section class="relative overflow-hidden bg-navy text-white">
@@ -27,6 +27,10 @@
       <div class="product-card">
         {% if product.featured_image %}
         <img src="{{ product.featured_image.url }}" alt="{{ product.name }}" class="product-card-image" loading="lazy" />
+        {% elif "business" in product.category.slug or "sme" in product.slug %}
+        <img src="{% static 'images/small-business-retail.webp' %}" alt="Illustrative small retail business" class="product-card-image" loading="lazy" />
+        {% elif "salary" in product.category.slug or "check-off" in product.slug %}
+        <img src="{% static 'images/financial-consultation.webp' %}" alt="Customer discussing financing with an adviser" class="product-card-image" loading="lazy" />
         {% else %}
         <div class="product-card-image flex items-center justify-center bg-gradient-to-br from-navy to-navy-700 text-white">
           <div class="text-center">
