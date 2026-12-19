@@ -94,5 +94,5 @@ def apply_step4(request):
         "required_docs": required_docs,
         "uploads": uploads,
         "step": 4,
-        "total_steps": 5,
+        "total_steps": 6,
     })

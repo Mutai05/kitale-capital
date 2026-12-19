@@ -91,7 +91,7 @@ def apply_start(request, slug=None):
         form = ApplicationStep1Form(initial=initial)
 
     return render(request, "public/applications/step1.html", {
-        "form": form, "step": 1, "total_steps": 5
+        "form": form, "step": 1, "total_steps": 6
     })
 
 
@@ -109,7 +109,7 @@ def apply_step2(request):
         form = ApplicationStep2Form(initial=_get_session_data(request).get("step2", {}))
 
     return render(request, "public/applications/step2.html", {
-        "form": form, "step": 2, "total_steps": 5
+        "form": form, "step": 2, "total_steps": 6
     })
 
 
@@ -138,7 +138,7 @@ def apply_step3(request):
         form = FormClass()
 
     return render(request, "public/applications/step3.html", {
-        "form": form, "step": 3, "total_steps": 5,
+        "form": form, "step": 3, "total_steps": 6,
         "customer_type": customer_type, "product": product,
     })
 
@@ -157,7 +157,7 @@ def apply_step5(request):
         form = ApplicationStep5ConsentForm()
 
     return render(request, "public/applications/step5.html", {
-        "form": form, "step": 5, "total_steps": 5
+        "form": form, "step": 5, "total_steps": 6
     })
 
 
@@ -359,7 +359,7 @@ def apply_review(request):
         "product": product,
         "submission_token": submission_token,
         "step": 6,
-        "total_steps": 5,
+        "total_steps": 6,
     })
 
 

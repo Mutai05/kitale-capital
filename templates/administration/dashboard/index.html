@@ -4,19 +4,21 @@
 {% block title %}Dashboard{% endblock %}
 
 {% block admin_content %}
-<div class="mb-6">
-  <h1 class="text-2xl font-bold text-navy">Dashboard</h1>
-  <p class="text-gray-500 text-sm mt-1">Welcome back, {{ request.user.first_name }}. Here is your business overview.</p>
+<div class="page-header">
+  <div>
+    <p class="eyebrow">Operations overview</p>
+    <h1 class="page-title mt-1">Welcome, {{ request.user.first_name }}</h1>
+    <p class="page-description">Prioritize new work, applications needing follow-up, and branch activity.</p>
+  </div>
+  <a href="{% url 'administration:applications_list' %}" class="btn-primary-kit btn">View applications</a>
 </div>
 
 <!-- KPI Cards -->
-<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
-  <div class="kpi-card"><div class="kpi-value">{{ total_customers|intcomma }}</div><div class="kpi-label">Customers</div></div>
-  <div class="kpi-card border-l-4 border-blue-500"><div class="kpi-value text-blue-600">{{ new_applications }}</div><div class="kpi-label">New Applications</div></div>
-  <div class="kpi-card border-l-4 border-yellow-500"><div class="kpi-value text-yellow-600">{{ pending_followups }}</div><div class="kpi-label">Pending Follow-ups</div></div>
-  <div class="kpi-card border-l-4 border-red-500"><div class="kpi-value text-red-600">{{ open_tickets }}</div><div class="kpi-label">Open Tickets</div></div>
-  <div class="kpi-card border-l-4 border-green-500"><div class="kpi-value text-green-600">{{ active_products }}</div><div class="kpi-label">Active Products</div></div>
-  <div class="kpi-card"><div class="kpi-value">{{ active_branches }}</div><div class="kpi-label">Active Branches</div></div>
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+  <div class="kpi-card"><div class="kpi-value">{{ new_applications|intcomma }}</div><div class="kpi-label">New applications</div><div class="kpi-trend text-blue-700">Needs review</div></div>
+  <div class="kpi-card"><div class="kpi-value">{{ pending_followups|intcomma }}</div><div class="kpi-label">Pending follow-ups</div><div class="kpi-trend text-amber-700">Due for contact</div></div>
+  <div class="kpi-card"><div class="kpi-value">{{ open_tickets|intcomma }}</div><div class="kpi-label">Open tickets</div><div class="kpi-trend text-red-700">Customer support</div></div>
+  <div class="kpi-card"><div class="kpi-value">{{ total_customers|intcomma }}</div><div class="kpi-label">Customer records</div><div class="kpi-trend text-slate-500">{{ active_branches }} active branches</div></div>
 </div>
 
 <!-- Charts row -->

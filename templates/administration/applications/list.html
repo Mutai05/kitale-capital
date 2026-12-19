@@ -5,11 +5,13 @@
 {% block breadcrumb %}<span class="text-gray-400 mx-1">/</span> Applications{% endblock %}
 
 {% block admin_content %}
-<div class="flex items-center justify-between mb-6">
+<div class="page-header">
   <div>
-    <h1 class="text-2xl font-bold text-navy">Applications</h1>
-    <p class="text-sm text-gray-500 mt-1">{{ total }} total application{% if total != 1 %}s{% endif %}</p>
+    <p class="eyebrow">Customer operations</p>
+    <h1 class="page-title mt-1">Applications</h1>
+    <p class="page-description">{{ total }} total application{% if total != 1 %}s{% endif %}. Review new requests and keep follow-ups moving.</p>
   </div>
+  <a href="{% url 'reports_applications' %}" class="btn-secondary-kit btn btn-sm">View reports</a>
 </div>
 
 <!-- Status filter tabs -->
@@ -27,16 +29,50 @@
 </div>
 
 <!-- Search bar -->
-<form method="get" class="flex gap-2 mb-5">
+<form method="get" class="filter-bar mb-5">
   {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}" />{% endif %}
-  <input type="text" name="q" value="{{ query }}" placeholder="Search reference, name, phone…"
-         class="input input-bordered input-sm flex-1" />
-  <button type="submit" class="btn btn-sm btn-primary-kit">Search</button>
-  {% if query %}<a href="?{% if status_filter %}status={{ status_filter }}{% endif %}" class="btn btn-sm btn-ghost">Clear</a>{% endif %}
+  <div class="flex flex-1 gap-2">
+    <label class="sr-only" for="application-search">Search applications</label>
+    <input id="application-search" type="search" name="q" value="{{ query }}" placeholder="Search reference, name or phone…"
+           class="kc-input w-full" />
+    <button type="submit" class="btn-primary-kit btn">Search</button>
+  </div>
+  {% if query %}<a href="?{% if status_filter %}status={{ status_filter }}{% endif %}" class="btn-quiet btn">Clear</a>{% endif %}
 </form>
 
+<div class="grid gap-3 md:hidden">
+  {% for app in applications %}
+  <article class="mobile-record-card">
+    <div class="flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <a href="{% url 'administration:applications_detail' app.pk %}" class="font-mono text-xs font-bold text-brand-blue hover:underline">{{ app.reference }}</a>
+        <h2 class="mt-1 font-semibold text-navy truncate">{{ app.first_name }} {{ app.last_name }}</h2>
+        <p class="text-xs text-slate-500 mt-0.5">{{ app.phone }}</p>
+      </div>
+      {% if app.status == 'new' %}<span class="status-new">New</span>
+      {% elif app.status == 'contact_pending' %}<span class="status-pending">Contact pending</span>
+      {% elif app.status == 'approved' %}<span class="status-active">Approved</span>
+      {% elif app.status == 'declined' %}<span class="status-declined">Declined</span>
+      {% else %}<span class="status-badge bg-gray-100 text-gray-700">{{ app.get_status_display }}</span>{% endif %}
+    </div>
+    <div class="mt-4 grid grid-cols-2 gap-3 border-t border-line pt-3">
+      <div><p class="text-[10px] uppercase tracking-wide text-slate-500">Requested</p><p class="mt-0.5 text-sm font-semibold text-navy">KES {{ app.requested_amount|floatformat:0|intcomma }}</p></div>
+      <div><p class="text-[10px] uppercase tracking-wide text-slate-500">Received</p><p class="mt-0.5 text-sm text-slate-700">{{ app.submitted_at|date:"d M Y" }}</p></div>
+      <div><p class="text-[10px] uppercase tracking-wide text-slate-500">Product</p><p class="mt-0.5 text-sm text-slate-700 truncate">{{ app.product.name|default:"—" }}</p></div>
+      <div><p class="text-[10px] uppercase tracking-wide text-slate-500">Officer</p><p class="mt-0.5 text-sm text-slate-700 truncate">{{ app.assigned_officer.get_short_name|default:"Unassigned" }}</p></div>
+    </div>
+  </article>
+  {% empty %}
+  <div class="empty-state surface">
+    <div class="empty-state-icon"><svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414A1 1 0 0119 7v12a2 2 0 01-2 2z"/></svg></div>
+    <h2 class="font-semibold text-navy">No applications found</h2>
+    <p class="text-sm text-slate-500 mt-1">Try adjusting your search or status filters.</p>
+  </div>
+  {% endfor %}
+</div>
+
 <!-- Table -->
-<div class="bg-white rounded-xl shadow-card overflow-hidden">
+<div class="table-card hidden md:block">
   <div class="overflow-x-auto">
     <table class="data-table">
       <thead>
@@ -54,8 +90,8 @@
       </thead>
       <tbody>
         {% for app in applications %}
-        <tr class="hover:bg-gray-50 cursor-pointer" onclick="window.location='{% url 'administration:applications_detail' app.pk %}'">
-          <td class="font-mono text-xs text-navy font-semibold whitespace-nowrap">{{ app.reference }}</td>
+        <tr class="hover:bg-gray-50">
+          <td class="font-mono text-xs whitespace-nowrap"><a href="{% url 'administration:applications_detail' app.pk %}" class="text-navy font-semibold hover:text-brand-blue focus-visible:underline">{{ app.reference }}</a></td>
           <td>
             <div class="font-medium text-sm">{{ app.first_name }} {{ app.last_name }}</div>
             <div class="text-xs text-gray-500">{{ app.phone }}</div>

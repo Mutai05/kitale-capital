@@ -174,3 +174,28 @@ class ApplicationSubmissionSafetyTests(TestCase):
 
         response = self.client.post(reverse("applications:review"), {"submission_token": "stale-token"})
         self.assertRedirects(response, reverse("applications:start"))
+
+    def test_application_wizard_progress_includes_review_as_step_six(self):
+        response = self.client.get(reverse("applications:start"))
+        self.assertContains(response, "Step 1 of 6")
+
+        session = self.client.session
+        session["kc_application_data"] = {
+            "step1": {
+                "product_id": self.product.pk,
+                "requested_amount": "10000",
+                "repayment_period": 12,
+            },
+            "step2": {"first_name": "Jane", "last_name": "Doe", "phone": "0700000000"},
+            "step3": {"customer_type": "salaried"},
+            "step5": {
+                "privacy_acknowledged": True,
+                "contact_consent": True,
+                "accuracy_declaration": True,
+            },
+        }
+        session.save()
+
+        response = self.client.get(reverse("applications:review"))
+        self.assertContains(response, "Step 6 of 6")
+        self.assertContains(response, "Review")

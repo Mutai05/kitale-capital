@@ -10,17 +10,22 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   {% block extra_head %}{% endblock %}
 </head>
-<body class="bg-brand-bg font-sans" x-data="{ sidebarOpen: window.innerWidth >= 1024 }">
+<body class="bg-brand-bg font-sans" x-data="{ sidebarOpen: window.innerWidth >= 1024, mobileSidebarOpen: false }">
 
   {% csrf_token %}
 
   <div class="flex h-screen overflow-hidden">
+    <button type="button" x-show="mobileSidebarOpen" x-cloak @click="mobileSidebarOpen=false"
+            class="fixed inset-0 z-40 bg-slate-950/40 md:hidden" aria-label="Close sidebar"></button>
 
     <!-- ── Sidebar ───────────────────────────────────────────────────── -->
-    <aside class="bg-navy flex-shrink-0 overflow-y-auto transition-all duration-300"
-           :class="sidebarOpen ? 'w-64' : 'w-0 lg:w-16'"
+    <aside class="workspace-sidebar transition-all duration-300 fixed inset-y-0 left-0 z-50 md:relative md:inset-auto"
+           :class="mobileSidebarOpen ? 'w-64 translate-x-0' : (sidebarOpen ? 'w-64 md:translate-x-0' : 'w-64 -translate-x-full md:w-16 md:translate-x-0')"
            x-cloak>
-      <div class="flex flex-col h-full" :class="!sidebarOpen && 'hidden lg:flex'">
+      <button type="button" class="absolute top-4 right-4 h-9 w-9 rounded-md text-slate-300 md:hidden" @click="mobileSidebarOpen=false" aria-label="Close sidebar">
+        <svg class="w-5 h-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+      <div class="flex flex-col h-full">
 
         <!-- Logo -->
         <div class="flex items-center gap-3 px-4 py-5 border-b border-navy-800">
@@ -95,7 +100,8 @@
       <!-- Top bar -->
       <header class="bg-white border-b border-gray-200 flex items-center justify-between px-4 md:px-6 h-14 flex-shrink-0">
         <div class="flex items-center gap-3">
-          <button @click="sidebarOpen = !sidebarOpen" class="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100" aria-label="Toggle sidebar">
+          <button @click="window.innerWidth < 768 ? mobileSidebarOpen = !mobileSidebarOpen : sidebarOpen = !sidebarOpen"
+                  class="p-2 rounded-md text-slate-500 hover:bg-slate-100" aria-label="Toggle sidebar">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
           </button>
           <!-- Breadcrumb -->

@@ -16,6 +16,7 @@ class CalculatorPageView(TemplateView):
         ctx["products"] = Product.objects.filter(
             status=Product.Status.PUBLISHED, calculator_enabled=True
         ).order_by("display_order", "name")
+        ctx["selected_product_id"] = self.request.GET.get("product", "")
         return ctx
 
 

@@ -10,25 +10,25 @@ class ApplicationStep1Form(forms.Form):
     product = forms.ModelChoiceField(
         queryset=Product.objects.filter(status=Product.Status.PUBLISHED),
         empty_label="Select a financing product",
-        widget=forms.Select(attrs={"class": "select select-bordered w-full"}),
+        widget=forms.Select(attrs={"class": "kc-select w-full"}),
     )
     requested_amount = forms.DecimalField(
         max_digits=14, decimal_places=2, min_value=Decimal("1"),
-        widget=forms.NumberInput(attrs={"class": "input input-bordered w-full", "placeholder": "e.g. 100000"}),
+        widget=forms.NumberInput(attrs={"class": "kc-input w-full", "placeholder": "e.g. 100000"}),
     )
     repayment_period = forms.IntegerField(
         min_value=1,
-        widget=forms.NumberInput(attrs={"class": "input input-bordered w-full", "placeholder": "Months"}),
+        widget=forms.NumberInput(attrs={"class": "kc-input w-full", "placeholder": "Months"}),
     )
     loan_purpose = forms.CharField(
         max_length=500, required=False,
-        widget=forms.TextInput(attrs={"class": "input input-bordered w-full", "placeholder": "Brief purpose"}),
+        widget=forms.TextInput(attrs={"class": "kc-input w-full", "placeholder": "Brief purpose"}),
     )
     preferred_branch = forms.ModelChoiceField(
         queryset=Branch.objects.filter(is_active=True),
         empty_label="Select preferred branch (optional)",
         required=False,
-        widget=forms.Select(attrs={"class": "select select-bordered w-full"}),
+        widget=forms.Select(attrs={"class": "kc-select w-full"}),
     )
 
     def clean(self):
@@ -53,35 +53,35 @@ class ApplicationStep2Form(forms.Form):
     """Step 2: Personal information."""
     first_name = forms.CharField(
         max_length=100,
-        widget=forms.TextInput(attrs={"class": "input input-bordered w-full", "placeholder": "First name", "autocomplete": "given-name"}),
+        widget=forms.TextInput(attrs={"class": "kc-input w-full", "placeholder": "First name", "autocomplete": "given-name"}),
     )
     middle_name = forms.CharField(
         max_length=100, required=False,
-        widget=forms.TextInput(attrs={"class": "input input-bordered w-full", "placeholder": "Middle name (optional)"}),
+        widget=forms.TextInput(attrs={"class": "kc-input w-full", "placeholder": "Middle name (optional)"}),
     )
     last_name = forms.CharField(
         max_length=100,
-        widget=forms.TextInput(attrs={"class": "input input-bordered w-full", "placeholder": "Last name", "autocomplete": "family-name"}),
+        widget=forms.TextInput(attrs={"class": "kc-input w-full", "placeholder": "Last name", "autocomplete": "family-name"}),
     )
     phone = forms.CharField(
         max_length=20,
-        widget=forms.TelInput(attrs={"class": "input input-bordered w-full", "placeholder": "07XXXXXXXX", "autocomplete": "tel"}),
+        widget=forms.TelInput(attrs={"class": "kc-input w-full", "placeholder": "07XXXXXXXX", "autocomplete": "tel", "inputmode": "tel"}),
     )
     email = forms.EmailField(
         required=False,
-        widget=forms.EmailInput(attrs={"class": "input input-bordered w-full", "placeholder": "email@example.com (optional)", "autocomplete": "email"}),
+        widget=forms.EmailInput(attrs={"class": "kc-input w-full", "placeholder": "email@example.com (optional)", "autocomplete": "email"}),
     )
     county = forms.CharField(
         max_length=100,
-        widget=forms.TextInput(attrs={"class": "input input-bordered w-full", "placeholder": "County"}),
+        widget=forms.TextInput(attrs={"class": "kc-input w-full", "placeholder": "County"}),
     )
     town = forms.CharField(
         max_length=100,
-        widget=forms.TextInput(attrs={"class": "input input-bordered w-full", "placeholder": "Town"}),
+        widget=forms.TextInput(attrs={"class": "kc-input w-full", "placeholder": "Town"}),
     )
     address = forms.CharField(
         required=False,
-        widget=forms.Textarea(attrs={"class": "textarea textarea-bordered w-full", "rows": 2, "placeholder": "Physical address (optional)"}),
+        widget=forms.Textarea(attrs={"class": "kc-textarea w-full", "rows": 2, "placeholder": "Physical address (optional)"}),
     )
 
 
@@ -89,7 +89,7 @@ class ApplicationStep3SalariedForm(forms.Form):
     """Step 3 variant: Salaried employee."""
     employer = forms.CharField(
         max_length=200,
-        widget=forms.TextInput(attrs={"class": "input input-bordered w-full", "placeholder": "Employer name"}),
+        widget=forms.TextInput(attrs={"class": "kc-input w-full", "placeholder": "Employer name"}),
     )
     employment_type = forms.ChoiceField(
         choices=[
@@ -100,19 +100,19 @@ class ApplicationStep3SalariedForm(forms.Form):
             ("tsc", "TSC"),
             ("civil_service", "Civil Service"),
         ],
-        widget=forms.Select(attrs={"class": "select select-bordered w-full"}),
+        widget=forms.Select(attrs={"class": "kc-select w-full"}),
     )
     job_title = forms.CharField(
         max_length=200, required=False,
-        widget=forms.TextInput(attrs={"class": "input input-bordered w-full", "placeholder": "Job title"}),
+        widget=forms.TextInput(attrs={"class": "kc-input w-full", "placeholder": "Job title"}),
     )
     monthly_income = forms.DecimalField(
         max_digits=14, decimal_places=2, required=False,
-        widget=forms.NumberInput(attrs={"class": "input input-bordered w-full", "placeholder": "Monthly net income (KES)"}),
+        widget=forms.NumberInput(attrs={"class": "kc-input w-full", "placeholder": "Monthly net income (KES)"}),
     )
     employment_duration = forms.CharField(
         max_length=100, required=False,
-        widget=forms.TextInput(attrs={"class": "input input-bordered w-full", "placeholder": "e.g. 3 years"}),
+        widget=forms.TextInput(attrs={"class": "kc-input w-full", "placeholder": "e.g. 3 years"}),
     )
 
 
@@ -120,23 +120,23 @@ class ApplicationStep3BusinessForm(forms.Form):
     """Step 3 variant: Business owner."""
     business_name = forms.CharField(
         max_length=200,
-        widget=forms.TextInput(attrs={"class": "input input-bordered w-full", "placeholder": "Business name"}),
+        widget=forms.TextInput(attrs={"class": "kc-input w-full", "placeholder": "Business name"}),
     )
     business_type = forms.CharField(
         max_length=100,
-        widget=forms.TextInput(attrs={"class": "input input-bordered w-full", "placeholder": "Type of business"}),
+        widget=forms.TextInput(attrs={"class": "kc-input w-full", "placeholder": "Type of business"}),
     )
     business_location = forms.CharField(
         max_length=200,
-        widget=forms.TextInput(attrs={"class": "input input-bordered w-full", "placeholder": "Business location"}),
+        widget=forms.TextInput(attrs={"class": "kc-input w-full", "placeholder": "Business location"}),
     )
     years_in_operation = forms.CharField(
         max_length=50, required=False,
-        widget=forms.TextInput(attrs={"class": "input input-bordered w-full", "placeholder": "e.g. 2 years"}),
+        widget=forms.TextInput(attrs={"class": "kc-input w-full", "placeholder": "e.g. 2 years"}),
     )
     estimated_revenue = forms.DecimalField(
         max_digits=14, decimal_places=2, required=False,
-        widget=forms.NumberInput(attrs={"class": "input input-bordered w-full", "placeholder": "Estimated monthly revenue (KES)"}),
+        widget=forms.NumberInput(attrs={"class": "kc-input w-full", "placeholder": "Estimated monthly revenue (KES)"}),
     )
 
 
