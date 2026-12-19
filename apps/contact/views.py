@@ -24,6 +24,15 @@ def contact_view(request):
     from apps.core.ratelimit import rate_limit, rate_limit_response
     if request.method == "POST" and rate_limit(request, "contact", limit=5, window=120):
         return rate_limit_response("the contact form")
+
+    # Pre-select branch if ?branch=<pk> is passed (from branch detail page)
+    initial = {}
+    branch_pk = request.GET.get("branch") or request.POST.get("preferred_branch")
+    if branch_pk:
+        from apps.branches.models import Branch as _Branch
+        branch_obj = _Branch.objects.filter(pk=branch_pk, is_active=True).first()
+        if branch_obj:
+            initial["preferred_branch"] = branch_obj
     if request.method == "POST":
         form = ContactForm(request.POST)
         if form.is_valid():
@@ -47,9 +56,12 @@ def contact_view(request):
             messages.success(request, f"Thank you! Your enquiry has been received. Reference: {enquiry.reference}")
             return redirect("contact:success")
     else:
-        form = ContactForm()
+        form = ContactForm(initial=initial)
 
-    return render(request, "public/contact/contact.html", {"form": form})
+    return render(request, "public/contact/contact.html", {
+        "form": form,
+        "selected_branch_name": initial.get("preferred_branch", {}).name if initial.get("preferred_branch") else None,
+    })
 
 
 def contact_success(request):

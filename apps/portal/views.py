@@ -6,6 +6,8 @@ SMS integration). Current auth is password-only after registration.
 """
 
 import secrets
+import logging
+from datetime import timedelta
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.db import transaction
@@ -17,10 +19,13 @@ from apps.support.models import SupportTicket, SupportMessage
 from apps.core.services import generate_reference, get_client_ip
 from apps.core.ratelimit import rate_limit, rate_limit_response
 
-from .models import PortalAccount
+from .models import PortalAccount, PortalOTP
 
 
 SESSION_KEY = "kc_portal_account"
+PORTAL_RESET_ACCOUNT_KEY = "portal_reset_account"
+PORTAL_RESET_OTP_KEY = "portal_reset_otp"
+logger = logging.getLogger(__name__)
 
 
 # ── Auth helpers ──────────────────────────────────────────────────────────────
@@ -137,23 +142,55 @@ def portal_password_reset_request(request):
         phone = request.POST.get("phone", "").strip()
         account = PortalAccount.objects.filter(phone=phone).first()
         if account:
-            # Generate a reset token stored in the session (OTP via SMS in Phase 9)
-            token = secrets.token_urlsafe(32)
-            request.session["portal_reset_token"] = token
-            request.session["portal_reset_account"] = account.pk
+            PortalOTP.objects.filter(
+                account=account,
+                purpose="password_reset",
+                is_used=False,
+            ).update(is_used=True)
+            code = f"{secrets.randbelow(1000000):06d}"
+            otp = PortalOTP.objects.create(
+                account=account,
+                code=code,
+                purpose="password_reset",
+                expires_at=timezone.now() + timedelta(minutes=15),
+            )
+            request.session[PORTAL_RESET_ACCOUNT_KEY] = account.pk
+            request.session[PORTAL_RESET_OTP_KEY] = otp.pk
+
+            message = f"Your Kitale Capital password reset code is {code}. It expires in 15 minutes."
+            if account.email:
+                from django.core.mail import send_mail
+                from django.conf import settings
+                try:
+                    send_mail(
+                        "Kitale Capital password reset",
+                        message,
+                        settings.DEFAULT_FROM_EMAIL,
+                        [account.email],
+                        fail_silently=False,
+                    )
+                except Exception as exc:
+                    logger.warning("Portal password reset email failed for account %s: %s", account.pk, exc)
+            else:
+                from apps.notifications.sms import send_sms
+                send_sms(account.phone, message)
         # Always show the same message to avoid user enumeration
-        messages.info(request, "If a portal account exists for that number, a reset code has been generated. Enter it below.")
+        messages.info(request, "If a portal account exists for that number, a reset code has been sent. Enter it below.")
         return redirect("portal:password_reset_confirm")
     return render(request, "portal/password_reset.html", {})
 
 
 def portal_password_reset_confirm(request):
-    """Step 2: in Phase 7 this is a simple new-password form (no OTP yet)."""
-    account_pk = request.session.get("portal_reset_account")
+    """Step 2: verify the one-time reset code before changing the password."""
+    account_pk = request.session.get(PORTAL_RESET_ACCOUNT_KEY)
+    otp_pk = request.session.get(PORTAL_RESET_OTP_KEY)
     if not account_pk:
+        return redirect("portal:password_reset")
+    if not otp_pk:
         return redirect("portal:password_reset")
 
     if request.method == "POST":
+        code = request.POST.get("code", "").strip()
         password = request.POST.get("password", "").strip()
         confirm = request.POST.get("confirm_password", "").strip()
         if len(password) < 8:
@@ -162,11 +199,21 @@ def portal_password_reset_confirm(request):
             messages.error(request, "Passwords do not match.")
         else:
             account = PortalAccount.objects.filter(pk=account_pk).first()
-            if account:
+            otp = PortalOTP.objects.filter(
+                pk=otp_pk,
+                account=account,
+                purpose="password_reset",
+                is_used=False,
+            ).first()
+            if not otp or not otp.is_valid() or otp.code != code:
+                messages.error(request, "The reset code is invalid or has expired.")
+            elif account:
+                otp.is_used = True
+                otp.save(update_fields=["is_used"])
                 account.set_password(password)
                 account.save()
-                request.session.pop("portal_reset_token", None)
-                request.session.pop("portal_reset_account", None)
+                request.session.pop(PORTAL_RESET_ACCOUNT_KEY, None)
+                request.session.pop(PORTAL_RESET_OTP_KEY, None)
                 messages.success(request, "Password updated. Please log in.")
                 return redirect("portal:login")
 
@@ -187,7 +234,7 @@ def portal_dashboard(request):
 
     recent_applications = LoanApplication.objects.filter(
         customer=customer
-    ).select_related("product").order_by("-submitted_at")[:5]
+    ).select_related("product").prefetch_related("documents").order_by("-submitted_at")[:5]
 
     open_tickets = SupportTicket.objects.filter(
         customer=customer
@@ -199,6 +246,10 @@ def portal_dashboard(request):
         "recent_applications": recent_applications,
         "open_tickets": open_tickets,
         "total_applications": LoanApplication.objects.filter(customer=customer).count(),
+        "docs_needed": LoanApplication.objects.filter(
+            customer=customer,
+            status=LoanApplication.Status.DOCUMENTS_REQUESTED
+        ).count(),
     })
 
 
@@ -214,7 +265,7 @@ def portal_applications(request):
     account = _get_portal_account(request)
     applications = LoanApplication.objects.filter(
         customer=account.customer
-    ).select_related("product", "preferred_branch").order_by("-submitted_at")
+    ).select_related("product", "preferred_branch").prefetch_related("documents").order_by("-submitted_at")
 
     return render(request, "portal/applications.html", {
         "account": account,

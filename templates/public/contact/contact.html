@@ -20,6 +20,12 @@
       <div class="lg:col-span-2">
         <div class="bg-white rounded-xl shadow-card p-6 md:p-8">
           <h2 class="font-bold text-navy text-xl mb-6">Send us a Message</h2>
+          {% if selected_branch_name %}
+          <div class="alert-info text-sm mb-4">
+            <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
+            Enquiring about <strong>{{ selected_branch_name }}</strong>
+          </div>
+          {% endif %}
           <form method="post" class="space-y-5" novalidate>
             {% csrf_token %}
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">

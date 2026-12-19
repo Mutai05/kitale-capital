@@ -19,6 +19,12 @@
     <div class="kpi-value text-yellow-600">{{ open_tickets|length }}</div>
     <div class="kpi-label">Open Tickets</div>
   </div>
+  {% if docs_needed %}
+  <div class="kpi-card border-l-4 border-red-500">
+    <div class="kpi-value text-red-600">{{ docs_needed }}</div>
+    <div class="kpi-label">Docs Required</div>
+  </div>
+  {% endif %}
   <div class="kpi-card bg-navy text-white">
     <div class="text-xs text-navy-200 uppercase tracking-wider mb-1">Portal</div>
     <div class="font-semibold text-sm">Active</div>
@@ -28,6 +34,17 @@
     <a href="{% url 'applications:start' %}" class="btn-secondary-kit btn btn-xs w-full mt-2">Apply Again</a>
   </div>
 </div>
+
+{% if docs_needed %}
+<div class="bg-red-50 border border-red-200 rounded-xl p-4 mb-6 flex items-start gap-3">
+  <svg class="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+  <div>
+    <div class="font-semibold text-red-800 text-sm">Documents Required</div>
+    <div class="text-red-700 text-xs mt-0.5">{{ docs_needed }} of your application{{ docs_needed|pluralize }} need{{ docs_needed|pluralize:"s," }} additional documents. Please upload them to avoid delays.</div>
+    <a href="{% url 'portal:applications' %}" class="inline-block mt-2 text-xs text-red-700 underline font-medium">View Applications →</a>
+  </div>
+</div>
+{% endif %}
 
 <!-- Recent applications -->
 <div class="bg-white rounded-xl shadow-card overflow-hidden mb-6">

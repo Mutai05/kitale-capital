@@ -23,6 +23,20 @@
       <span class="status-badge {% if app.status == 'new' %}status-new{% elif app.status == 'contacted' or app.status == 'under_review' %}status-pending{% elif app.status == 'approved' %}status-active{% elif app.status == 'declined' %}status-declined{% else %}bg-gray-100 text-gray-600{% endif %}">
         {{ app.get_status_display }}
       </span>
+      {% with pending_docs=app.documents.all %}
+      {% if pending_docs %}
+        {% with doc_count=pending_docs|length %}
+        <span class="badge badge-sm {% if pending_docs.0.verification_status == 'verified' %}bg-green-100 text-green-700{% elif pending_docs.0.verification_status == 'rejected' %}bg-red-100 text-red-700{% else %}bg-yellow-100 text-yellow-700{% endif %}" title="{{ doc_count }} document{{ doc_count|pluralize }}">
+          <svg class="w-3 h-3 mr-0.5 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          {{ doc_count }} doc{{ doc_count|pluralize }}
+        </span>
+        {% endwith %}
+      {% else %}
+        <span class="badge badge-sm bg-gray-100 text-gray-400 text-xs" title="No documents uploaded">
+          No docs
+        </span>
+      {% endif %}
+      {% endwith %}
       <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
     </div>
   </a>
