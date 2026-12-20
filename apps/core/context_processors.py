@@ -6,7 +6,9 @@ Navigation items are database-driven when a NavigationMenu exists and fall
 back to sensible defaults so the site never loses its header.
 """
 
-from .models import SiteSettings, NavigationMenu
+from django.db.models import Prefetch
+
+from .models import NavigationItem, NavigationMenu, SiteSettings
 
 DEFAULT_MAIN_NAV = [
     {"label": "Home", "url": "/"},
@@ -15,6 +17,7 @@ DEFAULT_MAIN_NAV = [
     {"label": "Calculator", "url": "/loan-calculator/"},
     {"label": "Branches", "url": "/branches/"},
     {"label": "Resources", "url": "/resources/"},
+    {"label": "Campaigns", "url": "/campaigns/"},
     {"label": "Contact Us", "url": "/contact/"},
 ]
 
@@ -23,6 +26,8 @@ DEFAULT_FOOTER_NAV = [
     {"label": "Loan Products", "url": "/loans/"},
     {"label": "Branches", "url": "/branches/"},
     {"label": "FAQs", "url": "/faqs/"},
+    {"label": "Campaigns", "url": "/campaigns/"},
+    {"label": "Formal Complaints", "url": "/support/complaint/"},
     {"label": "Contact Us", "url": "/contact/"},
     {"label": "Privacy Policy", "url": "/privacy-policy/"},
     {"label": "Terms & Conditions", "url": "/terms-and-conditions/"},
@@ -39,23 +44,41 @@ def _homepage_sections():
     from .models import HomepageSection
     return {
         s.key: s
-        for s in HomepageSection.objects.filter(is_enabled=True).order_by("display_order")
+        for s in HomepageSection.objects.order_by("display_order")
     }
 
 
-def _menu_items(menu):
+def _menu_items(menu, visibility="desktop_visible"):
     if not menu:
         return []
+
+    child_queryset = NavigationItem.objects.filter(
+        is_active=True,
+        **{visibility: True},
+    ).order_by("display_order")
     items = []
-    for item in menu.items.filter(parent__isnull=True, is_active=True).order_by("display_order"):
-        if not item.desktop_visible:
-            continue
-        entry = {"label": item.label, "url": item.url or "/"}
-        children = list(
-            item.children.filter(is_active=True).order_by("display_order").values("label", "url")
-        )
-        if children:
-            entry["children"] = children
+    for item in menu.items.filter(
+        parent__isnull=True,
+        is_active=True,
+        **{visibility: True},
+    ).order_by("display_order").prefetch_related(
+        Prefetch("children", queryset=child_queryset, to_attr="visible_children")
+    ):
+        entry = {
+            "label": item.label,
+            "url": item.url or "/",
+            "open_in_new_tab": item.open_in_new_tab,
+        }
+        child_items = [
+            {
+                "label": child.label,
+                "url": child.url or "/",
+                "open_in_new_tab": child.open_in_new_tab,
+            }
+            for child in item.visible_children
+        ]
+        if child_items:
+            entry["children"] = child_items
         items.append(entry)
     return items
 
@@ -76,14 +99,38 @@ def navigation(request):
     except NavigationMenu.DoesNotExist:
         footer_menu = None
 
-    nav_items = _menu_items(main_menu) or DEFAULT_MAIN_NAV
-    footer_items = _menu_items(footer_menu) or DEFAULT_FOOTER_NAV
+    try:
+        mobile_menu = NavigationMenu.objects.get(
+            location=NavigationMenu.Location.MOBILE,
+            is_active=True,
+        )
+    except NavigationMenu.DoesNotExist:
+        mobile_menu = main_menu
+
+    try:
+        footer_secondary_menu = NavigationMenu.objects.get(
+            location=NavigationMenu.Location.FOOTER_SECONDARY,
+            is_active=True,
+        )
+    except NavigationMenu.DoesNotExist:
+        footer_secondary_menu = None
+
+    nav_items = _menu_items(main_menu) if main_menu else DEFAULT_MAIN_NAV
+    mobile_nav_items = (
+        _menu_items(mobile_menu, visibility="mobile_visible")
+        if mobile_menu else DEFAULT_MAIN_NAV
+    )
+    footer_items = _menu_items(footer_menu) if footer_menu else DEFAULT_FOOTER_NAV
+    footer_secondary_items = _menu_items(footer_secondary_menu) if footer_secondary_menu else []
 
     return {
         "main_menu": main_menu,
         "footer_menu": footer_menu,
+        "footer_secondary_menu": footer_secondary_menu,
         "nav_items": nav_items,
+        "mobile_nav_items": mobile_nav_items,
         "footer_items": footer_items,
+        "footer_secondary_items": footer_secondary_items,
         "product_categories": _product_categories(),
         "homepage_sections": _homepage_sections(),
     }

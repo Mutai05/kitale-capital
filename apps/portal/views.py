@@ -463,6 +463,16 @@ def portal_ticket_submit(request):
                 is_customer_message=True,
                 content=description,
             )
+            from apps.support.services import register_ticket_workflows
+            register_ticket_workflows(ticket)
+            from apps.notifications.services_extra import (
+                notify_staff_new_ticket,
+                send_ticket_acknowledgement,
+            )
+            from apps.notifications.sms import send_ticket_sms
+            send_ticket_acknowledgement(ticket)
+            send_ticket_sms(ticket)
+            notify_staff_new_ticket(ticket)
             messages.success(request, f"Support request submitted. Reference: {ticket.reference}")
             return redirect("portal:ticket_detail", reference=ticket.reference)
 

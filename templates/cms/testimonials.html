@@ -19,7 +19,11 @@
       <div><label class="form-label text-xs">Title / Role <span class="text-gray-400">(optional)</span></label><input type="text" name="title" class="input input-bordered input-sm w-full" /></div>
       <div class="md:col-span-2"><label class="form-label text-xs">Testimonial content</label><textarea name="content" rows="3" class="textarea textarea-bordered w-full text-sm" required></textarea></div>
       <div><label class="form-label text-xs">Photo <span class="text-gray-400">(optional)</span></label><input type="file" name="photo" class="file-input file-input-bordered file-input-sm w-full" /></div>
-      <div class="flex items-end"><button type="submit" class="btn btn-sm btn-primary-kit">Add (inactive)</button></div>
+      <label class="md:col-span-2 flex items-start gap-2 text-sm text-gray-700">
+        <input type="checkbox" name="consent_confirmed" value="yes" class="checkbox checkbox-sm mt-0.5" />
+        <span>I confirm written authorisation is documented for publishing this testimonial.</span>
+      </label>
+      <div class="md:col-span-2 flex justify-end"><button type="submit" class="btn btn-sm btn-primary-kit">Add (inactive)</button></div>
     </form>
   </div>
 </div>
@@ -32,12 +36,22 @@
       <div class="min-w-0">
         <div class="font-semibold text-navy text-sm">{{ t.name }}{% if t.title %} · <span class="text-gray-500 font-normal text-xs">{{ t.title }}</span>{% endif %}</div>
         <div class="text-xs text-gray-600 mt-0.5 line-clamp-2">{{ t.content|truncatechars:100 }}</div>
+        <div class="mt-1 text-xs {% if t.consent_confirmed %}text-green-700{% else %}text-amber-700{% endif %}">
+          {% if t.consent_confirmed %}Written consent recorded {{ t.consent_confirmed_at|date:"d M Y H:i" }}{% else %}Consent not recorded{% endif %}
+        </div>
       </div>
     </div>
     <div class="flex gap-2 items-center flex-shrink-0">
       <span class="text-xs {% if t.is_active %}text-green-600 font-semibold{% else %}text-gray-400{% endif %}">{{ t.is_active|yesno:"Active,Inactive" }}</span>
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="consent" /><input type="hidden" name="pk" value="{{ t.pk }}" />
+        <input type="hidden" name="confirmed" value="{% if t.consent_confirmed %}no{% else %}yes{% endif %}" />
+        <button type="submit" class="btn btn-xs btn-ghost {% if t.consent_confirmed %}text-amber-700{% else %}text-emerald{% endif %}">
+          {% if t.consent_confirmed %}Revoke consent{% else %}Record consent{% endif %}
+        </button>
+      </form>
       <form method="post">{% csrf_token %}<input type="hidden" name="action" value="toggle" /><input type="hidden" name="pk" value="{{ t.pk }}" />
-        <button type="submit" class="btn btn-xs btn-ghost {% if t.is_active %}text-red-700{% else %}text-green-700{% endif %}">{{ t.is_active|yesno:"Disable,Enable" }}</button></form>
+        <button type="submit" class="btn btn-xs btn-ghost {% if t.is_active %}text-red-700{% else %}text-green-700{% endif %}"
+                {% if not t.is_active and not t.consent_confirmed %}disabled title="Record consent first"{% endif %}>{{ t.is_active|yesno:"Disable,Enable" }}</button></form>
       <form method="post" onsubmit="return confirm('Delete this testimonial?')">{% csrf_token %}<input type="hidden" name="action" value="delete" /><input type="hidden" name="pk" value="{{ t.pk }}" />
         <button type="submit" class="btn btn-xs btn-ghost text-red-700">Delete</button></form>
     </div>

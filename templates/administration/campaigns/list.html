@@ -1,0 +1,39 @@
+{% extends "administration/base.html" %}
+
+{% block title %}Marketing Campaigns{% endblock %}
+{% block breadcrumb %}<span class="text-gray-400 mx-1">/</span> Campaigns{% endblock %}
+
+{% block admin_content %}
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+  <div>
+    <h1 class="text-2xl font-bold text-navy">Marketing Campaigns</h1>
+    <p class="text-sm text-gray-500 mt-1">Draft, review, approve and schedule promotional campaigns.</p>
+  </div>
+  {% if can_create %}<a href="{% url 'administration:campaigns:create' %}" class="btn-primary-kit btn">Create Campaign</a>{% endif %}
+</div>
+<form method="get" class="bg-white rounded-xl shadow-card p-4 mb-5 flex flex-wrap items-center gap-3">
+  <label for="campaign-status" class="form-label mb-0">Status</label>
+  <select id="campaign-status" name="status" class="select select-bordered select-sm">
+    <option value="">All statuses</option>
+    {% for value, label in status_choices %}<option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <button class="btn btn-sm btn-secondary-kit">Filter</button>
+</form>
+<div class="bg-white rounded-xl shadow-card overflow-x-auto">
+  <table class="table table-sm w-full">
+    <thead><tr><th>Campaign</th><th>Product</th><th>Campaign dates</th><th>Owner</th><th>Status</th><th>Reviewer</th></tr></thead>
+    <tbody>
+      {% for campaign in campaigns %}
+      <tr>
+        <td><a href="{% url 'administration:campaigns:detail' campaign.pk %}" class="font-semibold text-navy hover:underline">{{ campaign.name }}</a><div class="text-xs text-gray-500">{{ campaign.cta_label }} · {{ campaign.target_audience|default:"All audiences" }}</div></td>
+        <td class="text-sm">{{ campaign.product.name|default:"Corporate message" }}</td>
+        <td class="text-xs whitespace-nowrap">{{ campaign.start_at|date:"d M Y, H:i" }} – {{ campaign.end_at|date:"d M Y, H:i" }}</td>
+        <td class="text-sm">{{ campaign.created_by.get_full_name|default:"—" }}</td>
+        <td><span class="status-badge {% if campaign.status == 'published' %}bg-emerald-100 text-emerald-800{% elif campaign.status == 'rejected' %}bg-red-100 text-red-800{% elif campaign.status == 'pending_review' %}bg-amber-100 text-amber-800{% else %}bg-gray-100 text-gray-700{% endif %}">{{ campaign.get_status_display }}</span></td>
+        <td class="text-sm">{{ campaign.reviewed_by.get_full_name|default:"—" }}</td>
+      </tr>
+      {% empty %}<tr><td colspan="6" class="text-center text-gray-500 py-10">No campaigns yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

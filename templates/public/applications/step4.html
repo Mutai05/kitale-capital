@@ -4,7 +4,7 @@
 {% block title %}Apply — Step 4: Supporting Documents{% endblock %}
 
 {% block content %}
-<section class="section-sm bg-brand-bg">
+<section class="section-sm bg-canvas">
   <div class="container-site max-w-3xl mx-auto">
     {% include "public/applications/_progress.html" with step=4 total_steps=6 label="Supporting Documents" %}
 
@@ -16,16 +16,16 @@
 
     <!-- Required document list for the product -->
     {% if required_docs %}
-    <div class="surface p-5 mb-5">
+    <div class="surface mb-5 rounded-2xl border-line p-5 shadow-card">
       <h2 class="text-base font-bold text-navy mb-1">Documents for {{ product.name }}</h2>
       <p class="text-sm text-slate-500 mb-4">Required items are marked. You can continue without optional documents.</p>
       <ul class="space-y-2">
         {% for req in required_docs %}
-        <li class="flex items-center gap-2 text-sm">
+        <li class="flex items-start gap-2 text-sm">
           <div class="w-5 h-5 rounded-full {% if req.is_mandatory %}bg-navy{% else %}bg-gray-200{% endif %} flex items-center justify-center flex-shrink-0">
             <svg class="w-3 h-3 {% if req.is_mandatory %}text-white{% else %}text-gray-500{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
           </div>
-          <span class="text-gray-700">{{ req.description }}</span>
+          <span class="min-w-0 break-words text-body">{{ req.description }}</span>
           {% if not req.is_mandatory %}<span class="text-xs text-gray-400">(optional)</span>{% endif %}
         </li>
         {% endfor %}
@@ -42,11 +42,11 @@
       {% if uploads %}
       <ul class="space-y-2 mb-5">
         {% for doc in uploads %}
-        <li class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 bg-emerald-50 border border-emerald-200 rounded-md text-sm">
+        <li class="flex flex-col justify-between gap-3 rounded-xl border border-emerald/20 bg-emerald/5 p-3 text-sm sm:flex-row sm:items-center">
           <div class="flex items-center gap-2 min-w-0">
             <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-            <span class="font-medium text-green-800">{{ doc.document_type }}</span>
-            <span class="text-emerald-700 text-xs truncate">{{ doc.file_name }}</span>
+            <span class="shrink-0 font-semibold text-emerald">{{ doc.document_type }}</span>
+            <span class="min-w-0 truncate text-xs text-body">{{ doc.file_name }}</span>
           </div>
           <form method="post">
             {% csrf_token %}
@@ -78,26 +78,23 @@
         </div>
         <div>
           <label class="form-label" for="application_file">Choose a file</label>
-          <input id="application_file" type="file" name="file" class="file-input file-input-bordered w-full rounded-md border-slate-300 bg-white" accept=".pdf,.jpg,.jpeg,.png" required />
+          <input id="application_file" type="file" name="file" class="file-input file-input-bordered min-h-12 w-full max-w-full rounded-xl border-line bg-white text-sm" accept=".pdf,.jpg,.jpeg,.png" required />
           <p class="form-hint">PDF, JPG, or PNG · max 5 MB · stored securely</p>
         </div>
-        <button type="submit" class="btn-secondary-kit btn btn-sm">Upload Document</button>
+        <button type="submit" class="btn-secondary-kit btn min-h-11 w-full sm:w-auto">Upload Document</button>
       </form>
     </div>
 
     <!-- Continue / Skip -->
-    <div class="flex justify-between items-center pt-2">
-      <a href="{% url 'applications:step3' %}" class="btn-quiet btn btn-sm">
+    <div class="flex flex-col-reverse gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
+      <a href="{% url 'applications:step3' %}" class="btn-quiet btn min-h-11">
         <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
         Back
       </a>
-      <div class="flex gap-2">
-        <a href="{% url 'applications:step5' %}" class="btn-quiet btn btn-sm">Continue without uploading</a>
-        <a href="{% url 'applications:step5' %}" class="btn-primary-kit btn hidden sm:inline-flex">
-          Continue
-          <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-        </a>
-      </div>
+      <a href="{% url 'applications:step5' %}" class="btn-primary-kit btn min-h-11 w-full sm:w-auto">
+        Continue without uploading
+        <svg class="ml-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+      </a>
     </div>
   </div>
 </section>

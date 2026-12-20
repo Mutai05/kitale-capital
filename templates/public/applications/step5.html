@@ -4,7 +4,7 @@
 {% block title %}Apply — Step 5: Consent & Declaration{% endblock %}
 
 {% block content %}
-<section class="section-sm bg-brand-bg">
+<section class="section-sm bg-canvas">
   <div class="container-site max-w-3xl mx-auto">
     {% include "public/applications/_progress.html" with step=5 total_steps=6 label="Consent & Declaration" %}
 
@@ -19,13 +19,13 @@
         {% csrf_token %}
 
         <!-- Privacy notice -->
-        <div class="surface-subtle rounded-lg p-5 text-sm text-slate-700 leading-relaxed">
+        <div class="surface-subtle rounded-2xl border-emerald/15 bg-white p-5 text-sm leading-relaxed text-body shadow-card">
           <strong class="text-navy block mb-2">How we use your information</strong>
           Kitale Capital will use the personal information you provide to process your loan application enquiry, verify your identity, assess your eligibility, and contact you regarding your application. Your information will be handled in accordance with our <a href="/privacy-policy/" class="text-brand-blue underline" target="_blank">Privacy Policy</a> and the Data Protection Act, 2019.
         </div>
 
         {% for field in form %}
-        <div class="flex items-start gap-3 p-4 rounded-md {% if forloop.first %}bg-blue-50 border border-blue-200{% else %}bg-white border border-line{% endif %}">
+        <div class="flex items-start gap-3 rounded-xl p-4 {% if forloop.first %}border border-emerald/20 bg-emerald/5{% else %}border border-line bg-white{% endif %}">
           {% render_field field class+="checkbox checkbox-sm flex-shrink-0 mt-0.5" %}
           <label for="{{ field.id_for_label }}" class="text-sm text-gray-700 leading-relaxed cursor-pointer">
             {{ field.label }}
@@ -39,12 +39,12 @@
           Submitting this application enquiry does not constitute an approved loan. All applications are subject to assessment and verification by an authorised Kitale Capital representative.
         </div>
 
-        <div class="flex justify-between items-center gap-3 pt-4 border-t border-line">
-          <a href="{% url 'applications:step4' %}" class="btn-quiet btn btn-sm">
+        <div class="flex flex-col-reverse items-stretch gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <a href="{% url 'applications:step4' %}" class="btn-quiet btn min-h-11 w-full sm:w-auto">
             <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
             Back
           </a>
-          <button type="submit" class="btn-primary-kit btn w-full sm:w-auto">
+          <button type="submit" class="btn-primary-kit btn min-h-11 w-full sm:w-auto">
             Review Application
             <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
           </button>

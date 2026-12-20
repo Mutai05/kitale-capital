@@ -10,6 +10,7 @@ urlpatterns = [
 
     # Pages
     path("pages/", views.cms_pages, name="pages"),
+    path("pages/new/", views.cms_page_create, name="page_create"),
     path("pages/<int:pk>/", views.cms_page_edit, name="page_edit"),
 
     # Articles

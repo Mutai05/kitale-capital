@@ -10,10 +10,10 @@
     <h1 class="page-title mt-1">News &amp; updates</h1>
     <p class="page-description">Create, review, and publish updates for your customers.</p>
   </div>
-  <a href="{% url 'cms:article_create' %}" class="btn-primary-kit btn">
+  {% if can_edit_articles %}<a href="{% url 'cms:article_create' %}" class="btn-primary-kit btn">
     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
     New Article
-  </a>
+  </a>{% endif %}
 </div>
 
 <div class="flex flex-wrap gap-2 mb-5 overflow-x-auto pb-1">
@@ -39,7 +39,14 @@
     <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
       <span class="text-xs text-slate-500">Published {{ article.published_at|date:"d M Y"|default:"—" }}</span>
       <div class="flex gap-2">
-        <a href="{% url 'cms:article_edit' article.pk %}" class="btn-secondary-kit btn btn-sm">Edit</a>
+        {% if can_edit_articles or can_review_articles or can_publish_articles %}<a href="{% url 'cms:article_edit' article.pk %}" class="btn-secondary-kit btn btn-sm">Review</a>{% endif %}
+        {% if article.status == 'pending_review' and can_publish_articles %}
+        <form method="post" action="{% url 'cms:article_publish' article.pk %}">{% csrf_token %}<input type="hidden" name="status" value="published" /><button class="btn-primary-kit btn btn-sm" type="submit">Publish</button></form>
+        {% elif article.status == 'pending_review' and can_review_articles %}
+        <form method="post" action="{% url 'cms:article_publish' article.pk %}">{% csrf_token %}<input type="hidden" name="status" value="draft" /><button class="btn-quiet btn btn-sm" type="submit">Return</button></form>
+        {% elif article.status == 'published' and can_publish_articles %}
+        <form method="post" action="{% url 'cms:article_publish' article.pk %}">{% csrf_token %}<input type="hidden" name="status" value="draft" /><button class="btn-quiet btn btn-sm" type="submit">Unpublish</button></form>
+        {% endif %}
         {% if article.status == 'published' %}<a href="{{ article.get_absolute_url }}" target="_blank" rel="noopener" class="btn-quiet btn btn-sm">View ↗</a>{% endif %}
       </div>
     </div>
@@ -71,19 +78,17 @@
           <td class="text-xs text-gray-500 whitespace-nowrap">{{ article.published_at|date:"d M Y"|default:"—" }}</td>
           <td class="text-xs text-gray-500 whitespace-nowrap">{{ article.updated_at|date:"d M Y" }}</td>
           <td class="text-right whitespace-nowrap">
-            <form method="post" class="inline-flex gap-2 items-center">
-              {% csrf_token %}
-              <select name="status" class="select select-bordered select-xs">
-                {% for val, label in status_choices %}
-                <option value="{{ val }}" {% if article.status == val %}selected{% endif %}>{{ label }}</option>
-                {% endfor %}
-              </select>
-              <button type="submit" formaction="{% url 'cms:article_publish' article.pk %}" class="btn btn-xs btn-primary-kit">Set</button>
-            </form>
+            {% if article.status == 'pending_review' and can_publish_articles %}
+            <form method="post" action="{% url 'cms:article_publish' article.pk %}" class="inline">{% csrf_token %}<input type="hidden" name="status" value="published" /><button type="submit" class="btn btn-xs btn-primary-kit">Publish</button></form>
+            {% elif article.status == 'pending_review' and can_review_articles %}
+            <form method="post" action="{% url 'cms:article_publish' article.pk %}" class="inline">{% csrf_token %}<input type="hidden" name="status" value="draft" /><button type="submit" class="btn btn-xs btn-ghost">Return</button></form>
+            {% elif article.status == 'published' and can_publish_articles %}
+            <form method="post" action="{% url 'cms:article_publish' article.pk %}" class="inline">{% csrf_token %}<input type="hidden" name="status" value="draft" /><button type="submit" class="btn btn-xs btn-ghost">Unpublish</button></form>
+            {% endif %}
             {% if article.status == 'published' %}
             <a href="{{ article.get_absolute_url }}" target="_blank" class="btn btn-xs btn-ghost">View ↗</a>
             {% endif %}
-            <a href="{% url 'cms:article_edit' article.pk %}" class="btn btn-xs btn-secondary-kit">Edit</a>
+            {% if can_edit_articles or can_review_articles or can_publish_articles %}<a href="{% url 'cms:article_edit' article.pk %}" class="btn btn-xs btn-secondary-kit">Open</a>{% endif %}
           </td>
         </tr>
         {% empty %}
@@ -93,4 +98,13 @@
     </table>
   </div>
 </div>
+{% if page_obj and page_obj.paginator.num_pages > 1 %}
+<nav class="mt-5 flex items-center justify-between" aria-label="Article pages">
+  <span class="text-sm text-slate-500">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+  <div class="flex gap-2">
+    {% if page_obj.has_previous %}<a class="btn btn-sm btn-ghost" href="?page={{ page_obj.previous_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}">Previous</a>{% endif %}
+    {% if page_obj.has_next %}<a class="btn btn-sm btn-ghost" href="?page={{ page_obj.next_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}">Next</a>{% endif %}
+  </div>
+</nav>
+{% endif %}
 {% endblock %}

@@ -30,10 +30,24 @@ def send_email_notification(code: str, recipient: str, context: dict) -> Notific
     Creates a NotificationLog entry regardless of outcome so the
     communications history is always auditable.
     """
-    template = NotificationTemplate.objects.filter(code=code, is_active=True).first()
+    template = NotificationTemplate.objects.filter(
+        code=code,
+        channel=NotificationTemplate.Channel.EMAIL,
+        is_active=True,
+    ).first()
+    if template is None:
+        log = NotificationLog.objects.create(
+            channel=NotificationTemplate.Channel.EMAIL,
+            recipient=recipient,
+            subject=code,
+            status=NotificationLog.Status.FAILED,
+            error=f"No active email notification template is configured for '{code}'.",
+        )
+        logger.error("Email notification %s was not sent because its template is missing.", code)
+        return log
 
-    subject = render_template(template.subject, context) if template else code
-    body = render_template(template.body, context) if template else str(context)
+    subject = render_template(template.subject, context)
+    body = render_template(template.body, context)
 
     log = NotificationLog(
         template=template,
@@ -53,7 +67,7 @@ def send_email_notification(code: str, recipient: str, context: dict) -> Notific
             fail_silently=False,
         )
         log.status = NotificationLog.Status.SENT
-    except Exception as exc:  # noqa: BLE001 — notification failure must never break the request
+    except Exception as exc:
         log.status = NotificationLog.Status.FAILED
         log.error = str(exc)
         log.next_attempt_at = timezone.now() + timedelta(minutes=5 * max(1, log.attempt_count))

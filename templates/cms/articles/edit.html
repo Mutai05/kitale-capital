@@ -31,7 +31,7 @@
 
 <form method="post" enctype="multipart/form-data"
       action="{% if article %}{% url 'cms:article_edit' article.pk %}{% else %}{% url 'cms:article_create' %}{% endif %}"
-      class="grid max-w-6xl grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-5" novalidate>
+      class="grid max-w-6xl grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-5">
   {% csrf_token %}
 
   <!-- Core fields -->
@@ -39,38 +39,38 @@
     <h2 class="text-base font-bold text-navy mb-4">Article details</h2>
     <div class="space-y-4">
       <div>
-        <label class="form-label" for="article-title">Title <span class="text-red-500">*</span></label>
-        <input id="article-title" type="text" name="title" value="{{ article.title|default:'' }}" class="kc-input w-full" required />
+        <label class="form-label" for="{{ form.title.id_for_label }}">Title <span class="text-red-500">*</span></label>
+        {{ form.title }}
+        {% for error in form.title.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label class="form-label" for="article-category">Category</label>
-          <select id="article-category" name="category" class="kc-select w-full">
-            {% for cat in categories %}
-            <option value="{{ cat.pk }}" {% if article and article.category_id == cat.pk %}selected{% endif %}>{{ cat.name }}</option>
-            {% endfor %}
-          </select>
+          <label class="form-label" for="{{ form.category.id_for_label }}">Category</label>
+          {{ form.category }}
+          {% for error in form.category.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
         </div>
         <div>
-          <label class="form-label" for="article-image">Featured image</label>
-          <input id="article-image" type="file" name="featured_image" class="file-input file-input-bordered w-full rounded-md border-slate-300 bg-white" accept="image/*" />
+          <label class="form-label" for="{{ form.featured_image.id_for_label }}">Featured image</label>
+          {{ form.featured_image }}
+          {% for error in form.featured_image.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
           {% if article and article.featured_image %}
           <div class="mt-2"><img src="{{ article.featured_image.url }}" alt="Current featured image" class="h-20 rounded-md object-cover" /></div>
           {% endif %}
         </div>
       </div>
       <div>
-        <label class="form-label" for="article-summary">Summary <span class="text-slate-500 text-xs">(shown on listing pages)</span></label>
-        <textarea id="article-summary" name="summary" rows="3" class="kc-textarea w-full">{{ article.summary|default:'' }}</textarea>
+        <label class="form-label" for="{{ form.summary.id_for_label }}">Summary <span class="text-slate-500 text-xs">(shown on listing pages)</span></label>
+        {{ form.summary }}
+        {% for error in form.summary.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
       </div>
     </div>
   </div>
 
   <!-- Article body -->
   <div class="surface p-5 lg:col-start-1">
-    <label class="form-label mb-3 block" for="article-content">Article body</label>
-    <textarea id="article-content" name="content" rows="22" class="kc-textarea w-full leading-7"
-              placeholder="Write article content here. Use blank lines between paragraphs.">{{ article.content|default:'' }}</textarea>
+    <label class="form-label mb-3 block" for="{{ form.content.id_for_label }}">Article body</label>
+    {{ form.content }}
+    {% for error in form.content.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
     <p class="form-hint">Use short paragraphs and clear headings. Leave a blank line between paragraphs.</p>
   </div>
 
@@ -80,12 +80,14 @@
     <h2 class="text-base font-bold text-navy mt-1 mb-4">SEO settings</h2>
     <div class="space-y-3">
       <div>
-        <label class="form-label" for="article-meta-title">Meta title <span class="text-slate-500 text-xs">(optional)</span></label>
-        <input id="article-meta-title" type="text" name="meta_title" value="{{ article.meta_title|default:'' }}" class="kc-input w-full" maxlength="200" />
+        <label class="form-label" for="{{ form.meta_title.id_for_label }}">Meta title <span class="text-slate-500 text-xs">(optional)</span></label>
+        {{ form.meta_title }}
+        {% for error in form.meta_title.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
       </div>
       <div>
-        <label class="form-label" for="article-meta-description">Meta description</label>
-        <textarea id="article-meta-description" name="meta_description" rows="4" class="kc-textarea w-full">{{ article.meta_description|default:'' }}</textarea>
+        <label class="form-label" for="{{ form.meta_description.id_for_label }}">Meta description</label>
+        {{ form.meta_description }}
+        {% for error in form.meta_description.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
       </div>
     </div>
     {% if article %}
@@ -99,11 +101,17 @@
   <!-- Actions -->
   <div class="lg:col-span-2 sticky bottom-3 z-10 flex flex-wrap justify-end gap-2 rounded-lg border border-line bg-white/95 p-3 shadow-card backdrop-blur">
     <a href="{% url 'cms:articles' %}" class="btn-quiet btn">Cancel</a>
-    <button type="submit" name="action" value="save" class="btn-secondary-kit btn">Save Draft</button>
-    {% if not article or article.status != 'published' %}
-    <button type="submit" name="action" value="publish" class="btn-primary-kit btn">Publish</button>
-    {% else %}
-    <button type="submit" name="action" value="save" class="btn-primary-kit btn">Save Changes</button>
+    {% if can_edit_articles %}
+      {% if not article or article.status != 'published' %}
+      <button type="submit" name="action" value="save" class="btn-secondary-kit btn">Save Draft</button>
+      <button type="submit" name="action" value="submit_for_review" class="btn-primary-kit btn">Submit for Review</button>
+      {% endif %}
+    {% endif %}
+    {% if can_publish_articles and article and article.status == 'pending_review' %}
+    <button type="submit" name="action" value="publish" class="btn-primary-kit btn">Publish Approved Article</button>
+    {% endif %}
+    {% if can_publish_articles and article and article.status == 'published' %}
+    <button type="submit" name="status" value="draft" formaction="{% url 'cms:article_publish' article.pk %}" class="btn-secondary-kit btn">Unpublish</button>
     {% endif %}
   </div>
 </form>

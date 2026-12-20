@@ -5,34 +5,69 @@
 
 {% block admin_content %}
 <div class="page-header">
-  <div>
+  <div class="min-w-0">
     <p class="eyebrow">Operations overview</p>
-    <h1 class="page-title mt-1">Welcome, {{ request.user.first_name }}</h1>
+    <h1 class="page-title mt-1">Good day, {{ request.user.first_name }}</h1>
     <p class="page-description">Prioritize new work, applications needing follow-up, and branch activity.</p>
   </div>
-  <a href="{% url 'administration:applications_list' %}" class="btn-primary-kit btn">View applications</a>
+  <div class="flex flex-wrap gap-2">
+    <a href="{% url 'administration:tasks:list' %}" class="btn-secondary-kit btn">Open task queue</a>
+    {% if can_view_applications %}<a href="{% url 'administration:applications_list' %}" class="btn-primary-kit btn">View applications</a>{% endif %}
+  </div>
 </div>
 
 <!-- KPI Cards -->
-<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-  <div class="kpi-card"><div class="kpi-value">{{ new_applications|intcomma }}</div><div class="kpi-label">New applications</div><div class="kpi-trend text-blue-700">Needs review</div></div>
-  <div class="kpi-card"><div class="kpi-value">{{ pending_followups|intcomma }}</div><div class="kpi-label">Pending follow-ups</div><div class="kpi-trend text-amber-700">Due for contact</div></div>
-  <div class="kpi-card"><div class="kpi-value">{{ open_tickets|intcomma }}</div><div class="kpi-label">Open tickets</div><div class="kpi-trend text-red-700">Customer support</div></div>
-  <div class="kpi-card"><div class="kpi-value">{{ total_customers|intcomma }}</div><div class="kpi-label">Customer records</div><div class="kpi-trend text-slate-500">{{ active_branches }} active branches</div></div>
+<div class="mb-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-5">
+  {% if can_view_applications %}
+  <a href="{% url 'administration:applications_list' %}?status=new" class="kpi-card block rounded-2xl transition hover:-translate-y-0.5 hover:shadow-card-hover">
+  {% else %}
+  <div class="kpi-card rounded-2xl">
+  {% endif %}
+    <div class="flex items-center justify-between gap-2"><span class="rounded-xl bg-emerald/10 p-2 text-emerald"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414A2 2 0 0119 9.414V19a2 2 0 01-2 2z"/></svg></span><span class="text-xs font-semibold text-emerald">Review queue</span></div>
+    <div class="kpi-value mt-4">{{ new_applications|intcomma }}</div><div class="kpi-label">New applications</div>
+  {% if can_view_applications %}</a>{% else %}</div>{% endif %}
+  {% if can_view_applications %}
+  <a href="{% url 'administration:applications_list' %}?status=contact_pending" class="kpi-card block rounded-2xl transition hover:-translate-y-0.5 hover:shadow-card-hover">
+  {% else %}
+  <div class="kpi-card rounded-2xl">
+  {% endif %}
+    <div class="flex items-center justify-between gap-2"><span class="rounded-xl bg-gold/25 p-2 text-navy"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span><span class="text-xs font-semibold text-amber-700">Follow-up</span></div>
+    <div class="kpi-value mt-4">{{ pending_followups|intcomma }}</div><div class="kpi-label">Pending follow-ups</div>
+  {% if can_view_applications %}</a>{% else %}</div>{% endif %}
+  {% if can_manage_support %}
+  <a href="{% url 'administration:support_list' %}" class="kpi-card block rounded-2xl transition hover:-translate-y-0.5 hover:shadow-card-hover">
+  {% else %}
+  <div class="kpi-card rounded-2xl">
+  {% endif %}
+    <div class="flex items-center justify-between gap-2"><span class="rounded-xl bg-coral-light p-2 text-coral"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M18 10a6 6 0 00-12 0v3a3 3 0 003 3h1m6-6v3a3 3 0 01-3 3h-1m-2 3h4"/></svg></span><span class="text-xs font-semibold text-coral">Customer care</span></div>
+    <div class="kpi-value mt-4">{{ open_tickets|intcomma }}</div><div class="kpi-label">Unresolved tickets</div>
+  {% if can_manage_support %}</a>{% else %}</div>{% endif %}
+  {% if can_view_customers %}
+  <a href="{% url 'administration:customers_list' %}" class="kpi-card block rounded-2xl transition hover:-translate-y-0.5 hover:shadow-card-hover">
+  {% else %}
+  <div class="kpi-card rounded-2xl">
+  {% endif %}
+    <div class="flex items-center justify-between gap-2"><span class="rounded-xl bg-blue-50 p-2 text-brand-blue"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg></span><span class="text-xs font-semibold text-body">{{ active_branches }} branches</span></div>
+    <div class="kpi-value mt-4">{{ total_customers|intcomma }}</div><div class="kpi-label">Customer records</div>
+  {% if can_view_customers %}</a>{% else %}</div>{% endif %}
+  <div class="kpi-card rounded-2xl">
+    <div class="flex items-center justify-between gap-2"><span class="text-xs font-semibold text-amber-700">Published</span></div>
+    <div class="kpi-value mt-4">{{ active_products|intcomma }}</div><div class="kpi-label">Loan products</div>
+  </div>
 </div>
 
 <!-- Charts row -->
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+<div class="mb-8 grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-5">
 
   <!-- Applications by status donut -->
-  <div class="bg-white rounded-xl shadow-card p-5">
+  <div class="surface min-w-0 rounded-2xl p-5">
     <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-4">Applications by Status</h2>
     {% if status_chart %}
     <div class="space-y-2">
       {% for row in status_chart %}
       <div>
         <div class="flex justify-between text-xs mb-1">
-          <span class="text-gray-600 capitalize">{{ row.status|default:"unknown" }}</span>
+          <span class="text-gray-600">{{ row.label|default:"Unknown" }}</span>
           <span class="font-semibold text-navy">{{ row.count }}</span>
         </div>
         <div class="w-full bg-gray-100 rounded-full h-2">
@@ -53,7 +88,7 @@
   </div>
 
   <!-- Applications by product (bar chart) -->
-  <div class="bg-white rounded-xl shadow-card p-5">
+  <div class="surface min-w-0 rounded-2xl p-5">
     <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-4">Top Products (30 days)</h2>
     {% if product_chart %}
     <div class="space-y-2">
@@ -75,16 +110,17 @@
   </div>
 
   <!-- 7-day trend sparkline -->
-  <div class="bg-white rounded-xl shadow-card p-5">
+  <div class="surface min-w-0 rounded-2xl p-5">
     <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-4">Daily Applications (7 days)</h2>
     {% if daily_trend %}
-    <div class="flex items-end gap-1 h-24">
+    <div class="flex items-end gap-1 h-28" role="img" aria-label="Daily application totals for the last seven days">
       {% for day in daily_trend %}
-      <div class="flex-1 flex flex-col items-center gap-1 group">
+      <div class="flex-1 flex flex-col items-center gap-1 group" aria-label="{{ day.label }}: {{ day.count }} applications">
+        <span class="text-[10px] text-gray-500">{{ day.count }}</span>
         <div class="relative w-full" style="height: 80px">
           <div class="absolute bottom-0 w-full bg-navy rounded-t hover:bg-gold transition-colors"
                style="height: {{ day.bar_pct }}%"
-               title="{{ day.label }}: {{ day.count }} application{{ day.count|pluralize }}"></div>
+               aria-hidden="true"></div>
         </div>
         <span class="text-xs text-gray-400 truncate w-full text-center">{{ day.label }}</span>
       </div>
@@ -93,20 +129,46 @@
     <div class="text-xs text-gray-400 text-center mt-2">
       Total: {{ daily_trend_total }} application{{ daily_trend_total|pluralize }} in 7 days
     </div>
+    <details class="mt-3 border-t border-line pt-3">
+      <summary class="cursor-pointer text-xs font-semibold text-emerald">View chart data as a table</summary>
+      <table class="mt-2 w-full text-xs">
+        <caption class="sr-only">Daily application totals for the last seven days</caption>
+        <thead><tr><th scope="col" class="py-1 text-left font-semibold text-gray-500">Day</th><th scope="col" class="py-1 text-right font-semibold text-gray-500">Applications</th></tr></thead>
+        <tbody>
+          {% for day in daily_trend %}
+          <tr><th scope="row" class="py-1 text-left font-medium text-body">{{ day.label }}</th><td class="py-1 text-right text-navy">{{ day.count }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </details>
     {% else %}
     <p class="text-sm text-gray-400 text-center py-6">No recent applications.</p>
     {% endif %}
   </div>
 </div>
 
+{% if can_view_applications %}
 <!-- Recent Applications -->
-<div class="bg-white rounded-xl shadow-card overflow-hidden">
-  <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-    <h2 class="font-semibold text-navy text-sm">Recent Applications</h2>
-    <a href="{% url 'administration:applications_list' %}" class="text-xs text-brand-blue hover:underline">View all →</a>
-  </div>
+<div class="mb-3 flex items-center justify-between gap-3">
+  <h2 class="font-display text-lg font-bold text-navy">Recent applications</h2>
+  <a href="{% url 'administration:applications_list' %}" class="text-sm font-semibold text-emerald hover:text-emerald-dark">View all <span aria-hidden="true">→</span></a>
+</div>
+<div class="mb-4 space-y-3 md:hidden">
+  {% for app in recent_applications %}
+  <a href="{% url 'administration:applications_detail' app.pk %}" class="surface block min-w-0 rounded-2xl p-4 transition hover:border-emerald/30">
+    <div class="flex items-start justify-between gap-3">
+      <div class="min-w-0"><span class="font-mono text-xs font-semibold text-emerald">{{ app.reference }}</span><div class="mt-1 truncate font-semibold text-ink">{{ app.first_name }} {{ app.last_name }}</div></div>
+      <span class="status-badge {% if app.status == 'new' %}status-new{% elif app.status == 'approved' %}status-active{% elif app.status == 'declined' %}status-declined{% else %}status-pending{% endif %}">{{ app.get_status_display }}</span>
+    </div>
+    <div class="mt-3 flex flex-wrap justify-between gap-2 text-xs text-muted"><span>{{ app.product.name|default:"Financing enquiry" }}</span><span>KES {{ app.requested_amount|floatformat:0|intcomma }}</span></div>
+  </a>
+  {% empty %}
+  <div class="surface empty-state"><h2 class="empty-state-title">No applications yet</h2><p class="empty-state-message">New enquiries will appear here when customers submit an application.</p></div>
+  {% endfor %}
+</div>
+<div class="hidden overflow-hidden rounded-2xl border border-line bg-white shadow-card md:block">
   <div class="overflow-x-auto">
-    <table class="data-table">
+    <table class="data-table min-w-[820px]">
       <thead>
         <tr>
           <th>Reference</th><th>Applicant</th><th>Product</th><th>Amount</th><th>Branch</th><th>Status</th><th>Date</th>
@@ -115,7 +177,7 @@
       <tbody>
         {% for app in recent_applications %}
         <tr>
-          <td class="font-mono text-xs text-navy font-semibold">{{ app.reference }}</td>
+          <td class="font-mono text-xs text-emerald font-semibold">{{ app.reference }}</td>
           <td><div class="font-medium text-sm">{{ app.first_name }} {{ app.last_name }}</div><div class="text-xs text-gray-500">{{ app.phone }}</div></td>
           <td class="text-sm">{{ app.product.name|default:"—" }}</td>
           <td class="text-sm font-medium whitespace-nowrap">KES {{ app.requested_amount|floatformat:0|intcomma }}</td>
@@ -132,10 +194,11 @@
           <td class="text-xs text-gray-500">{{ app.submitted_at|date:"d M Y" }}</td>
         </tr>
         {% empty %}
-        <tr><td colspan="7" class="text-center text-gray-500 py-8 text-sm">No applications yet.</td></tr>
+        <tr><td colspan="7" class="py-8 text-center text-sm text-muted">No applications yet.</td></tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
 </div>
+{% endif %}
 {% endblock %}

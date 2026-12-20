@@ -6,9 +6,9 @@
 {% block portal_content %}
 <div class="page-header">
   <div>
-    <p class="eyebrow">Customer account</p>
+    <p class="eyebrow text-emerald">Your account</p>
     <h1 class="page-title mt-1">Good day, {{ customer.first_name }}</h1>
-    <p class="page-description">{{ customer.customer_number }} · {{ customer.phone }}</p>
+    <p class="page-description">Reference {{ customer.customer_number }} <span aria-hidden="true">·</span> {{ customer.phone }}</p>
   </div>
   <div class="flex gap-2">
     <a href="{% url 'portal:ticket_submit' %}" class="btn-secondary-kit btn btn-sm">Get support</a>
@@ -17,52 +17,52 @@
 </div>
 
 <!-- KPIs -->
-<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-  <div class="kpi-card">
+<div class="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+  <div class="kpi-card rounded-2xl">
     <div class="kpi-value">{{ total_applications }}</div>
     <div class="kpi-label">Applications</div>
   </div>
-  <div class="kpi-card">
-    <div class="kpi-value text-yellow-600">{{ open_ticket_count }}</div>
+  <div class="kpi-card rounded-2xl">
+    <div class="kpi-value text-amber-700">{{ open_ticket_count }}</div>
     <div class="kpi-label">Open Tickets</div>
   </div>
   {% if docs_needed %}
-  <div class="kpi-card border-l-4 border-red-500">
-    <div class="kpi-value text-red-600">{{ docs_needed }}</div>
+  <div class="kpi-card rounded-2xl border-l-4 border-amber-500">
+    <div class="kpi-value text-amber-700">{{ docs_needed }}</div>
     <div class="kpi-label">Docs Required</div>
   </div>
   {% endif %}
-  <div class="kpi-card">
-    <div class="kpi-value text-brand-green">Active</div>
+  <div class="kpi-card rounded-2xl">
+    <div class="kpi-value text-emerald">Active</div>
     <div class="kpi-label">Portal status</div>
   </div>
 </div>
 
 {% if docs_needed %}
-<div class="bg-red-50 border border-red-200 rounded-xl p-4 mb-6 flex items-start gap-3">
-  <svg class="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+<div class="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:p-5">
+  <svg class="mt-0.5 h-5 w-5 flex-shrink-0 text-amber-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
   <div>
-    <div class="font-semibold text-red-800 text-sm">Documents Required</div>
-    <div class="text-red-700 text-xs mt-0.5">{{ docs_needed }} of your application{{ docs_needed|pluralize }} need{{ docs_needed|pluralize:"s," }} additional documents. Please upload them to avoid delays.</div>
-    <a href="{% url 'portal:applications' %}" class="inline-block mt-2 text-xs text-red-700 underline font-medium">View Applications →</a>
+    <div class="font-semibold text-amber-900 text-sm">A document needs your attention</div>
+    <div class="mt-0.5 text-sm text-amber-900">{{ docs_needed }} of your application{{ docs_needed|pluralize }} need{{ docs_needed|pluralize:"s," }} additional documents. Upload them to help us continue the review.</div>
+    <a href="{% url 'portal:applications' %}" class="mt-2 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-amber-900 underline">Review documents <span aria-hidden="true">→</span></a>
   </div>
 </div>
 {% endif %}
 
 <!-- Recent applications -->
-<div class="bg-white rounded-xl shadow-card overflow-hidden mb-6">
-  <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-    <h2 class="font-semibold text-navy text-sm">My Applications</h2>
-    <a href="{% url 'portal:applications' %}" class="text-xs text-brand-blue hover:underline">View all →</a>
+<div class="surface mb-6 overflow-hidden rounded-2xl">
+  <div class="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
+    <h2 class="font-display font-bold text-navy">My applications</h2>
+    <a href="{% url 'portal:applications' %}" class="text-sm font-semibold text-emerald hover:underline">View all <span aria-hidden="true">→</span></a>
   </div>
   <ul class="divide-y divide-gray-100">
     {% for app in recent_applications %}
     <li>
-      <a href="{% url 'portal:application_detail' app.reference %}" class="flex items-center justify-between px-5 py-3 hover:bg-gray-50">
-        <div>
-          <div class="font-mono text-xs text-navy font-semibold">{{ app.reference }}</div>
-          <div class="text-sm text-gray-700 mt-0.5">{{ app.product.name|default:"Financing Enquiry" }}</div>
-          <div class="text-xs text-gray-400">{{ app.submitted_at|date:"d M Y" }} · KES {{ app.requested_amount|floatformat:0|intcomma }}</div>
+      <a href="{% url 'portal:application_detail' app.reference %}" class="flex min-w-0 items-center justify-between gap-3 px-4 py-4 transition-colors hover:bg-emerald/5 sm:px-5">
+        <div class="min-w-0">
+          <div class="break-all font-mono text-xs font-semibold text-emerald">{{ app.reference }}</div>
+          <div class="mt-0.5 truncate text-sm font-semibold text-ink">{{ app.product.name|default:"Financing Enquiry" }}</div>
+          <div class="text-xs text-muted">{{ app.submitted_at|date:"d M Y" }} <span aria-hidden="true">·</span> KES {{ app.requested_amount|floatformat:0|intcomma }}</div>
         </div>
         <div class="flex items-center gap-2">
           <span class="status-badge {% if app.status == 'new' %}status-new{% elif app.status == 'approved' %}status-active{% elif app.status == 'declined' %}status-declined{% else %}status-pending{% endif %}">{{ app.get_status_display }}</span>
@@ -71,8 +71,11 @@
       </a>
     </li>
     {% empty %}
-    <li class="px-5 py-6 text-sm text-gray-500 text-center">
-      No applications yet. <a href="{% url 'applications:start' %}" class="text-brand-blue underline">Apply now.</a>
+    <li class="empty-state px-5 py-8">
+      <span class="empty-state-icon"><svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7h8m-8 4h8m-8 4h5m5 5H6a2 2 0 01-2-2V5a2 2 0 012-2h8l5 5v10a2 2 0 01-2 2z"/></svg></span>
+      <span class="empty-state-title">Your applications will appear here</span>
+      <span class="empty-state-message">When you apply, you can follow progress and respond to requests from this page.</span>
+      <a href="{% url 'applications:start' %}" class="btn-primary-kit btn btn-sm mt-4">Explore financing</a>
     </li>
     {% endfor %}
   </ul>
@@ -80,18 +83,18 @@
 
 <!-- Open tickets -->
 {% if open_tickets %}
-<div class="bg-white rounded-xl shadow-card overflow-hidden">
-  <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-    <h2 class="font-semibold text-navy text-sm">Open Support Requests</h2>
-    <a href="{% url 'portal:tickets' %}" class="text-xs text-brand-blue hover:underline">View all →</a>
+<div class="surface overflow-hidden rounded-2xl">
+  <div class="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
+    <h2 class="font-display font-bold text-navy">Open support requests</h2>
+    <a href="{% url 'portal:tickets' %}" class="text-sm font-semibold text-emerald hover:underline">View all <span aria-hidden="true">→</span></a>
   </div>
   <ul class="divide-y divide-gray-100">
     {% for ticket in open_tickets %}
     <li>
-      <a href="{% url 'portal:ticket_detail' ticket.reference %}" class="flex items-center justify-between px-5 py-3 hover:bg-gray-50">
-        <div>
-          <div class="font-mono text-xs text-navy font-semibold">{{ ticket.reference }}</div>
-          <div class="text-sm text-gray-700 mt-0.5">{{ ticket.subject|truncatechars:50 }}</div>
+      <a href="{% url 'portal:ticket_detail' ticket.reference %}" class="flex min-w-0 items-center justify-between gap-3 px-4 py-4 transition-colors hover:bg-emerald/5 sm:px-5">
+        <div class="min-w-0">
+          <div class="break-all font-mono text-xs font-semibold text-emerald">{{ ticket.reference }}</div>
+          <div class="mt-0.5 truncate text-sm font-semibold text-ink">{{ ticket.subject|truncatechars:50 }}</div>
         </div>
         <span class="status-badge {% if ticket.status == 'open' %}status-new{% elif ticket.status == 'resolved' %}status-active{% else %}status-pending{% endif %}">{{ ticket.get_status_display }}</span>
       </a>

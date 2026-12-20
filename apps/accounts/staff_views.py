@@ -48,6 +48,8 @@ class StaffCreateForm(django_forms.ModelForm):
         cleaned = super().clean()
         p1 = cleaned.get("password1", "")
         p2 = cleaned.get("password2", "")
+        if cleaned.get("role") == User.Role.BRANCH_MANAGER and not cleaned.get("branch"):
+            self.add_error("branch", "A branch manager must be assigned to a branch.")
         if p1 and p1 != p2:
             self.add_error("password2", "Passwords do not match.")
         if p1 and len(p1) < 8:
@@ -72,6 +74,12 @@ class StaffEditForm(django_forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["is_active"].widget.attrs["class"] = "checkbox checkbox-sm"
         self.fields["branch"].required = False
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("role") == User.Role.BRANCH_MANAGER and not cleaned.get("branch"):
+            self.add_error("branch", "A branch manager must be assigned to a branch.")
+        return cleaned
 
 
 def staff_list(request):

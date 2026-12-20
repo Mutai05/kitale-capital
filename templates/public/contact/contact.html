@@ -5,13 +5,15 @@
 
 {% block content %}
 
-<section class="relative overflow-hidden bg-navy text-white py-14 md:py-18">
-  <div class="absolute inset-0 bg-[radial-gradient(circle_at_85%_15%,rgba(200,169,107,0.16),transparent_30%),linear-gradient(135deg,#10243E_0%,#183452_100%)]"></div>
-  <div class="container-site relative">
-    <p class="eyebrow text-gold-light mb-3">We're here to help</p>
-    <h1 class="font-display text-4xl md:text-5xl font-extrabold mb-3 text-white">Talk to Kitale Capital</h1>
-    <p class="text-slate-200 text-lg max-w-xl">Send your question and our team will get back to you through your preferred contact details.</p>
+<section class="public-hero py-14 md:py-18">
+  <img src="{% static 'images/financial-consultation.webp' %}" alt="" aria-hidden="true"
+       class="pointer-events-none absolute inset-y-0 right-0 h-full w-1/2 object-cover object-center opacity-20 mix-blend-multiply [mask-image:linear-gradient(to_right,transparent,black_48%)]" />
+  <div class="container-site relative z-10">
+    <p class="eyebrow mb-3 text-emerald-800">We're here to help</p>
+    <h1 class="mb-3 font-display text-4xl font-extrabold text-navy md:text-5xl">Talk to Kitale Capital</h1>
+    <p class="max-w-xl text-lg text-body">Send your question and our team will get back to you through your preferred contact details.</p>
   </div>
+  <span class="absolute bottom-3 right-4 z-10 rounded-full bg-white/80 px-3 py-1 text-[10px] font-semibold text-muted">Illustrative photography</span>
 </section>
 
 <section class="section bg-brand-bg">
@@ -22,60 +24,94 @@
       <div class="lg:col-span-2">
         <div class="surface p-6 md:p-8">
           <h2 class="text-xl font-bold text-navy mb-1">Send us a message</h2>
-          <p class="text-sm text-slate-500 mb-6">Fields marked as required help us respond to your enquiry.</p>
+          <p class="text-sm text-slate-500 mb-6">Fields marked <span class="font-bold text-red-700" aria-hidden="true">*</span> are required to help us respond.</p>
+          {% if form.non_field_errors %}<div class="alert-error mb-5 text-sm" role="alert">{{ form.non_field_errors }}</div>{% endif %}
           {% if selected_branch_name %}
           <div class="alert-info text-sm mb-4">
             <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
             Enquiring about <strong>{{ selected_branch_name }}</strong>
           </div>
           {% endif %}
-          <form method="post" class="space-y-5" novalidate>
+          <form method="post" class="space-y-5">
             {% csrf_token %}
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div>
-                <label class="form-label" for="{{ form.full_name.id_for_label }}">{{ form.full_name.label }}</label>
+                <label class="form-label" for="{{ form.full_name.id_for_label }}">{{ form.full_name.label }} <span class="text-red-700" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+                {% if form.full_name.errors %}
+                {% render_field form.full_name placeholder="Your full name" aria-invalid="true" aria-describedby="full-name-error" %}
+                <p id="full-name-error" class="form-error" role="alert">{{ form.full_name.errors.0 }}</p>
+                {% else %}
                 {% render_field form.full_name placeholder="Your full name" %}
-                {% if form.full_name.errors %}<p class="form-error">{{ form.full_name.errors.0 }}</p>{% endif %}
+                {% endif %}
               </div>
               <div>
-                <label class="form-label" for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
+                <label class="form-label" for="{{ form.phone.id_for_label }}">{{ form.phone.label }} <span class="text-red-700" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+                {% if form.phone.errors %}
+                {% render_field form.phone placeholder="07XXXXXXXX" aria-invalid="true" aria-describedby="phone-error" %}
+                <p id="phone-error" class="form-error" role="alert">{{ form.phone.errors.0 }}</p>
+                {% else %}
                 {% render_field form.phone placeholder="07XXXXXXXX" %}
-                {% if form.phone.errors %}<p class="form-error">{{ form.phone.errors.0 }}</p>{% endif %}
+                {% endif %}
               </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div>
                 <label class="form-label" for="{{ form.email.id_for_label }}">{{ form.email.label }} <span class="text-gray-400 text-xs">(optional)</span></label>
+                {% if form.email.errors %}
+                {% render_field form.email placeholder="you@example.com" aria-invalid="true" aria-describedby="email-error" %}
+                <p id="email-error" class="form-error" role="alert">{{ form.email.errors.0 }}</p>
+                {% else %}
                 {% render_field form.email placeholder="you@example.com" %}
-                {% if form.email.errors %}<p class="form-error">{{ form.email.errors.0 }}</p>{% endif %}
+                {% endif %}
               </div>
               <div>
-                <label class="form-label" for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>
+                <label class="form-label" for="{{ form.category.id_for_label }}">{{ form.category.label }} <span class="text-red-700" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+                {% if form.category.errors %}
+                {% render_field form.category aria-invalid="true" aria-describedby="category-error" %}
+                <p id="category-error" class="form-error" role="alert">{{ form.category.errors.0 }}</p>
+                {% else %}
                 {% render_field form.category %}
-                {% if form.category.errors %}<p class="form-error">{{ form.category.errors.0 }}</p>{% endif %}
+                {% endif %}
               </div>
             </div>
             <div>
-              <label class="form-label" for="{{ form.subject.id_for_label }}">{{ form.subject.label }}</label>
+              <label class="form-label" for="{{ form.subject.id_for_label }}">{{ form.subject.label }} <span class="text-red-700" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+              {% if form.subject.errors %}
+              {% render_field form.subject placeholder="Brief subject" aria-invalid="true" aria-describedby="subject-error" %}
+              <p id="subject-error" class="form-error" role="alert">{{ form.subject.errors.0 }}</p>
+              {% else %}
               {% render_field form.subject placeholder="Brief subject" %}
-              {% if form.subject.errors %}<p class="form-error">{{ form.subject.errors.0 }}</p>{% endif %}
+              {% endif %}
             </div>
             <div>
-              <label class="form-label" for="{{ form.message.id_for_label }}">{{ form.message.label }}</label>
+              <label class="form-label" for="{{ form.message.id_for_label }}">{{ form.message.label }} <span class="text-red-700" aria-hidden="true">*</span><span class="sr-only">(required)</span></label>
+              {% if form.message.errors %}
+              {% render_field form.message placeholder="How can we help you?" rows="5" aria-invalid="true" aria-describedby="message-error" %}
+              <p id="message-error" class="form-error" role="alert">{{ form.message.errors.0 }}</p>
+              {% else %}
               {% render_field form.message placeholder="How can we help you?" rows="5" %}
-              {% if form.message.errors %}<p class="form-error">{{ form.message.errors.0 }}</p>{% endif %}
+              {% endif %}
             </div>
             <div>
               <label class="form-label" for="{{ form.preferred_branch.id_for_label }}">{{ form.preferred_branch.label }} <span class="text-gray-400 text-xs">(optional)</span></label>
+              {% if form.preferred_branch.errors %}
+              {% render_field form.preferred_branch aria-invalid="true" aria-describedby="preferred-branch-error" %}
+              <p id="preferred-branch-error" class="form-error" role="alert">{{ form.preferred_branch.errors.0 }}</p>
+              {% else %}
               {% render_field form.preferred_branch %}
+              {% endif %}
             </div>
             <div class="flex items-start gap-3">
+              {% if form.privacy_acknowledged.errors %}
+              {% render_field form.privacy_acknowledged class+="checkbox" aria-invalid="true" aria-describedby="privacy-acknowledged-error" %}
+              {% else %}
               {% render_field form.privacy_acknowledged class+="checkbox" %}
+              {% endif %}
               <label for="{{ form.privacy_acknowledged.id_for_label }}" class="text-sm text-gray-700 leading-relaxed cursor-pointer">
-                I have read and understood the <a href="/privacy-policy/" class="text-brand-blue underline">Privacy Policy</a> and consent to Kitale Capital processing my information to respond to this enquiry.
+                I have read and understood the <a href="/privacy-policy/" class="text-brand-blue underline">Privacy Policy</a> and consent to Kitale Capital processing my information to respond to this enquiry. <span class="text-red-700" aria-hidden="true">*</span><span class="sr-only">(required)</span>
               </label>
             </div>
-            {% if form.privacy_acknowledged.errors %}<p class="form-error">{{ form.privacy_acknowledged.errors.0 }}</p>{% endif %}
+            {% if form.privacy_acknowledged.errors %}<p id="privacy-acknowledged-error" class="form-error" role="alert">{{ form.privacy_acknowledged.errors.0 }}</p>{% endif %}
             <button type="submit" class="btn-primary-kit btn w-full sm:w-auto">Send message</button>
           </form>
         </div>

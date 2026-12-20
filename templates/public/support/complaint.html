@@ -1,0 +1,48 @@
+{% extends "public/base.html" %}
+{% load widget_tweaks %}
+
+{% block title %}Submit a Formal Complaint{% endblock %}
+{% block content %}
+<section class="public-hero py-12 md:py-16">
+  <div class="container-site relative z-10">
+    <p class="eyebrow text-emerald-800">Customer care</p>
+    <h1 class="mt-3 font-display text-4xl font-extrabold text-navy md:text-5xl">Formal complaints</h1>
+    <p class="mt-3 max-w-2xl text-lg leading-relaxed text-body">Tell us what happened. Your complaint will receive a reference and be tracked through investigation, escalation, resolution and follow-up.</p>
+  </div>
+</section>
+<section class="section bg-canvas">
+  <div class="container-site mx-auto max-w-3xl">
+    <form method="post" class="surface space-y-5 rounded-2xl p-5 shadow-card sm:p-7 md:p-8" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert-error p-3 text-sm">{{ form.non_field_errors }}</div>{% endif %}
+      <div>
+        <p class="eyebrow text-emerald">Complaint details</p>
+        <h2 class="mt-1 font-display text-xl font-bold text-navy">Help us understand your concern</h2>
+        <p class="mt-2 text-sm leading-relaxed text-muted">Include the key details and how you would like us to follow up. Fields marked required must be completed.</p>
+      </div>
+      {% for field in form %}
+      <div>
+        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {% if field.name == "description" %}
+          {% render_field field class="kc-textarea" rows="6" %}
+        {% elif field.name == "category" %}
+          {% render_field field class="kc-select" %}
+        {% elif field.name == "phone" %}
+          {% render_field field class="kc-input" inputmode="tel" autocomplete="tel" %}
+        {% elif field.name == "email" %}
+          {% render_field field class="kc-input" autocomplete="email" %}
+        {% elif field.name == "related_reference" %}
+          {% render_field field class="kc-input" autocapitalize="characters" %}
+        {% else %}
+          {% render_field field class="kc-input" %}
+        {% endif %}
+        {% for error in field.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+      </div>
+      {% endfor %}
+      <p class="rounded-xl border border-emerald/15 bg-emerald/5 p-4 text-sm leading-relaxed text-body">If this complaint relates to an application, enter its reference and the same phone number used on the application.</p>
+      <button type="submit" class="btn-primary-kit btn min-h-11 w-full sm:w-auto">Submit Formal Complaint</button>
+    </form>
+    <p class="mt-5 text-center text-sm text-muted">Need general help instead? <a href="{% url 'support:support' %}" class="font-semibold text-emerald hover:underline">Contact customer support</a>.</p>
+  </div>
+</section>
+{% endblock %}

@@ -3,12 +3,18 @@ Core service tests — transaction-safe reference generation.
 """
 
 from django.test import TestCase
+from django.urls import reverse
 from decimal import Decimal as D
+from django.utils import timezone
+from datetime import timedelta
 
 from apps.applications.models import LoanApplication
 from apps.customers.models import Customer
+from apps.marketing.models import Banner, Testimonial
 from apps.support.models import SupportTicket
 from apps.contact.models import ContactEnquiry
+from .context_processors import _menu_items
+from .models import HomepageSection, NavigationItem, NavigationMenu
 from .services import generate_reference
 from django.core.cache import cache
 from django.test import RequestFactory, override_settings
@@ -88,3 +94,169 @@ class WizardDocumentCleanupTests(TestCase):
 
             self.assertFalse(os.path.exists(old_path))
             self.assertTrue(os.path.exists(new_path))
+
+
+class PublicInformationPageTests(TestCase):
+    def test_homepage_describes_calculator_as_a_link_to_an_estimate(self):
+        response = self.client.get(reverse("core:home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Estimate before you apply")
+        self.assertContains(response, 'class="text-3xl md:text-4xl font-bold mb-4 text-white">Estimate Your Repayment</h2>')
+        self.assertContains(response, reverse("calculators:calculator"))
+        self.assertNotContains(response, "Quick Calculator")
+
+    def test_about_page_renders_local_illustrative_photography(self):
+        response = self.client.get(reverse("core:about"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "About Kitale Capital")
+        self.assertContains(response, "Illustrative image")
+        self.assertContains(response, "financial advisory conversation in Kenya")
+
+    def test_corporate_responsibility_page_renders_focus_areas(self):
+        response = self.client.get(reverse("core:csr"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Corporate responsibility")
+        self.assertContains(response, "Financial literacy")
+        self.assertContains(response, "Illustrative image")
+
+    def test_how_to_apply_page_renders_steps_and_working_actions(self):
+        response = self.client.get(reverse("core:how_to_apply"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Your application, step by step")
+        self.assertContains(response, reverse("calculators:calculator"))
+        self.assertContains(response, reverse("contact:contact"))
+
+
+class HomepageCmsPublishingTests(TestCase):
+    def test_homepage_renders_current_banners_and_consented_testimonials_only(self):
+        now = timezone.now()
+        Banner.objects.create(
+            name="Current offer",
+            heading="A current offer",
+            cta_label="Learn more",
+            cta_url="/loans/",
+            start_date=now - timedelta(days=1),
+            end_date=now + timedelta(days=1),
+        )
+        Banner.objects.create(
+            name="Future offer",
+            heading="A future offer",
+            start_date=now + timedelta(days=1),
+        )
+        Testimonial.objects.create(
+            name="Consenting customer",
+            content="The team helped me understand my options.",
+            is_active=True,
+            is_featured=True,
+            consent_confirmed=True,
+            consent_confirmed_at=now,
+        )
+        Testimonial.objects.create(
+            name="Unconfirmed customer",
+            content="This must not appear publicly.",
+            is_active=True,
+            is_featured=True,
+        )
+
+        response = self.client.get(reverse("core:home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "A current offer")
+        self.assertNotContains(response, "A future offer")
+        self.assertContains(response, "Consenting customer")
+        self.assertNotContains(response, "Unconfirmed customer")
+
+    def test_disabled_homepage_section_is_not_rendered(self):
+        HomepageSection.objects.create(
+            key="about",
+            heading="Disabled CMS section",
+            is_enabled=False,
+        )
+
+        response = self.client.get(reverse("core:home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "Disabled CMS section")
+
+
+class PublicNavigationTests(TestCase):
+    def test_navigation_prefetches_children_without_per_item_queries(self):
+        menu = NavigationMenu.objects.create(
+            name="Main",
+            location=NavigationMenu.Location.MAIN,
+        )
+        for index in range(3):
+            parent = NavigationItem.objects.create(
+                menu=menu,
+                label=f"Parent {index}",
+                url=f"/parent-{index}/",
+            )
+            NavigationItem.objects.create(
+                menu=menu,
+                parent=parent,
+                label=f"Child {index}",
+                url=f"/child-{index}/",
+            )
+
+        with self.assertNumQueries(2):
+            items = _menu_items(menu)
+
+        self.assertEqual(
+            [item["children"][0]["label"] for item in items],
+            ["Child 0", "Child 1", "Child 2"],
+        )
+
+    def test_navigation_uses_location_and_device_visibility_settings(self):
+        main_menu = NavigationMenu.objects.create(
+            name="Main",
+            location=NavigationMenu.Location.MAIN,
+        )
+        NavigationItem.objects.create(
+            menu=main_menu,
+            label="Desktop link",
+            url="/desktop/",
+            desktop_visible=True,
+            mobile_visible=False,
+        )
+        mobile_menu = NavigationMenu.objects.create(
+            name="Mobile",
+            location=NavigationMenu.Location.MOBILE,
+        )
+        NavigationItem.objects.create(
+            menu=mobile_menu,
+            label="Mobile link",
+            url="/mobile/",
+            desktop_visible=False,
+            mobile_visible=True,
+            open_in_new_tab=True,
+        )
+        footer_menu = NavigationMenu.objects.create(
+            name="Footer secondary",
+            location=NavigationMenu.Location.FOOTER_SECONDARY,
+        )
+        NavigationItem.objects.create(
+            menu=footer_menu,
+            label="Footer-only link",
+            url="/footer-only/",
+        )
+
+        response = self.client.get(reverse("core:home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            [item["label"] for item in response.context["nav_items"]],
+            ["Desktop link"],
+        )
+        self.assertEqual(
+            [item["label"] for item in response.context["mobile_nav_items"]],
+            ["Mobile link"],
+        )
+        self.assertEqual(
+            [item["label"] for item in response.context["footer_secondary_items"]],
+            ["Footer-only link"],
+        )
+        self.assertContains(response, 'target="_blank" rel="noopener noreferrer"')

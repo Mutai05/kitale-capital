@@ -1,38 +1,37 @@
 {# Usage: {% include "public/applications/_progress.html" with step=2 total_steps=6 label="Personal Information" %} #}
 {% load kc_tags %}
-<div class="mb-6">
-
-  <!-- Step label and fraction -->
-  <div class="flex items-center justify-between mb-3">
-    <div>
-      <span class="text-[11px] font-bold uppercase tracking-[0.12em] text-brand-blue">Step {{ step }} of {{ total_steps }}</span>
-      {% if label %}<p class="mt-1 text-base font-semibold text-navy">{{ label }}</p>{% endif %}
+<nav class="mb-7 rounded-2xl border border-line bg-white p-4 shadow-card sm:p-5" aria-label="Application progress">
+  <div class="mb-3 flex items-center justify-between gap-4">
+    <div class="min-w-0">
+      <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-emerald">Step {{ step }} of {{ total_steps }}</p>
+      {% if label %}<p class="mt-1 truncate text-sm font-bold text-navy sm:text-base">{{ label }}</p>{% endif %}
     </div>
-    <span class="text-xs font-medium text-slate-400">{{ step }} / {{ total_steps }}</span>
+    <span class="shrink-0 rounded-full bg-canvas px-3 py-1 text-xs font-semibold tabular-nums text-body">{{ step }} / {{ total_steps }}</span>
   </div>
 
-  <!-- Progress bar -->
-  <div class="w-full bg-gray-200 rounded-full h-2 mb-3">
-    <div class="bg-navy h-2 rounded-full transition-all duration-500"
+  <div class="mb-4 h-2 overflow-hidden rounded-full bg-slate-100"
+       role="progressbar" aria-label="Application completion" aria-valuemin="1" aria-valuemax="{{ total_steps }}" aria-valuenow="{{ step }}">
+    <div class="h-full rounded-full bg-emerald transition-[width] duration-300 motion-reduce:transition-none"
          style="width: {% widthratio step total_steps 100 %}%"></div>
   </div>
 
-  <!-- Named step strip (desktop only) -->
-  <div class="hidden sm:grid grid-cols-6 text-center text-[11px] mt-1" style="gap:2px">
+  <ol class="hidden grid-cols-6 gap-1 text-center sm:grid">
     {% with steps="Product,Personal,Income,Documents,Consent,Review" %}
     {% for name in steps|split:"," %}
-    <div class="flex flex-col items-center">
-      <div class="w-5 h-5 rounded-full mx-auto flex items-center justify-center font-bold mb-0.5
-        {% if forloop.counter == step %}bg-navy text-white
-        {% elif forloop.counter < step %}bg-green-500 text-white
-        {% else %}bg-gray-200 text-gray-400{% endif %}">
+    <li class="flex min-w-0 flex-col items-center gap-1"
+        {% if forloop.counter == step %}aria-current="step"{% endif %}>
+      <span aria-hidden="true" class="flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-bold
+        {% if forloop.counter == step %}bg-navy text-white ring-4 ring-navy/10
+        {% elif forloop.counter < step %}bg-emerald/10 text-emerald
+        {% else %}bg-slate-100 text-slate-500{% endif %}">
         {% if forloop.counter < step %}✓{% else %}{{ forloop.counter }}{% endif %}
-      </div>
-      <span class="{% if forloop.counter == step %}text-navy font-semibold{% elif forloop.counter < step %}text-green-600{% else %}text-gray-400{% endif %}">
-        {{ name }}
       </span>
-    </div>
+      <span class="max-w-full truncate text-[11px]
+        {% if forloop.counter == step %}font-bold text-navy
+        {% elif forloop.counter < step %}font-semibold text-emerald
+        {% else %}text-muted{% endif %}">{{ name }}</span>
+    </li>
     {% endfor %}
     {% endwith %}
-  </div>
-</div>
+  </ol>
+</nav>

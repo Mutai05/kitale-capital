@@ -39,10 +39,13 @@ urlpatterns = [
     path("products/", admin_views.products_list, name="products_list"),
     path("products/new/", admin_views.products_create, name="products_create"),
     path("products/<int:pk>/", admin_views.products_edit, name="products_edit"),
+    path("campaigns/", include(("apps.marketing.admin_urls", "campaigns"), namespace="campaigns")),
 
     # Support
     path("support/", admin_views.support_list, name="support_list"),
     path("support/<int:pk>/", admin_views.ticket_detail, name="ticket_detail"),
+    path("complaints/", include(("apps.support.admin_urls", "complaints"), namespace="complaints")),
+    path("tasks/", include(("apps.tasks.urls", "tasks"), namespace="tasks")),
 
     # 2FA
     path("2fa/", totp_views.totp_verify, name="totp_verify"),
@@ -60,4 +63,5 @@ urlpatterns = [
 
     # Reports registration is in root urls.py
     path("enquiries/", admin_views.enquiries_list, name="enquiries_list"),
+    path("enquiries/<int:pk>/", admin_views.enquiry_detail, name="enquiries_detail"),
 ]

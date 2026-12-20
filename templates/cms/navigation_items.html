@@ -30,6 +30,10 @@
           <span class="badge badge-xs bg-navy/10 text-navy">order {{ item.display_order }}</span>
         </div>
         <div class="flex gap-1">
+          <form method="post">{% csrf_token %}<input type="hidden" name="action" value="move_item" /><input type="hidden" name="item_id" value="{{ item.pk }}" /><input type="hidden" name="direction" value="up" />
+            <button type="submit" class="btn btn-xs btn-ghost" aria-label="Move {{ item.label }} up" title="Move up">↑</button></form>
+          <form method="post">{% csrf_token %}<input type="hidden" name="action" value="move_item" /><input type="hidden" name="item_id" value="{{ item.pk }}" /><input type="hidden" name="direction" value="down" />
+            <button type="submit" class="btn btn-xs btn-ghost" aria-label="Move {{ item.label }} down" title="Move down">↓</button></form>
           <form method="post">{% csrf_token %}<input type="hidden" name="action" value="toggle_item" /><input type="hidden" name="item_id" value="{{ item.pk }}" />
             <button type="submit" class="btn btn-xs btn-ghost {% if item.is_active %}text-orange-700{% else %}text-green-700{% endif %}">{{ item.is_active|yesno:"Hide,Show" }}</button></form>
           <form method="post" onsubmit="return confirm('Delete this item and all its children?')">{% csrf_token %}<input type="hidden" name="action" value="delete_item" /><input type="hidden" name="item_id" value="{{ item.pk }}" />
@@ -46,6 +50,10 @@
             {% if child.url %}<span class="font-mono text-xs text-gray-400">{{ child.url }}</span>{% endif %}
           </div>
           <div class="flex gap-1">
+            <form method="post">{% csrf_token %}<input type="hidden" name="action" value="move_item" /><input type="hidden" name="item_id" value="{{ child.pk }}" /><input type="hidden" name="direction" value="up" />
+              <button type="submit" class="btn btn-xs btn-ghost" aria-label="Move {{ child.label }} up" title="Move up">↑</button></form>
+            <form method="post">{% csrf_token %}<input type="hidden" name="action" value="move_item" /><input type="hidden" name="item_id" value="{{ child.pk }}" /><input type="hidden" name="direction" value="down" />
+              <button type="submit" class="btn btn-xs btn-ghost" aria-label="Move {{ child.label }} down" title="Move down">↓</button></form>
             <form method="post">{% csrf_token %}<input type="hidden" name="action" value="toggle_item" /><input type="hidden" name="item_id" value="{{ child.pk }}" />
               <button type="submit" class="btn btn-xs btn-ghost text-xs {% if child.is_active %}text-orange-700{% else %}text-green-700{% endif %}">{{ child.is_active|yesno:"Hide,Show" }}</button></form>
             <form method="post">{% csrf_token %}<input type="hidden" name="action" value="delete_item" /><input type="hidden" name="item_id" value="{{ child.pk }}" />
@@ -66,7 +74,7 @@
 <!-- Add item form -->
 <div class="surface p-5">
   <h2 class="text-base font-bold text-navy mb-4">Add navigation item</h2>
-  <form method="post" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 items-end">
+  <form method="post" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-3 items-end">
     {% csrf_token %}<input type="hidden" name="action" value="add_item" />
     <div class="sm:col-span-1"><label class="form-label" for="item-label">Label <span class="text-red-500">*</span></label><input id="item-label" type="text" name="label" class="kc-input w-full" placeholder="e.g. About Us" required /></div>
     <div class="sm:col-span-2"><label class="form-label" for="item-url">URL</label><input id="item-url" type="text" name="url" class="kc-input w-full" placeholder="/about/" /></div>
@@ -78,7 +86,12 @@
       </select>
     </div>
     <div><label class="form-label" for="item-order">Display order</label><input id="item-order" type="number" name="display_order" value="0" min="0" class="kc-input w-full" /></div>
-    <div class="sm:col-span-2 md:col-span-5 flex justify-end"><button type="submit" class="btn-primary-kit btn btn-sm">Add item</button></div>
+    <div class="sm:col-span-2 md:col-span-6 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+      <label class="inline-flex items-center gap-2"><input type="checkbox" name="desktop_visible" checked class="checkbox checkbox-sm" />Show on desktop</label>
+      <label class="inline-flex items-center gap-2"><input type="checkbox" name="mobile_visible" checked class="checkbox checkbox-sm" />Show on mobile</label>
+      <label class="inline-flex items-center gap-2"><input type="checkbox" name="open_in_new_tab" class="checkbox checkbox-sm" />Open in new tab</label>
+    </div>
+    <div class="sm:col-span-2 md:col-span-6 flex justify-end"><button type="submit" class="btn-primary-kit btn btn-sm">Add item</button></div>
   </form>
 </div>
 {% endblock %}

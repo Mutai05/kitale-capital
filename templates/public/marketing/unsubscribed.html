@@ -1,0 +1,12 @@
+{% extends "public/base.html" %}
+
+{% block title %}Subscription Updated{% endblock %}
+{% block content %}
+<section class="section bg-brand-bg min-h-[55vh]">
+  <div class="surface mx-auto max-w-xl p-8 text-center">
+    <h1 class="text-2xl font-bold text-navy">{% if unsubscribed %}You have been unsubscribed{% else %}Subscription already inactive{% endif %}</h1>
+    <p class="mt-3 text-sm text-slate-600">Marketing emails will no longer be sent to {{ subscriber.email }}. You can subscribe again later using the website signup form.</p>
+    <a href="/" class="btn-secondary-kit btn mt-6">Return to Kitale Capital</a>
+  </div>
+</section>
+{% endblock %}

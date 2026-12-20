@@ -134,8 +134,10 @@
         <label class="flex items-center gap-2 text-sm cursor-pointer">
           {% render_field form.calculator_enabled class+="checkbox checkbox-sm" %} Calculator enabled
         </label>
+        {% if form.calculator_enabled.errors %}<p class="form-error">{{ form.calculator_enabled.errors.0 }}</p>{% endif %}
       </div>
     </div>
+    <p class="form-hint mt-2">Online repayment estimates currently support monthly-term products only.</p>
     <div class="alert-info text-xs mt-4">
       Material changes to amounts, terms, or rates on a published product are automatically returned to the review workflow before becoming public.
     </div>
@@ -207,8 +209,9 @@
       <input type="hidden" name="action" value="add_fee" />
       <div class="flex-1 min-w-32">{% render_field fee_form.name placeholder="Fee name" %}</div>
       {% render_field fee_form.fee_type %}
-      {% render_field fee_form.amount placeholder="Value" %}
-      <label class="flex items-center gap-1 text-xs pb-2">{% render_field fee_form.is_upfront class+="checkbox checkbox-xs" %} upfront</label>
+      <div>{% render_field fee_form.amount placeholder="Value" %}
+        {% if fee_form.amount.errors %}<p class="form-error">{{ fee_form.amount.errors.0 }}</p>{% endif %}</div>
+      <label class="flex items-center gap-1 text-xs pb-2">{% render_field fee_form.is_upfront class+="checkbox checkbox-xs" %} paid upfront</label>
       <button class="btn btn-sm btn-primary-kit">Add Fee</button>
     </form>
     {% endif %}

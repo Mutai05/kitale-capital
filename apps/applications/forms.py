@@ -5,9 +5,19 @@ from django import forms
 from apps.products.models import Product
 from apps.branches.models import Branch
 
+
+class ApplicationProductChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, product):
+        unit = product.get_term_unit_display().lower()
+        return (
+            f"{product.name} "
+            f"({product.minimum_term}-{product.maximum_term} {unit})"
+        )
+
+
 class ApplicationStep1Form(forms.Form):
     """Step 1: Product selection."""
-    product = forms.ModelChoiceField(
+    product = ApplicationProductChoiceField(
         queryset=Product.objects.filter(status=Product.Status.PUBLISHED),
         empty_label="Select a financing product",
         widget=forms.Select(attrs={"class": "kc-select w-full"}),
@@ -18,7 +28,10 @@ class ApplicationStep1Form(forms.Form):
     )
     repayment_period = forms.IntegerField(
         min_value=1,
-        widget=forms.NumberInput(attrs={"class": "kc-input w-full", "placeholder": "Months"}),
+        widget=forms.NumberInput(attrs={
+            "class": "kc-input w-full",
+            "placeholder": "Number of periods",
+        }),
     )
     loan_purpose = forms.CharField(
         max_length=500, required=False,
@@ -31,21 +44,42 @@ class ApplicationStep1Form(forms.Form):
         widget=forms.Select(attrs={"class": "kc-select w-full"}),
     )
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        product_id = (
+            self.data.get(self.add_prefix("product"))
+            if self.is_bound
+            else self.initial.get("product")
+        )
+        if str(product_id or "").isdecimal():
+            product = self.fields["product"].queryset.filter(pk=product_id).first()
+            if product:
+                unit = product.get_term_unit_display().lower()
+                self.fields["repayment_period"].label = f"Repayment period ({unit})"
+                self.fields["repayment_period"].widget.attrs["placeholder"] = unit.title()
+
     def clean(self):
         cleaned = super().clean()
         product = cleaned.get("product")
         amount = cleaned.get("requested_amount")
-        months = cleaned.get("repayment_period")
+        period = cleaned.get("repayment_period")
         if product and amount:
             if amount < product.minimum_amount:
                 self.add_error("requested_amount", f"Minimum amount for {product.name} is KES {product.minimum_amount:,.0f}.")
             if amount > product.maximum_amount:
                 self.add_error("requested_amount", f"Maximum amount for {product.name} is KES {product.maximum_amount:,.0f}.")
-        if product and months:
-            if months < product.minimum_term:
-                self.add_error("repayment_period", f"Minimum term is {product.minimum_term} months.")
-            if months > product.maximum_term:
-                self.add_error("repayment_period", f"Maximum term is {product.maximum_term} months.")
+        if product and period:
+            unit = product.get_term_unit_display().lower()
+            if period < product.minimum_term:
+                self.add_error(
+                    "repayment_period",
+                    f"Minimum term is {product.minimum_term} {unit}.",
+                )
+            if period > product.maximum_term:
+                self.add_error(
+                    "repayment_period",
+                    f"Maximum term is {product.maximum_term} {unit}.",
+                )
         return cleaned
 
 

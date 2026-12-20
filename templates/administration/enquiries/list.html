@@ -11,6 +11,19 @@
     <p class="page-description">Review questions and follow up with people interested in Kitale Capital.</p>
   </div>
 </div>
+<form method="get" class="filter-bar mb-5">
+  <div class="flex flex-1 gap-2">
+    <label class="sr-only" for="enquiry-search">Search enquiries</label>
+    <input id="enquiry-search" type="search" name="q" value="{{ query }}" placeholder="Search reference, name, phone or subject" class="kc-input w-full" />
+    <select name="status" class="kc-select min-w-40" aria-label="Filter by status">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn-primary-kit btn">Filter</button>
+  </div>
+</form>
 <div class="grid gap-3 md:hidden">
   {% for enq in enquiries %}
   <article class="mobile-record-card">
@@ -27,7 +40,7 @@
     </div>
     <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
       <div class="flex items-center gap-2"><a href="tel:{{ enq.phone }}" class="text-sm text-brand-blue">{{ enq.phone }}</a><span class="badge badge-sm bg-navy/10 text-navy">{{ enq.get_category_display }}</span></div>
-      <span class="text-xs text-slate-500">{{ enq.created_at|date:"d M Y" }}</span>
+      <div class="flex items-center gap-3"><span class="text-xs text-slate-500">{{ enq.created_at|date:"d M Y" }}</span><a href=""#" {# TODO: enquiry detail view #} {# was: {% url 'administration:enquiries_detail' enq.pk %}" class="btn-secondary-kit btn btn-sm">Review</a></div>
     </div>
   </article>
   {% empty %}
@@ -37,7 +50,7 @@
 <div class="table-card hidden md:block">
   <div class="overflow-x-auto">
     <table class="data-table">
-      <thead><tr><th>Reference</th><th>Name</th><th>Category</th><th>Subject</th><th>Status</th><th>Date</th></tr></thead>
+      <thead><tr><th>Reference</th><th>Name</th><th>Category</th><th>Subject</th><th>Status</th><th>Date</th><th></th></tr></thead>
       <tbody>
         {% for enq in enquiries %}
         <tr class="hover:bg-gray-50">
@@ -52,9 +65,10 @@
             {% else %}<span class="status-pending">{{ enq.get_status_display }}</span>{% endif %}
           </td>
           <td class="text-xs text-gray-500 whitespace-nowrap">{{ enq.created_at|date:"d M Y" }}</td>
+          <td><a href=""#" {# TODO: enquiry detail view #} {# was: {% url 'administration:enquiries_detail' enq.pk %}" class="btn-secondary-kit btn btn-xs">Review</a></td>
         </tr>
         {% empty %}
-        <tr><td colspan="6" class="text-center text-gray-500 py-10">No enquiries.</td></tr>
+        <tr><td colspan="7" class="text-center text-gray-500 py-10">No enquiries.</td></tr>
         {% endfor %}
       </tbody>
     </table>

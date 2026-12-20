@@ -111,6 +111,7 @@ class User(AbstractBaseUser, PermissionsMixin):
         """True if this user should have access to the CMS dashboard."""
         cms_roles = {
             self.Role.CMS_ADMIN,
+            self.Role.MARKETING_MANAGER,
             self.Role.WEBSITE_MANAGER,
             self.Role.CONTENT_EDITOR,
             self.Role.CONTENT_REVIEWER,

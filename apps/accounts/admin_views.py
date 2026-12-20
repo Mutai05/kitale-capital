@@ -14,7 +14,7 @@ from django.contrib import messages
 from django.db.models import Q
 from django.core.paginator import Paginator
 from django.core.files.storage import FileSystemStorage
-from django.http import FileResponse, Http404
+from django.http import FileResponse, Http404, HttpResponseForbidden
 from django.utils import timezone
 from django.conf import settings
 from django.utils.encoding import smart_str
@@ -24,7 +24,7 @@ import os
 from apps.accounts.permissions import (
     can_edit_products, can_review_products, can_publish_products,
     can_decide_applications, can_assign_applications, can_manage_tickets,
-    branch_scope,
+    apply_branch_scope, branch_scope,
 )
 from apps.applications.models import LoanApplication, ApplicationActivity, FollowUp, ApplicationDocument
 from apps.applications.forms import DocumentUploadForm, FollowUpForm
@@ -40,6 +40,11 @@ from apps.contact.models import ContactEnquiry
 from apps.audit.models import AuditLog
 from apps.audit.services import log_action
 from apps.notifications.services import send_email_notification
+from apps.notifications.services_extra import (
+    notify_application_assigned,
+    notify_ticket_assigned,
+    send_application_status_update,
+)
 
 from .models import User
 
@@ -52,20 +57,88 @@ def _require_admin(request):
     return None
 
 
+def _require_roles(request, roles):
+    if request.user.role not in roles and not request.user.is_superuser:
+        return HttpResponseForbidden("You do not have permission to access this resource.")
+    return None
+
+
+APPLICATION_ACCESS_ROLES = {
+    User.Role.SUPER_ADMIN,
+    User.Role.SYSTEM_ADMIN,
+    User.Role.PRODUCT_MANAGER,
+    User.Role.APPLICATION_OFFICER,
+    User.Role.BRANCH_MANAGER,
+}
+CUSTOMER_ACCESS_ROLES = APPLICATION_ACCESS_ROLES | {User.Role.CUSTOMER_SUPPORT}
+ENQUIRY_ACCESS_ROLES = APPLICATION_ACCESS_ROLES | {User.Role.CUSTOMER_SUPPORT}
+
+
 def _deny(request, text="You do not have permission to perform that action."):
     messages.error(request, text)
     return redirect("administration:dashboard")
 
 
-def _branch_branches(app_branch, user_branch):
-    return app_branch in (user_branch,)
+def _applications_in_scope(user):
+    queryset = apply_branch_scope(
+        LoanApplication.objects,
+        user,
+        ("preferred_branch", "assigned_branch"),
+        ("assigned_officer",),
+    )
+    if user.role == User.Role.APPLICATION_OFFICER:
+        queryset = queryset.filter(assigned_officer=user)
+    return queryset
 
 
-def _application_in_scope(application, user_branch):
-    """Branch managers may only act on applications tied to their branch."""
-    if user_branch is None:
+def _customers_in_scope(user):
+    queryset = apply_branch_scope(
+        Customer.objects,
+        user,
+        (
+            "preferred_branch",
+            "applications__preferred_branch",
+            "applications__assigned_branch",
+        ),
+        ("assigned_officer", "applications__assigned_officer"),
+    )
+    if user.role == User.Role.APPLICATION_OFFICER:
+        queryset = queryset.filter(
+            Q(assigned_officer=user) | Q(applications__assigned_officer=user)
+        ).distinct()
+    return queryset
+
+
+def _tickets_in_scope(user):
+    return apply_branch_scope(
+        SupportTicket.objects,
+        user,
+        ("branch",),
+        ("assigned_officer",),
+    )
+
+
+def _enquiries_in_scope(user):
+    return apply_branch_scope(
+        ContactEnquiry.objects,
+        user,
+        ("preferred_branch",),
+        ("assigned_to",),
+    )
+
+
+def _application_in_scope(application, user):
+    """Branch managers may only act on records in their branch or assigned to them."""
+    if user.role != User.Role.BRANCH_MANAGER:
         return True
-    return application.preferred_branch_id == user_branch.pk or application.assigned_branch_id == user_branch.pk
+    branch = branch_scope(user)
+    if branch is None:
+        return False
+    return (
+        application.preferred_branch_id == branch.pk
+        or application.assigned_branch_id == branch.pk
+        or application.assigned_officer_id == user.pk
+    )
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -76,14 +149,13 @@ def applications_list(request):
     guard = _require_admin(request)
     if guard:
         return guard
+    denied = _require_roles(request, APPLICATION_ACCESS_ROLES)
+    if denied:
+        return denied
 
-    qs = LoanApplication.objects.select_related("product", "preferred_branch", "assigned_officer")
-
-    user_branch = branch_scope(request.user)
-    if user_branch is not None:
-        qs = qs.filter(
-            Q(preferred_branch=user_branch) | Q(assigned_branch=user_branch)
-        )
+    qs = _applications_in_scope(request.user).select_related(
+        "product", "preferred_branch", "assigned_officer"
+    )
 
     status = request.GET.get("status", "")
     q = request.GET.get("q", "")
@@ -105,11 +177,7 @@ def applications_list(request):
     paginator = Paginator(qs, 25)
     page = paginator.get_page(request.GET.get("page", 1))
 
-    base_counts = LoanApplication.objects
-    if user_branch is not None:
-        base_counts = base_counts.filter(
-            Q(preferred_branch=user_branch) | Q(assigned_branch=user_branch)
-        )
+    base_counts = _applications_in_scope(request.user)
     status_counts = {
         s.value: base_counts.filter(status=s.value).count()
         for s in LoanApplication.Status
@@ -138,12 +206,11 @@ def application_detail(request, pk):
     guard = _require_admin(request)
     if guard:
         return guard
+    denied = _require_roles(request, APPLICATION_ACCESS_ROLES)
+    if denied:
+        return denied
 
-    app = get_object_or_404(LoanApplication, pk=pk)
-
-    user_branch = branch_scope(request.user)
-    if not _application_in_scope(app, user_branch):
-        return _deny(request, "This application belongs to another branch.")
+    app = get_object_or_404(_applications_in_scope(request.user), pk=pk)
 
     if request.method == "POST":
         action = request.POST.get("action")
@@ -180,6 +247,7 @@ def application_detail(request, pk):
                         obj=app,
                         request=request,
                     )
+                    send_application_status_update(app, old_status)
                     messages.success(request, "Status updated.")
 
         elif action == "add_note":
@@ -197,8 +265,19 @@ def application_detail(request, pk):
             if not can_assign_applications(request.user):
                 return _deny(request, "You may not reassign applications.")
             officer_id = request.POST.get("officer_id")
-            officer = User.objects.filter(pk=officer_id).first() if officer_id else None
+            officer = User.objects.filter(
+                pk=officer_id,
+                is_active=True,
+                role__in=[
+                    User.Role.APPLICATION_OFFICER,
+                    User.Role.BRANCH_MANAGER,
+                    User.Role.SUPER_ADMIN,
+                    User.Role.SYSTEM_ADMIN,
+                ],
+            ).first() if officer_id else None
             if officer:
+                if not _application_in_scope(app, officer):
+                    return _deny(request, "You may not assign this application to an officer in another branch.")
                 app.assigned_officer = officer
                 app.save(update_fields=["assigned_officer", "updated_at"])
                 ApplicationActivity.objects.create(
@@ -214,12 +293,15 @@ def application_detail(request, pk):
                     obj=app,
                     request=request,
                 )
+                notify_application_assigned(app)
                 messages.success(request, f"Assigned to {officer.get_full_name()}.")
+            else:
+                messages.error(request, "Select an active application officer.")
 
         elif action == "follow_up":
             form = FollowUpForm(request.POST)
             if form.is_valid():
-                FollowUp.objects.create(
+                follow_up = FollowUp.objects.create(
                     application=app,
                     officer=request.user,
                     contact_method=form.cleaned_data["contact_method"],
@@ -227,6 +309,8 @@ def application_detail(request, pk):
                     notes=form.cleaned_data.get("notes", ""),
                     next_follow_up_date=form.cleaned_data.get("next_follow_up_date"),
                 )
+                from apps.tasks.services import create_follow_up_task
+                create_follow_up_task(follow_up)
                 ApplicationActivity.objects.create(
                     application=app,
                     activity_type=ApplicationActivity.ActivityType.FOLLOW_UP,
@@ -293,6 +377,12 @@ def application_detail(request, pk):
                     )
                     messages.success(request, "Document review saved.")
 
+        if (
+            action == "assign"
+            and request.user.role == User.Role.APPLICATION_OFFICER
+            and app.assigned_officer_id != request.user.pk
+        ):
+            return redirect("administration:applications_list")
         return redirect("administration:applications_detail", pk=pk)
 
     activities = app.activities.order_by("-created_at")[:20]
@@ -331,13 +421,17 @@ def application_document_download(request, pk):
     guard = _require_admin(request)
     if guard:
         return guard
+    denied = _require_roles(request, APPLICATION_ACCESS_ROLES)
+    if denied:
+        return denied
 
-    doc = get_object_or_404(ApplicationDocument, pk=pk)
+    doc = get_object_or_404(
+        ApplicationDocument.objects.select_related("application").filter(
+            application__in=_applications_in_scope(request.user)
+        ),
+        pk=pk,
+    )
     app = doc.application
-
-    user_branch = branch_scope(request.user)
-    if not _application_in_scope(app, user_branch):
-        return _deny(request, "This document belongs to another branch.")
 
     log_action(
         user=request.user,
@@ -376,8 +470,11 @@ def customers_list(request):
     guard = _require_admin(request)
     if guard:
         return guard
+    denied = _require_roles(request, CUSTOMER_ACCESS_ROLES)
+    if denied:
+        return denied
 
-    qs = Customer.objects.select_related("preferred_branch", "assigned_officer")
+    qs = _customers_in_scope(request.user).select_related("preferred_branch", "assigned_officer")
     q = request.GET.get("q", "")
     if q:
         qs = qs.filter(
@@ -403,11 +500,27 @@ def customer_detail(request, pk):
     guard = _require_admin(request)
     if guard:
         return guard
+    denied = _require_roles(request, CUSTOMER_ACCESS_ROLES)
+    if denied:
+        return denied
 
-    customer = get_object_or_404(Customer, pk=pk)
-    applications = customer.applications.select_related("product").order_by("-submitted_at")
+    customer = get_object_or_404(_customers_in_scope(request.user), pk=pk)
+    applications = apply_branch_scope(
+        customer.applications.select_related("product"),
+        request.user,
+        ("preferred_branch", "assigned_branch"),
+        ("assigned_officer",),
+    ).order_by("-submitted_at")
     notes = customer.notes.select_related("author").order_by("-created_at")
-    tickets = customer.tickets.order_by("-created_at")
+    if request.user.role == User.Role.BRANCH_MANAGER:
+        user_branch = branch_scope(request.user)
+        notes = notes.filter(Q(author=request.user) | Q(author__branch=user_branch))
+    tickets = apply_branch_scope(
+        customer.tickets,
+        request.user,
+        ("branch",),
+        ("assigned_officer",),
+    ).order_by("-created_at")
 
     if request.method == "POST" and request.POST.get("action") == "add_note":
         note_text = request.POST.get("note", "").strip()
@@ -658,11 +771,10 @@ def support_list(request):
     guard = _require_admin(request)
     if guard:
         return guard
+    if not can_manage_tickets(request.user):
+        return HttpResponseForbidden("You do not have permission to access support tickets.")
 
-    qs = SupportTicket.objects.select_related("assigned_officer", "branch", "customer")
-    user_branch = branch_scope(request.user)
-    if user_branch is not None:
-        qs = qs.filter(Q(branch=user_branch) | Q(branch__isnull=True))
+    qs = _tickets_in_scope(request.user).select_related("assigned_officer", "branch", "customer")
     status = request.GET.get("status", "")
     q = request.GET.get("q", "")
     if status:
@@ -687,13 +799,9 @@ def ticket_detail(request, pk):
     if guard:
         return guard
     if not can_manage_tickets(request.user):
-        return _deny(request, "You may not manage support tickets.")
+        return HttpResponseForbidden("You do not have permission to manage support tickets.")
 
-    ticket = get_object_or_404(SupportTicket, pk=pk)
-    user_branch = branch_scope(request.user)
-    if user_branch is not None and ticket.branch_id not in (None, user_branch.pk):
-        return _deny(request, "This ticket belongs to another branch.")
-
+    ticket = get_object_or_404(_tickets_in_scope(request.user), pk=pk)
     if request.method == "POST":
         action = request.POST.get("action")
 
@@ -708,11 +816,19 @@ def ticket_detail(request, pk):
                     content=form.cleaned_data["message"],
                 )
                 messages.success(request, "Reply sent to the customer.")
-                if ticket.customer and ticket.customer.email:
+                recipient = ticket.email or (
+                    ticket.customer.email if ticket.customer else ""
+                )
+                if recipient:
                     send_email_notification(
                         "ticket_reply",
-                        ticket.customer.email,
-                        {"reference": ticket.reference, "message": form.cleaned_data["message"]},
+                        recipient,
+                        {
+                            "name": ticket.name,
+                            "reference": ticket.reference,
+                            "subject": ticket.subject,
+                            "message": form.cleaned_data["message"],
+                        },
                     )
 
         elif action == "internal_note":
@@ -746,11 +862,30 @@ def ticket_detail(request, pk):
                 ticket.priority = new_priority
                 ticket.save(update_fields=["priority", "updated_at"])
             officer_id = request.POST.get("officer_id")
-            officer = User.objects.filter(pk=officer_id).first() if officer_id else None
+            officer = User.objects.filter(
+                pk=officer_id,
+                is_active=True,
+                role__in=[
+                    User.Role.CUSTOMER_SUPPORT,
+                    User.Role.BRANCH_MANAGER,
+                    User.Role.SUPER_ADMIN,
+                    User.Role.SYSTEM_ADMIN,
+                ],
+            ).first() if officer_id else None
             if officer:
+                officer_branch = branch_scope(officer)
+                if officer.role == User.Role.BRANCH_MANAGER and officer_branch is None:
+                    return _deny(request, "Assign a branch to that officer before assigning tickets.")
+                if officer_branch and ticket.branch_id != officer_branch.pk:
+                    return _deny(request, "You may not assign this ticket to an officer in another branch.")
+                officer_changed = ticket.assigned_officer_id != officer.pk
                 ticket.assigned_officer = officer
                 ticket.status = SupportTicket.Status.ASSIGNED
                 ticket.save(update_fields=["assigned_officer", "status", "updated_at"])
+                if officer_changed:
+                    notify_ticket_assigned(ticket)
+            elif officer_id:
+                messages.error(request, "Select an active customer support officer.")
             messages.success(request, "Ticket updated.")
 
         return redirect("administration:ticket_detail", pk=pk)
@@ -780,12 +915,19 @@ def branches_list(request):
     guard = _require_admin(request)
     if guard:
         return guard
+    if request.user.role not in {
+        User.Role.SUPER_ADMIN, User.Role.SYSTEM_ADMIN, User.Role.BRANCH_MANAGER,
+    } and not request.user.is_superuser:
+        return HttpResponseForbidden("You do not have permission to view branch administration.")
 
     from apps.branches.models import Branch
     from apps.branches.forms import BranchForm
 
     q = request.GET.get("q", "")
     qs = Branch.objects.order_by("county", "town", "name")
+    if request.user.role == User.Role.BRANCH_MANAGER:
+        user_branch = branch_scope(request.user)
+        qs = qs.filter(pk=user_branch.pk) if user_branch else qs.none()
     if q:
         from django.db.models import Q
         qs = qs.filter(Q(name__icontains=q) | Q(town__icontains=q) | Q(county__icontains=q))
@@ -799,9 +941,7 @@ def branch_create(request):
     guard = _require_admin(request)
     if guard:
         return guard
-    if request.user.role not in (
-        User.Role.SUPER_ADMIN, User.Role.SYSTEM_ADMIN, User.Role.BRANCH_MANAGER,
-    ):
+    if request.user.role not in (User.Role.SUPER_ADMIN, User.Role.SYSTEM_ADMIN):
         return _deny(request, "You may not create branches.")
 
     from apps.branches.forms import BranchForm
@@ -822,13 +962,19 @@ def branch_edit(request, pk):
     guard = _require_admin(request)
     if guard:
         return guard
+    if request.user.role not in {
+        User.Role.SUPER_ADMIN, User.Role.SYSTEM_ADMIN, User.Role.BRANCH_MANAGER,
+    } and not request.user.is_superuser:
+        return HttpResponseForbidden("You do not have permission to edit branches.")
 
     from apps.branches.models import Branch, BranchOperatingHour
     from apps.branches.forms import BranchForm
     branch = get_object_or_404(Branch, pk=pk)
 
     user_branch = branch_scope(request.user)
-    if user_branch and user_branch.pk != branch.pk:
+    if request.user.role == User.Role.BRANCH_MANAGER and (
+        user_branch is None or user_branch.pk != branch.pk
+    ):
         return _deny(request, "You may only manage your own branch.")
 
     if request.method == "POST":
@@ -896,12 +1042,132 @@ def enquiries_list(request):
     guard = _require_admin(request)
     if guard:
         return guard
+    denied = _require_roles(request, ENQUIRY_ACCESS_ROLES)
+    if denied:
+        return denied
 
-    qs = ContactEnquiry.objects.select_related("assigned_to").order_by("-created_at")
+    qs = _enquiries_in_scope(request.user).select_related("assigned_to").order_by("-created_at")
+    status = request.GET.get("status", "")
+    query = request.GET.get("q", "")
+    if status:
+        qs = qs.filter(status=status)
+    if query:
+        qs = qs.filter(
+            Q(reference__icontains=query)
+            | Q(full_name__icontains=query)
+            | Q(phone__icontains=query)
+            | Q(subject__icontains=query)
+        )
     paginator = Paginator(qs, 25)
     page = paginator.get_page(request.GET.get("page", 1))
 
     return render(request, "administration/enquiries/list.html", {
         "page_obj": page,
         "enquiries": page.object_list,
+        "status_choices": ContactEnquiry.Status.choices,
+        "status_filter": status,
+        "query": query,
+    })
+
+
+def enquiry_detail(request, pk):
+    guard = _require_admin(request)
+    if guard:
+        return guard
+    denied = _require_roles(request, ENQUIRY_ACCESS_ROLES)
+    if denied:
+        return denied
+
+    enquiry = get_object_or_404(
+        _enquiries_in_scope(request.user).select_related("preferred_branch", "assigned_to"),
+        pk=pk,
+    )
+
+    if request.method == "POST":
+        action = request.POST.get("action")
+        if action == "update":
+            status = request.POST.get("status", "")
+            if status not in dict(ContactEnquiry.Status.choices):
+                messages.error(request, "Select a valid enquiry status.")
+            else:
+                previous_status = enquiry.status
+                enquiry.status = status
+                if previous_status != status:
+                    log_action(
+                        user=request.user,
+                        action=AuditLog.Action.STATUS_CHANGE,
+                        description=f"Enquiry {enquiry.reference}: {previous_status} → {status}",
+                        obj=enquiry,
+                        request=request,
+                    )
+
+                assigned_id = request.POST.get("assigned_to", "")
+                assignee = None
+                if assigned_id:
+                    assignee = User.objects.filter(
+                        pk=assigned_id,
+                        is_active=True,
+                        role__in=[
+                            User.Role.APPLICATION_OFFICER,
+                            User.Role.BRANCH_MANAGER,
+                            User.Role.CUSTOMER_SUPPORT,
+                            User.Role.SUPER_ADMIN,
+                            User.Role.SYSTEM_ADMIN,
+                        ],
+                    ).first()
+                    if not assignee:
+                        messages.error(request, "Select an active enquiry officer.")
+                        return redirect("administration:enquiries_detail", pk=pk)
+                    assignee_branch = branch_scope(assignee)
+                    if assignee.role == User.Role.BRANCH_MANAGER and assignee_branch is None:
+                        return _deny(request, "Assign a branch to that officer before assigning enquiries.")
+                    if assignee_branch and enquiry.preferred_branch_id != assignee_branch.pk:
+                        return _deny(request, "You may not assign this enquiry to an officer in another branch.")
+
+                previous_assignee_id = enquiry.assigned_to_id
+                enquiry.assigned_to = assignee
+                enquiry.save(update_fields=["status", "assigned_to", "updated_at"])
+                if previous_assignee_id != enquiry.assigned_to_id:
+                    log_action(
+                        user=request.user,
+                        action=AuditLog.Action.UPDATE,
+                        description=(
+                            f"Enquiry {enquiry.reference} assigned to "
+                            f"{assignee.get_full_name() if assignee else 'no officer'}"
+                        ),
+                        obj=enquiry,
+                        request=request,
+                    )
+                messages.success(request, "Enquiry updated.")
+        elif action == "add_note":
+            note = request.POST.get("note", "").strip()
+            if note:
+                timestamp = timezone.localtime().strftime("%Y-%m-%d %H:%M")
+                entry = f"[{timestamp}] {request.user.get_full_name()}: {note}"
+                enquiry.notes = "\n\n".join(filter(None, [enquiry.notes, entry]))
+                enquiry.save(update_fields=["notes", "updated_at"])
+                log_action(
+                    user=request.user,
+                    action=AuditLog.Action.UPDATE,
+                    description=f"Internal note added to enquiry {enquiry.reference}",
+                    obj=enquiry,
+                    request=request,
+                )
+                messages.success(request, "Internal note added.")
+        return redirect("administration:enquiries_detail", pk=pk)
+
+    officers = User.objects.filter(
+        is_active=True,
+        role__in=[
+            User.Role.APPLICATION_OFFICER,
+            User.Role.BRANCH_MANAGER,
+            User.Role.CUSTOMER_SUPPORT,
+            User.Role.SUPER_ADMIN,
+            User.Role.SYSTEM_ADMIN,
+        ],
+    )
+    return render(request, "administration/enquiries/detail.html", {
+        "enquiry": enquiry,
+        "status_choices": ContactEnquiry.Status.choices,
+        "officers": officers,
     })

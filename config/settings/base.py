@@ -71,6 +71,7 @@ LOCAL_APPS = [
     "apps.cms_app",
     "apps.seo",
     "apps.portal",
+    "apps.tasks",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -109,6 +110,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "apps.core.context_processors.site_settings",
                 "apps.core.context_processors.navigation",
+                "apps.cms_app.context_processors.cms_navigation",
             ],
         },
     },

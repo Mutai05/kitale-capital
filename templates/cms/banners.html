@@ -15,6 +15,7 @@
       {% csrf_token %}<input type="hidden" name="action" value="create" />
       <div><label class="form-label text-xs">Banner name (internal)</label><input type="text" name="name" class="input input-bordered input-sm w-full" required /></div>
       <div><label class="form-label text-xs">Heading</label><input type="text" name="heading" class="input input-bordered input-sm w-full" /></div>
+      <div class="md:col-span-2"><label class="form-label text-xs">Supporting text</label><textarea name="subheading" rows="2" class="textarea textarea-bordered w-full text-sm"></textarea></div>
       <div><label class="form-label text-xs">CTA Label</label><input type="text" name="cta_label" class="input input-bordered input-sm w-full" /></div>
       <div><label class="form-label text-xs">CTA URL</label><input type="text" name="cta_url" class="input input-bordered input-sm w-full" /></div>
       <div><label class="form-label text-xs">Desktop Image</label><input type="file" name="desktop_image" class="file-input file-input-bordered file-input-sm w-full" /></div>

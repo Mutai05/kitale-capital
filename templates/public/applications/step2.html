@@ -4,7 +4,7 @@
 {% block title %}Apply — Step 2: Personal Information{% endblock %}
 
 {% block content %}
-<section class="section-sm bg-brand-bg">
+<section class="section-sm bg-canvas">
   <div class="container-site max-w-3xl mx-auto">
     {% include "public/applications/_progress.html" with step=step total_steps=total_steps label="Personal Information" %}
 
@@ -68,12 +68,12 @@
           {% render_field form.address %}
         </div>
 
-        <div class="flex justify-between items-center gap-3 pt-4 border-t border-line">
-          <a href="{% url 'applications:start' %}" class="btn-quiet btn btn-sm">
+        <div class="flex flex-col-reverse items-stretch gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <a href="{% url 'applications:start' %}" class="btn-quiet btn min-h-11 w-full sm:w-auto">
             <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
             Back
           </a>
-          <button type="submit" class="btn-primary-kit btn w-full sm:w-auto">
+          <button type="submit" class="btn-primary-kit btn min-h-11 w-full sm:w-auto">
             Continue
             <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
           </button>

@@ -1,0 +1,25 @@
+{% extends "administration/base.html" %}
+
+{% block title %}Create Task{% endblock %}
+{% block breadcrumb %}<span class="text-gray-400 mx-1">/</span><a href="{% url 'administration:tasks:list' %}" class="hover:text-navy">Tasks</a><span class="text-gray-400 mx-1">/</span> New{% endblock %}
+
+{% block admin_content %}
+<div class="max-w-3xl mx-auto">
+  <h1 class="text-2xl font-bold text-navy mb-5">Create Task</h1>
+  <form method="post" class="bg-white rounded-xl shadow-card p-6 space-y-4">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}
+    <div>
+      <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% for error in field.errors %}<p class="text-sm text-red-700 mt-1">{{ error }}</p>{% endfor %}
+    </div>
+    {% endfor %}
+    <div class="flex justify-end gap-3 pt-2">
+      <a href="{% url 'administration:tasks:list' %}" class="btn-secondary-kit btn">Cancel</a>
+      <button class="btn btn-primary-kit">Create Task</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

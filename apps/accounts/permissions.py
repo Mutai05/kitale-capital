@@ -6,6 +6,7 @@ server-side by every mutating view in the administration dashboard.
 """
 
 from .models import User
+from django.db.models import Q
 
 
 def has_any_role(user, roles) -> bool:
@@ -92,3 +93,21 @@ def branch_scope(user):
     if user.role == User.Role.BRANCH_MANAGER:
         return getattr(user, "branch", None)
     return None
+
+
+def apply_branch_scope(queryset, user, branch_fields, user_fields=()):
+    """Restrict a queryset to a branch manager's branch and assigned records."""
+    if not user or not user.is_authenticated or user.role != User.Role.BRANCH_MANAGER:
+        return queryset
+
+    branch = branch_scope(user)
+    if branch is None:
+        return queryset.none()
+
+    scope = Q()
+    for field in branch_fields:
+        value = branch.pk if field in {"pk", "id"} else branch
+        scope |= Q(**{field: value})
+    for field in user_fields:
+        scope |= Q(**{field: user})
+    return queryset.filter(scope).distinct()

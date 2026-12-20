@@ -1,0 +1,28 @@
+{% extends "administration/base.html" %}
+
+{% block title %}{% if is_create %}Create campaign{% else %}Edit {{ campaign.name }}{% endif %}{% endblock %}
+{% block breadcrumb %}<span class="text-gray-400 mx-1">/</span><a href="{% url 'administration:campaigns:list' %}" class="hover:text-navy">Campaigns</a><span class="text-gray-400 mx-1">/</span>{% if is_create %}Create{% else %}Edit{% endif %}{% endblock %}
+
+{% block admin_content %}
+<div class="max-w-4xl mx-auto">
+  <h1 class="text-2xl font-bold text-navy mb-2">{% if is_create %}Create Campaign{% else %}Edit Campaign{% endif %}</h1>
+  <p class="text-sm text-gray-500 mb-5">Promotional claims require independent approval. Any product-specific financial terms must match the published product.</p>
+  <form method="post" enctype="multipart/form-data" class="bg-white rounded-xl shadow-card p-6 space-y-4">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}
+    <div>
+      <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% for error in field.errors %}<p class="text-sm text-red-700 mt-1">{{ error }}</p>{% endfor %}
+      {% if field.name == "product" %}<p class="text-xs text-gray-500 mt-1">Only currently published products can be associated with promotional content.</p>{% endif %}
+    </div>
+    {% endfor %}
+    <div class="flex justify-end gap-3 border-t pt-4">
+      <a href="{% url 'administration:campaigns:list' %}" class="btn-secondary-kit btn">Cancel</a>
+      <button name="action" value="save" class="btn btn-secondary-kit">Save Draft</button>
+      <button name="action" value="submit_for_review" class="btn btn-primary-kit">Submit for Review</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

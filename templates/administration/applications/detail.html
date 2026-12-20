@@ -74,7 +74,7 @@
           <div><dt class="text-gray-500">Customer Type</dt><dd class="font-medium text-navy mt-0.5">{{ app.get_customer_type_display }}</dd></div>
           {% if app.calculation_reference %}
           <div><dt class="text-gray-500">Estimate Reference</dt><dd class="font-mono text-xs font-medium text-navy mt-1">{{ app.calculation_reference }}</dd></div>
-          <div><dt class="text-gray-500">Estimated Instalment</dt><dd class="font-medium text-navy mt-0.5">KES {{ app.estimated_instalment|floatformat:0 }}</dd></div>
+          <div><dt class="text-gray-500">Estimated Instalment</dt><dd class="font-medium text-navy mt-0.5">KES {{ app.estimated_instalment|floatformat:2|intcomma }}</dd></div>
           {% endif %}
         </dl>
       </div>

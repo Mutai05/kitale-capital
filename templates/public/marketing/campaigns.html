@@ -1,0 +1,39 @@
+{% extends "public/base.html" %}
+
+{% block title %}Current Campaigns{% endblock %}
+{% block content %}
+<section class="public-hero py-14 md:py-20">
+  <div class="container-site relative z-10">
+    <p class="eyebrow text-emerald-800">Kitale Capital</p>
+    <h1 class="mt-3 text-4xl font-bold text-navy">Current Campaigns</h1>
+    <p class="mt-3 max-w-2xl text-body">Explore current offers and financial education initiatives. Product applications remain subject to assessment.</p>
+  </div>
+</section>
+<section class="section bg-brand-bg">
+  <div class="container-site">
+    {% if campaigns %}
+    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {% for campaign in campaigns %}
+      <article class="product-card overflow-hidden">
+        {% if campaign.image %}<img src="{{ campaign.image.url }}" alt="" class="product-card-image" loading="lazy" />{% endif %}
+        <div class="product-card-body">
+          {% if campaign.product %}<span class="badge-navy badge-sm mb-2">{{ campaign.product.name }}</span>{% endif %}
+          <h2 class="product-card-title">{{ campaign.name }}</h2>
+          <p class="product-card-description whitespace-pre-line">{{ campaign.promotional_copy }}</p>
+          <p class="text-xs text-gray-500 mb-3">Offer period: {{ campaign.start_at|date:"d M Y" }} – {{ campaign.end_at|date:"d M Y" }}</p>
+          <a href="{{ campaign.landing_page }}" class="btn-primary-kit btn btn-sm w-full">{{ campaign.cta_label }}</a>
+          {% if campaign.product %}<p class="text-xs text-gray-500 mt-3">Terms follow the published product details; applications are subject to assessment.</p>{% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="surface mx-auto max-w-2xl p-8 text-center">
+      <h2 class="text-xl font-bold text-navy">No current campaigns</h2>
+      <p class="mt-2 text-sm text-slate-600">Please check back later or explore our financing products.</p>
+      <a href="{% url 'products:list' %}" class="btn-primary-kit btn mt-5">Explore Products</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

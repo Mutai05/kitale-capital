@@ -1,0 +1,92 @@
+{% extends "administration/base.html" %}
+
+{% block title %}Complaint {{ ticket.reference }}{% endblock %}
+{% block breadcrumb %}<span class="text-gray-400 mx-1">/</span><a href="{% url 'administration:complaints:list' %}" class="hover:text-navy">Complaints</a><span class="text-gray-400 mx-1">/</span>{{ complaint.ticket.reference }}{% endblock %}
+
+{% block admin_content %}
+<div class="flex flex-wrap justify-between gap-4 mb-6">
+  <div>
+    <p class="font-mono text-xs text-gray-500">{{ ticket.reference }}</p>
+    <h1 class="text-2xl font-bold text-navy">{{ ticket.subject }}</h1>
+    <p class="text-sm text-gray-500 mt-1">{{ ticket.name }} · {{ ticket.phone }}{% if ticket.email %} · {{ ticket.email }}{% endif %} · received {{ complaint.received_at|date:"d M Y, g:i A" }}</p>
+  </div>
+  <span class="status-badge {% if complaint.status == 'resolved' or complaint.status == 'closed' %}bg-emerald-100 text-emerald-800{% elif complaint.status == 'escalated' %}bg-red-100 text-red-800{% else %}bg-blue-100 text-blue-800{% endif %}">{{ complaint.get_status_display }}</span>
+</div>
+
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+  <div class="xl:col-span-2 space-y-5">
+    <section class="bg-white rounded-xl shadow-card p-5">
+      <h2 class="font-semibold text-navy mb-3">Customer complaint</h2>
+      <p class="text-sm whitespace-pre-line">{{ ticket.description }}</p>
+      {% if ticket.related_application %}<a class="inline-block text-sm text-brand-blue mt-3 hover:underline" href="{% url 'administration:applications_detail' ticket.related_application_id %}">Application {{ ticket.related_application.reference }}</a>{% endif %}
+    </section>
+    <section class="bg-white rounded-xl shadow-card p-5">
+      <h2 class="font-semibold text-navy mb-4">Investigation and resolution</h2>
+      <form method="post" class="space-y-3">
+        {% csrf_token %}<input type="hidden" name="action" value="save_investigation" />
+        {% if details_form.non_field_errors %}<div class="alert alert-error">{{ details_form.non_field_errors }}</div>{% endif %}
+        {% for field in details_form %}
+        <div><label class="form-label text-xs" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<p class="text-xs text-red-700">{{ error }}</p>{% endfor %}</div>
+        {% endfor %}
+        <button class="btn btn-sm btn-secondary-kit">Save investigation</button>
+      </form>
+      {% if complaint.resolution %}<div class="border-t mt-5 pt-4"><h3 class="font-semibold text-sm text-navy">Recorded resolution</h3><p class="text-sm mt-2 whitespace-pre-line">{{ complaint.resolution }}</p><p class="text-xs text-gray-500 mt-2">Approved by {{ complaint.resolution_approved_by.get_full_name|default:"—" }} · {{ complaint.resolution_date|date:"d M Y, g:i A" }} · {% if complaint.customer_notified_at %}Customer notified {{ complaint.customer_notified_at|date:"d M Y, g:i A" }}{% else %}Customer notification not confirmed{% endif %}</p></div>{% endif %}
+    </section>
+    <section class="bg-white rounded-xl shadow-card p-5">
+      <h2 class="font-semibold text-navy mb-3">Escalation history</h2>
+      <div class="space-y-3">
+        {% for item in escalations %}
+        <div class="border-l-2 border-amber-400 pl-3">
+          <p class="text-sm font-medium">{{ item.from_department|default:"Initial review" }} → {{ item.to_department }}</p>
+          <p class="text-sm text-gray-600">{{ item.reason }}</p>
+          <p class="text-xs text-gray-500">{{ item.escalated_by.get_full_name|default:"Staff" }} · {{ item.created_at|date:"d M Y, g:i A" }}</p>
+        </div>
+        {% empty %}<p class="text-sm text-gray-500">No escalations recorded.</p>{% endfor %}
+      </div>
+    </section>
+    <section class="bg-white rounded-xl shadow-card p-5">
+      <h2 class="font-semibold text-navy mb-3">Customer communication history</h2>
+      <div class="space-y-3">
+        {% for item in messages_thread %}
+        {% if not item.is_internal_note %}
+        <div class="rounded-lg bg-brand-bg p-3"><p class="text-xs text-gray-500">{% if item.is_customer_message %}Customer{% else %}Staff reply{% endif %} · {{ item.created_at|date:"d M Y, g:i A" }}</p><p class="text-sm mt-1 whitespace-pre-line">{{ item.content }}</p></div>
+        {% endif %}
+        {% empty %}<p class="text-sm text-gray-500">No public messages recorded.</p>{% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <div class="space-y-5">
+    <form method="post" class="bg-white rounded-xl shadow-card p-5 space-y-3">
+      {% csrf_token %}<input type="hidden" name="action" value="escalate" />
+      <h2 class="font-semibold text-navy">Escalate complaint</h2>
+      {% for field in escalation_form %}<div><label class="form-label text-xs" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<p class="text-xs text-red-700">{{ error }}</p>{% endfor %}</div>{% endfor %}
+      <button class="btn btn-sm btn-secondary-kit w-full">Record escalation</button>
+    </form>
+    {% if can_review_resolution %}
+    <form method="post" class="bg-white rounded-xl shadow-card p-5 space-y-3">
+      {% csrf_token %}<input type="hidden" name="action" value="resolve" />
+      <h2 class="font-semibold text-navy">Independent resolution review</h2>
+      <label class="form-label text-xs" for="{{ resolution_form.resolution.id_for_label }}">Resolution</label>
+      {{ resolution_form.resolution }}
+      <p class="text-xs text-gray-500">The investigator cannot approve their own resolution.</p>
+      <button class="btn btn-sm btn-primary-kit w-full">Approve and resolve</button>
+    </form>
+    {% endif %}
+    {% if complaint.status == "resolved" %}
+    <form method="post" class="bg-white rounded-xl shadow-card p-5">
+      {% csrf_token %}<input type="hidden" name="action" value="close" />
+      <button class="btn btn-sm btn-secondary-kit w-full">Close resolved complaint</button>
+    </form>
+    {% endif %}
+    {% if complaint.status == "resolved" or complaint.status == "closed" %}
+    <form method="post" class="bg-white rounded-xl shadow-card p-5 space-y-3">
+      {% csrf_token %}<input type="hidden" name="action" value="reopen" />
+      <label class="form-label text-xs" for="reopen-reason">Reason for reopening</label>
+      <textarea id="reopen-reason" name="reason" rows="2" required class="textarea textarea-bordered w-full"></textarea>
+      <button class="btn btn-sm btn-ghost w-full">Reopen complaint</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

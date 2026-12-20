@@ -1,18 +1,19 @@
 {% extends "public/base.html" %}
 {% block title %}Support Request Received{% endblock %}
 {% block content %}
-<section class="section bg-brand-bg">
-  <div class="container-site max-w-lg mx-auto text-center">
-    <div class="bg-white rounded-2xl shadow-card p-10">
-      <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-5">
-        <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+<section class="section bg-canvas">
+  <div class="container-site mx-auto max-w-xl text-center">
+    <div class="rounded-3xl border border-line bg-white p-6 shadow-shell sm:p-10">
+      <div class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald/10">
+        <svg class="h-8 w-8 text-emerald" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
       </div>
-      <h1 class="text-2xl font-bold text-navy mb-2">Support Request Received</h1>
-      <p class="text-gray-600 mb-2">Your support ticket has been logged. Our team will respond as soon as possible.</p>
-      <p class="text-xs text-gray-400 mb-6">Keep your ticket reference number for follow-up enquiries.</p>
-      <div class="flex flex-col sm:flex-row gap-3 justify-center">
-        <a href="{% url 'core:home' %}" class="btn-secondary-kit btn">Back to Home</a>
-        <a href="{% url 'faqs:list' %}" class="btn-primary-kit btn">View FAQs</a>
+      <p class="eyebrow text-emerald">Request received</p>
+      <h1 class="mb-2 mt-1 font-display text-2xl font-bold text-navy">We've logged your request</h1>
+      <p class="mb-2 text-body">Your support ticket has been received. Our team will follow up using the contact details you provided.</p>
+      <p class="mb-6 text-xs text-muted">Keep the reference number in the confirmation message for any follow-up enquiries.</p>
+      <div class="flex flex-col justify-center gap-3 sm:flex-row">
+        <a href="{% url 'core:home' %}" class="btn-secondary-kit btn min-h-11">Back to Home</a>
+        <a href="{% url 'faqs:list' %}" class="btn-primary-kit btn min-h-11">View FAQs</a>
       </div>
     </div>
   </div>

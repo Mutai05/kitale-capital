@@ -5,9 +5,10 @@ import secrets
 from decimal import Decimal, InvalidOperation
 
 from django.shortcuts import render, redirect, get_object_or_404
+from django.http import Http404
 from django.views.generic import TemplateView
 from django.contrib import messages
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from apps.products.models import Product
@@ -23,6 +24,7 @@ from .forms import (
 )
 
 SESSION_KEY = "kc_application_data"
+CONFIRMATION_SESSION_KEY = "kc_application_confirmation_reference"
 logger = logging.getLogger(__name__)
 
 
@@ -72,6 +74,20 @@ def apply_start(request, slug=None):
         form = ApplicationStep1Form(request.POST)
         if form.is_valid():
             snapshot = _get_session_data(request).get("calculator_snapshot", {})
+            try:
+                snapshot_matches = (
+                    int(snapshot.get("product_id")) == form.cleaned_data["product"].pk
+                    and Decimal(snapshot.get("amount")) == form.cleaned_data["requested_amount"]
+                    and int(snapshot.get("months")) == form.cleaned_data["repayment_period"]
+                )
+            except (InvalidOperation, TypeError, ValueError):
+                snapshot_matches = False
+            if not snapshot_matches:
+                session_data = _get_session_data(request)
+                session_data.pop("calculator_snapshot", None)
+                request.session[SESSION_KEY] = session_data
+                request.session.modified = True
+                snapshot = {}
             _save_session_data(request, {
                 "step1": {
                     "product_id": form.cleaned_data["product"].pk,
@@ -122,16 +138,25 @@ def apply_step3(request):
     product_id = session.get("step1", {}).get("product_id")
     product = Product.objects.filter(pk=product_id).first() if product_id else None
     customer_type = request.GET.get("type", "salaried")
+    if customer_type not in {"salaried", "business"}:
+        customer_type = "salaried"
 
     FormClass = ApplicationStep3BusinessForm if customer_type == "business" else ApplicationStep3SalariedForm
 
     if request.method == "POST":
         customer_type = request.POST.get("customer_type", "salaried")
+        if customer_type not in {"salaried", "business"}:
+            messages.error(request, "Choose whether you are salaried or a business owner.")
+            return redirect("applications:step3")
         FormClass = ApplicationStep3BusinessForm if customer_type == "business" else ApplicationStep3SalariedForm
         form = FormClass(request.POST)
         if form.is_valid():
+            step3_data = {
+                key: str(value) if isinstance(value, Decimal) else value
+                for key, value in form.cleaned_data.items()
+            }
             _save_session_data(request, {
-                "step3": {**form.cleaned_data, "customer_type": customer_type}
+                "step3": {**step3_data, "customer_type": customer_type}
             })
             return redirect("applications:step4")
     else:
@@ -188,6 +213,7 @@ def apply_review(request):
 
         existing = LoanApplication.objects.filter(submission_token=submission_token).first()
         if existing:
+            request.session[CONFIRMATION_SESSION_KEY] = existing.reference
             request.session.pop(SESSION_KEY, None)
             return redirect("applications:confirmation", reference=existing.reference)
 
@@ -254,7 +280,11 @@ def apply_review(request):
                     estimated_instalment=step1.get("estimated_instalment") or None,
                     calculation_reference=step1.get("calculation_reference", ""),
                     # Employment/Business
-                    customer_type=step3.get("customer_type", "salaried"),
+                    customer_type=(
+                        LoanApplication.CustomerType.BUSINESS_OWNER
+                        if step3.get("customer_type") == "business"
+                        else LoanApplication.CustomerType.SALARIED
+                    ),
                     employer=step3.get("employer", ""),
                     employment_type=step3.get("employment_type", ""),
                     job_title=step3.get("job_title", ""),
@@ -281,6 +311,8 @@ def apply_review(request):
                 # Generate reference
                 app.reference = generate_reference("KC-APP", LoanApplication)
                 app.save()
+                from apps.tasks.services import create_application_review_task
+                create_application_review_task(app)
 
                 # Record activity
                 ApplicationActivity.objects.create(
@@ -312,13 +344,19 @@ def apply_review(request):
                             description=f"Document uploaded at submission: {doc_meta.get('document_type', '')}",
                         )
 
-                # Send customer acknowledgement (logged, never blocks the request)
+                # Dispatch only after the application and consent records commit.
                 from apps.notifications.services import send_application_acknowledgement
                 from apps.notifications.sms import send_application_sms
-                send_application_acknowledgement(app)
-                send_application_sms(app)
                 from apps.notifications.services_extra import notify_staff_new_application
-                notify_staff_new_application(app)
+                transaction.on_commit(
+                    lambda application=app: send_application_acknowledgement(application)
+                )
+                transaction.on_commit(
+                    lambda application=app: send_application_sms(application)
+                )
+                transaction.on_commit(
+                    lambda application=app: notify_staff_new_application(application)
+                )
 
                 # Persist the consent snapshot
                 CustomerConsent.objects.create(
@@ -335,13 +373,14 @@ def apply_review(request):
                     )
 
                 # Clear session
+                request.session[CONFIRMATION_SESSION_KEY] = app.reference
                 request.session.pop(SESSION_KEY, None)
 
                 return redirect("applications:confirmation", reference=app.reference)
 
-        except Exception as exc:
+        except IntegrityError:
             logger.exception(
-                "Application submission failed",
+                "Application submission violated a database integrity constraint",
                 extra={
                     "submission_token": submission_token,
                     "product_id": step1.get("product_id"),
@@ -365,6 +404,8 @@ def apply_review(request):
 
 def apply_confirmation(request, reference):
     """Confirmation page displayed after successful submission."""
+    if request.session.get(CONFIRMATION_SESSION_KEY) != reference:
+        raise Http404
     app = get_object_or_404(LoanApplication, reference=reference)
     return render(request, "public/applications/confirmation.html", {"application": app})
 
@@ -376,9 +417,13 @@ def _match_or_create_customer(step2, step3):
     """
     phone = step2["phone"]
     customer = Customer.objects.filter(phone=phone).first()
+    customer_type = (
+        Customer.CustomerType.BUSINESS_OWNER
+        if step3.get("customer_type") == "business"
+        else Customer.CustomerType.SALARIED
+    )
 
     if not customer:
-        from decimal import Decimal as D
         customer = Customer(
             first_name=step2["first_name"],
             middle_name=step2.get("middle_name", ""),
@@ -388,11 +433,38 @@ def _match_or_create_customer(step2, step3):
             county=step2.get("county", ""),
             town=step2.get("town", ""),
             address=step2.get("address", ""),
+            customer_type=customer_type,
+            employer=step3.get("employer", ""),
+            employment_type=step3.get("employment_type", ""),
+            job_title=step3.get("job_title", ""),
+            business_name=step3.get("business_name", ""),
+            business_type=step3.get("business_type", ""),
+            business_location=step3.get("business_location", ""),
         )
         customer.save()
         customer.customer_number = generate_reference(
             "KC-CUS", Customer, field_name="customer_number", with_year=False
         )
         customer.save(update_fields=["customer_number"])
+    else:
+        updates = {}
+        if customer.customer_type == Customer.CustomerType.INDIVIDUAL:
+            customer.customer_type = customer_type
+            updates["customer_type"] = customer_type
+        for field in (
+            "email", "county", "town", "address", "employer", "employment_type",
+            "job_title", "business_name", "business_type", "business_location",
+        ):
+            if not getattr(customer, field) and step2.get(field):
+                setattr(customer, field, step2[field])
+                updates[field] = step2[field]
+            elif field in {
+                "employer", "employment_type", "job_title", "business_name",
+                "business_type", "business_location",
+            } and not getattr(customer, field) and step3.get(field):
+                setattr(customer, field, step3[field])
+                updates[field] = step3[field]
+        if updates:
+            customer.save(update_fields=[*updates, "updated_at"])
 
     return customer

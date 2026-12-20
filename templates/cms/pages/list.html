@@ -10,7 +10,10 @@
     <h1 class="page-title mt-1">Website pages</h1>
     <p class="page-description">{{ total }} page{% if total != 1 %}s{% endif %} across your website.</p>
   </div>
-  <a href="{% url 'cms:homepage' %}" class="btn-secondary-kit btn btn-sm">Manage homepage</a>
+  <div class="flex gap-2">
+    {% if can_create %}<a href="{% url 'cms:page_create' %}" class="btn-primary-kit btn btn-sm">Create page</a>{% endif %}
+    <a href="{% url 'cms:homepage' %}" class="btn-secondary-kit btn btn-sm">Manage homepage</a>
+  </div>
 </div>
 
 <!-- Filters -->

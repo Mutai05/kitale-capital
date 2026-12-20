@@ -1,10 +1,10 @@
 {% load static %}
-<footer class="bg-navy text-white mt-auto">
+<footer class="site-footer text-white mt-auto" :inert="mobileOpen">
   <div class="container-site py-14">
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+    <div class="grid min-w-0 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-x-8 gap-y-10">
 
       <!-- Brand -->
-      <div class="lg:col-span-1">
+      <div class="min-w-0">
         <img src="{% static 'images/kitale-capital-logo-reverse.svg' %}" alt="{{ site.site_name }}" class="h-10 w-auto mb-4" />
         <p class="text-navy-200 text-sm leading-relaxed mb-5">
           Your financial growth partner. Accessible financing solutions for individuals, businesses, and entrepreneurs.
@@ -18,17 +18,47 @@
       </div>
 
       <!-- Managed navigation links -->
-      <div>
+      <div class="min-w-0">
         <h3 class="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Explore</h3>
         <ul class="space-y-2 text-sm">
           {% for item in footer_items %}
-          <li><a href="{{ item.url }}" class="text-navy-200 hover:text-gold transition-colors">{{ item.label }}</a></li>
+          <li>
+            <a href="{{ item.url }}" class="text-navy-200 hover:text-gold transition-colors"
+               {% if item.open_in_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.label }}</a>
+            {% if item.children %}
+            <ul class="mt-2 ml-3 space-y-2 border-l border-navy-700 pl-3">
+              {% for child in item.children %}
+              <li><a href="{{ child.url }}" class="text-navy-300 hover:text-gold transition-colors"
+                     {% if child.open_in_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ child.label }}</a></li>
+              {% endfor %}
+            </ul>
+            {% endif %}
+          </li>
           {% endfor %}
         </ul>
+        {% if footer_secondary_items %}
+        <h3 class="font-semibold text-white mt-6 mb-4 text-sm uppercase tracking-wider">More</h3>
+        <ul class="space-y-2 text-sm">
+          {% for item in footer_secondary_items %}
+          <li>
+            <a href="{{ item.url }}" class="text-navy-200 hover:text-gold transition-colors"
+               {% if item.open_in_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.label }}</a>
+            {% if item.children %}
+            <ul class="mt-2 ml-3 space-y-2 border-l border-navy-700 pl-3">
+              {% for child in item.children %}
+              <li><a href="{{ child.url }}" class="text-navy-300 hover:text-gold transition-colors"
+                     {% if child.open_in_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ child.label }}</a></li>
+              {% endfor %}
+            </ul>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+        {% endif %}
       </div>
 
       <!-- Company -->
-      <div>
+      <div class="min-w-0">
         <h3 class="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Company</h3>
         <ul class="space-y-2 text-sm">
           <li><a href="/how-to-apply/" class="text-navy-200 hover:text-gold transition-colors">How to Apply</a></li>
@@ -39,7 +69,7 @@
       </div>
 
       <!-- Contact + Legal -->
-      <div>
+      <div class="min-w-0">
         <h3 class="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Support</h3>
         <ul class="space-y-2 text-sm mb-5">
           <li><a href="{% url 'contact:contact' %}" class="text-navy-200 hover:text-gold transition-colors">Contact Us</a></li>
@@ -54,7 +84,7 @@
           </a></li>
           {% endif %}
           {% if site.support_email %}
-          <li><a href="mailto:{{ site.support_email }}" class="text-navy-200 hover:text-gold transition-colors">{{ site.support_email }}</a></li>
+          <li class="break-words"><a href="mailto:{{ site.support_email }}" class="text-navy-200 hover:text-gold transition-colors break-all">{{ site.support_email }}</a></li>
           {% endif %}
         </ul>
         <h3 class="font-semibold text-white mb-3 text-sm uppercase tracking-wider">Legal</h3>
@@ -72,22 +102,24 @@
   <div class="border-t border-navy-800">
     <div class="container-site py-6">
       <!-- Newsletter -->
-      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 mb-5">
+      <div id="newsletter" class="flex flex-col sm:flex-row items-center justify-between gap-4 mb-5">
         <div>
           <div class="text-white font-semibold text-sm">Stay Informed</div>
           <div class="text-navy-300 text-xs mt-0.5">Financial tips and product updates from Kitale Capital.</div>
         </div>
-        <form class="flex gap-2 w-full sm:w-auto"
+        <form method="post" action="{% url 'core:newsletter_subscribe' %}"
+              class="flex min-w-0 gap-2 w-full sm:w-auto"
               hx-post="{% url 'core:newsletter_subscribe' %}"
               hx-target="#newsletter-response"
               hx-swap="innerHTML">
           {% csrf_token %}
-          <input type="email" name="email" required placeholder="Your email address"
-                 class="input input-bordered input-sm bg-navy-800 border-navy-600 text-white placeholder-navy-400 flex-1 sm:w-56" />
+          <label for="newsletter-email" class="sr-only">Newsletter email address</label>
+          <input id="newsletter-email" type="email" name="email" autocomplete="email" required placeholder="Your email address"
+                 class="input input-bordered input-sm min-w-0 bg-navy-800 border-navy-600 text-white placeholder-navy-400 flex-1 sm:w-56" />
           <button type="submit" class="btn btn-sm bg-gold text-navy border-gold hover:bg-gold-dark font-semibold">Subscribe</button>
         </form>
       </div>
-      <div id="newsletter-response" class="mb-3"></div>
+      <div id="newsletter-response" class="mb-3" role="status" aria-live="polite" aria-atomic="true"></div>
       <div class="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-navy-300">
         <p>&copy; {% now "Y" %} {{ site.site_name }}. All rights reserved.</p>
         <p>Your Financial Growth Partner.</p>

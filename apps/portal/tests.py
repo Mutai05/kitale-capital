@@ -5,6 +5,8 @@ from datetime import timedelta
 
 from apps.customers.models import Customer
 from apps.portal.models import PortalAccount, PortalOTP
+from apps.notifications.models import NotificationLog
+from apps.support.models import SupportMessage, SupportTicket
 
 
 class PortalPasswordResetTests(TestCase):
@@ -121,3 +123,55 @@ class PortalRegistrationVerificationTests(TestCase):
         self.assertTrue(account.is_verified)
         self.assertTrue(account.is_active)
         self.assertTrue(otp.is_used)
+
+
+class PortalSupportWorkflowTests(TestCase):
+    def setUp(self):
+        self.customer = Customer.objects.create(
+            first_name="Portal",
+            last_name="Customer",
+            phone="0712222222",
+            email="portal@example.com",
+        )
+        self.account = PortalAccount.objects.create(
+            customer=self.customer,
+            phone=self.customer.phone,
+            email=self.customer.email,
+            is_verified=True,
+            status=PortalAccount.Status.ACTIVE,
+        )
+        session = self.client.session
+        session["kc_portal_account"] = self.account.pk
+        session.save()
+
+    def test_customer_ticket_is_linked_and_acknowledged(self):
+        response = self.client.post(
+            reverse("portal:ticket_submit"),
+            {
+                "category": SupportTicket.Category.TECHNICAL,
+                "subject": "Portal access",
+                "description": "I need help with my portal.",
+            },
+        )
+
+        ticket = SupportTicket.objects.get()
+        self.assertRedirects(
+            response,
+            reverse("portal:ticket_detail", kwargs={"reference": ticket.reference}),
+        )
+        self.assertEqual(ticket.customer, self.customer)
+        self.assertEqual(ticket.phone, self.customer.phone)
+        self.assertTrue(
+            SupportMessage.objects.filter(
+                ticket=ticket,
+                is_customer_message=True,
+                content="I need help with my portal.",
+            ).exists()
+        )
+        self.assertTrue(
+            NotificationLog.objects.filter(
+                channel="email",
+                recipient=self.customer.email,
+                template__code="ticket_acknowledgement",
+            ).exists()
+        )

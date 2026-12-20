@@ -1,0 +1,82 @@
+{% extends "administration/base.html" %}
+
+{% block title %}Tasks{% endblock %}
+{% block breadcrumb %}<span class="text-gray-400 mx-1">/</span> Tasks{% endblock %}
+
+{% block admin_content %}
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+  <div>
+    <h1 class="text-2xl font-bold text-navy">Staff Tasks</h1>
+    <p class="text-sm text-gray-500 mt-1">Follow up on applications, enquiries and support requests.</p>
+  </div>
+  <a href="{% url 'administration:tasks:create' %}" class="btn-primary-kit btn">Create Task</a>
+</div>
+
+<form method="get" class="surface mb-5 grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-5">
+  <input name="q" value="{{ query }}" placeholder="Search reference, title, customer…" class="input input-bordered input-sm w-full" />
+  <select name="status" class="select select-bordered select-sm w-full">
+    <option value="">All statuses</option>
+    {% for value, label in status_choices %}<option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <select name="priority" class="select select-bordered select-sm w-full">
+    <option value="">All priorities</option>
+    {% for value, label in priority_choices %}<option value="{{ value }}" {% if priority_filter == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <select name="due" class="select select-bordered select-sm w-full">
+    <option value="">Any due date</option>
+    <option value="overdue" {% if due_filter == "overdue" %}selected{% endif %}>Overdue</option>
+    <option value="today" {% if due_filter == "today" %}selected{% endif %}>Due today</option>
+    <option value="upcoming" {% if due_filter == "upcoming" %}selected{% endif %}>Upcoming</option>
+  </select>
+  <button class="btn btn-sm btn-secondary-kit">Filter</button>
+</form>
+
+<div class="space-y-3 md:hidden">
+  {% for task in tasks %}
+  <article class="surface min-w-0 p-4">
+    <div class="flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <a href="{% url 'administration:tasks:detail' task.pk %}" class="font-semibold text-navy hover:text-emerald">{{ task.title }}</a>
+        <p class="mt-1 break-all font-mono text-xs text-muted">{{ task.reference }}</p>
+      </div>
+      <span class="status-badge {% if task.is_overdue %}bg-red-100 text-red-800{% elif task.status == 'completed' %}bg-emerald-100 text-emerald-800{% else %}bg-blue-100 text-blue-800{% endif %}">{{ task.get_status_display }}</span>
+    </div>
+    <div class="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted">
+      <span>{{ task.get_task_type_display }}</span>
+      <span>{{ task.assigned_to.get_full_name|default:"Unassigned" }}</span>
+      <span class="{% if task.is_overdue %}font-semibold text-red-700{% endif %}">{% if task.due_at %}Due {{ task.due_at|date:"d M, g:i A" }}{% else %}No due date{% endif %}</span>
+    </div>
+  </article>
+  {% empty %}
+  <div class="surface empty-state"><h2 class="empty-state-title">No tasks found</h2><p class="empty-state-message">Try another filter or create a task to get work moving.</p></div>
+  {% endfor %}
+</div>
+
+<div class="hidden overflow-hidden rounded-2xl border border-line bg-white shadow-card md:block">
+  <div class="overflow-x-auto">
+    <table class="data-table min-w-[760px]">
+      <thead><tr><th>Task</th><th>Related record</th><th>Assigned to</th><th>Priority</th><th>Due</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for task in tasks %}
+        <tr>
+          <td><a href="{% url 'administration:tasks:detail' task.pk %}" class="font-semibold text-navy hover:text-emerald">{{ task.title }}</a><div class="text-xs text-muted font-mono">{{ task.reference }} · {{ task.get_task_type_display }}</div></td>
+          <td class="text-sm">
+            {% if task.application %}<a class="text-brand-blue hover:underline" href="{% url 'administration:applications_detail' task.application_id %}">{{ task.application.reference }}</a>
+            {% elif task.enquiry %}<a class="text-brand-blue hover:underline" href="{% url 'administration:enquiries_detail' task.enquiry_id %}">{{ task.enquiry.reference }}</a>
+            {% elif task.ticket %}<a class="text-brand-blue hover:underline" href="{% url 'administration:ticket_detail' task.ticket_id %}">{{ task.ticket.reference }}</a>
+            {% elif task.customer %}{{ task.customer.get_full_name }}
+            {% else %}—{% endif %}
+          </td>
+          <td class="text-sm">{{ task.assigned_to.get_full_name|default:"Unassigned" }}</td>
+          <td><span class="status-badge {% if task.priority == 'urgent' %}bg-red-100 text-red-800{% elif task.priority == 'high' %}bg-orange-100 text-orange-800{% else %}bg-gray-100 text-gray-700{% endif %}">{{ task.get_priority_display }}</span></td>
+          <td class="text-sm {% if task.is_overdue %}text-red-700 font-semibold{% endif %}">{% if task.due_at %}{{ task.due_at|date:"d M Y, g:i A" }}{% else %}Not set{% endif %}{% if task.is_overdue %}<div class="text-xs">Overdue</div>{% endif %}</td>
+          <td><span class="status-badge {% if task.status == 'completed' %}bg-emerald-100 text-emerald-800{% elif task.status == 'cancelled' %}bg-gray-100 text-gray-600{% elif task.is_overdue %}bg-red-100 text-red-800{% else %}bg-blue-100 text-blue-800{% endif %}">{{ task.get_status_display }}</span></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="text-center text-gray-500 py-10">No tasks match these filters.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
