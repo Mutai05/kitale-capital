@@ -32,12 +32,13 @@ Public Website  ←→  CMS Dashboard  ←→  Administration Dashboard
 | `customers` | Customer registry, notes, consent |
 | `crm` | CRM interactions (future expansion) |
 | `branches` | Branch directory and management |
-| `contact` | General contact enquiries |
-| `support` | Support tickets, conversations |
+| `contact` | General contact enquiries and enquiry response tasks |
+| `support` | Support tickets, conversations, formal complaints, escalation history, configurable SLA targets |
+| `tasks` | Branch-scoped operational tasks, status transitions, outcomes, and task audit trail |
 | `faqs` | FAQ management |
 | `blog` | Articles and financial education |
 | `testimonials` | Reserved (model in `marketing`) |
-| `marketing` | Banners, newsletter, testimonials |
+| `marketing` | Banners, newsletter suppression/unsubscribe, campaigns and approval lifecycle, testimonials |
 | `notifications` | Email dispatch, templates, logs |
 | `pages` | CMS-managed static pages |
 | `reports` | Analytics, exports, audit log viewer |
@@ -57,6 +58,10 @@ Public Website  ←→  CMS Dashboard  ←→  Administration Dashboard
 - Navigation menus are database-driven via `NavigationMenu`/`NavigationItem`
 - Homepage sections are database-driven via `HomepageSection`
 - Rate limiting uses Django's cache framework (no extra dependencies)
+- Application, enquiry, ticket, complaint, and scheduled follow-up workflows create idempotent linked staff tasks where applicable
+- Task overdue and complaint SLA states are derived from due dates/targets at read time rather than persisted as stale status values
+- Campaign creation, independent review, approval, and publication are distinct server-enforced transitions
+- Newsletter unsubscribe tokens are unique and suppression is only reversed by a subsequent public signup
 
 ## URL namespaces
 
@@ -70,6 +75,7 @@ applications:   /apply/
 branches:       /branches/
 contact:        /contact/
 support:        /support/
+marketing:      /campaigns/
 faqs:           /faqs/
 blog:           /resources/
 pages:          (catch-all)

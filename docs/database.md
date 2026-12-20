@@ -16,12 +16,14 @@ MySQL 8.0+ · InnoDB · utf8mb4
 | Customer | KC-CUS-000001 | KC-CUS-000001 |
 | Support ticket | KC-TKT-YYYY-000001 | KC-TKT-2026-000001 |
 | Contact enquiry | KC-ENQ-YYYY-000001 | KC-ENQ-2026-000001 |
+| Staff task | KC-TASK-YYYY-000001 | KC-TASK-2026-000001 |
 | Calculator estimate | KC-CAL-xxxxxxxx | KC-CAL-A4F8B5FA2B |
 
 ## Principal table relationships
 ```
 Customer ←→ LoanApplication ←→ ApplicationDocument (private storage)
          ←→ SupportTicket   ←→ SupportMessage
+         ←→ StaffTask (optional customer/application/enquiry/ticket links)
          ←→ CustomerConsent
          ←→ CustomerNote
 
@@ -33,6 +35,13 @@ Product ←→ ProductCategory
 
 Branch ←→ LoanApplication (preferred / assigned)
        ←→ User (staff)
+       ←→ StaffTask
+
+SupportTicket → FormalComplaint → ComplaintEscalation
+              → SupportSLA (category/priority target)
+
+Campaign → User (creator, reviewer, publisher)
+NewsletterSubscriber → unique unsubscribe token and suppression timestamp
 
 AuditLog → GenericForeignKey → any model
 NotificationLog → NotificationTemplate
