@@ -2,6 +2,7 @@
 
 from decimal import Decimal
 from django import forms
+from apps.core.forms import AccessibleErrorMixin
 from apps.products.models import Product
 from apps.branches.models import Branch
 
@@ -15,7 +16,7 @@ class ApplicationProductChoiceField(forms.ModelChoiceField):
         )
 
 
-class ApplicationStep1Form(forms.Form):
+class ApplicationStep1Form(AccessibleErrorMixin, forms.Form):
     """Step 1: Product selection."""
     product = ApplicationProductChoiceField(
         queryset=Product.objects.filter(status=Product.Status.PUBLISHED),
@@ -83,7 +84,7 @@ class ApplicationStep1Form(forms.Form):
         return cleaned
 
 
-class ApplicationStep2Form(forms.Form):
+class ApplicationStep2Form(AccessibleErrorMixin, forms.Form):
     """Step 2: Personal information."""
     first_name = forms.CharField(
         max_length=100,
@@ -119,7 +120,7 @@ class ApplicationStep2Form(forms.Form):
     )
 
 
-class ApplicationStep3SalariedForm(forms.Form):
+class ApplicationStep3SalariedForm(AccessibleErrorMixin, forms.Form):
     """Step 3 variant: Salaried employee."""
     employer = forms.CharField(
         max_length=200,
@@ -150,7 +151,7 @@ class ApplicationStep3SalariedForm(forms.Form):
     )
 
 
-class ApplicationStep3BusinessForm(forms.Form):
+class ApplicationStep3BusinessForm(AccessibleErrorMixin, forms.Form):
     """Step 3 variant: Business owner."""
     business_name = forms.CharField(
         max_length=200,
@@ -174,7 +175,7 @@ class ApplicationStep3BusinessForm(forms.Form):
     )
 
 
-class ApplicationStep5ConsentForm(forms.Form):
+class ApplicationStep5ConsentForm(AccessibleErrorMixin, forms.Form):
     """Step 5: Consent and declaration."""
     privacy_acknowledged = forms.BooleanField(
         label="I have read and understood the Privacy Notice.",

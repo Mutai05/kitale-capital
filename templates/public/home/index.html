@@ -391,14 +391,16 @@
     <div class="text-center mb-10">
       <h2 class="section-heading">{% if h and h.heading %}{{ h.heading }}{% else %}Frequently Asked Questions{% endif %}</h2>
     </div>
-    <div x-data="{ open: null }">
+    <div>
       {% for faq in featured_faqs %}
       <div class="faq-item">
-        <button @click="open = open === {{ forloop.counter }} ? null : {{ forloop.counter }}" class="faq-question w-full text-left" :aria-expanded="open === {{ forloop.counter }}">
-          <span>{{ faq.question }}</span>
-          <svg class="w-5 h-5 flex-shrink-0 text-gold transition-transform" :class="open === {{ forloop.counter }} && 'rotate-180'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-        </button>
-        <div x-show="open === {{ forloop.counter }}" x-transition class="faq-answer mt-3">{{ faq.answer|linebreaksbr }}</div>
+        <details>
+          <summary class="faq-question flex w-full cursor-pointer list-none items-center justify-between gap-4 text-left">
+            <span>{{ faq.question }}</span>
+            <svg class="w-5 h-5 flex-shrink-0 text-gold" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div class="faq-answer mt-3">{{ faq.answer|linebreaksbr }}</div>
+        </details>
       </div>
       {% endfor %}
     </div>

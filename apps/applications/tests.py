@@ -6,7 +6,7 @@ and document upload validation.
 from django.test import TestCase
 
 from .workflow import can_transition, DECISION_STATUSES
-from .forms import ApplicationStep1Form, DocumentUploadForm
+from .forms import ApplicationStep1Form, ApplicationStep2Form, DocumentUploadForm
 from .models import LoanApplication
 from apps.accounts.models import User
 from django.urls import reverse
@@ -90,6 +90,17 @@ class DocumentUploadFormTests(TestCase):
         upload = FakeFile("fake.pdf", b"not-a-pdf", 10)
         form = DocumentUploadForm(data={"document_type": "Other"}, files={"file": upload})
         self.assertFalse(form.is_valid())
+
+class ApplicationFormAccessibilityTests(TestCase):
+    def test_application_step_form_associates_errors_with_fields(self):
+        form = ApplicationStep2Form(data={})
+
+        self.assertFalse(form.is_valid())
+        self.assertEqual(form["first_name"].field.widget.attrs["aria-invalid"], "true")
+        self.assertEqual(
+            form["first_name"].field.widget.attrs["aria-describedby"],
+            "id_first_name-error",
+        )
 
 
 class ApplicationTermUnitTests(TestCase):

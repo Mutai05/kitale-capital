@@ -193,16 +193,16 @@
         {% if faqs %}
         <div class="product-detail-card border-t-2 border-blue-400/70 p-6 md:p-8">
           <h2 class="text-xl font-bold text-navy mb-5">Frequently Asked Questions</h2>
-          <div x-data="{ open: null }">
+          <div>
             {% for faq in faqs %}
             <div class="faq-item">
-              <button type="button" @click="open = open === {{ forloop.counter }} ? null : {{ forloop.counter }}"
-                      class="faq-question w-full text-left"
-                      :aria-expanded="open === {{ forloop.counter }}" aria-controls="product-faq-{{ forloop.counter }}">
-                <span class="text-sm md:text-base">{{ faq.question }}</span>
-                <svg class="w-4 h-4 flex-shrink-0 text-gold transition-transform" :class="open === {{ forloop.counter }} && 'rotate-180'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-              </button>
-              <div id="product-faq-{{ forloop.counter }}" role="region" aria-label="{{ faq.question }}" x-cloak x-show="open === {{ forloop.counter }}" x-transition class="faq-answer mt-2 text-sm">{{ faq.answer|linebreaksbr }}</div>
+              <details>
+                <summary class="faq-question flex w-full cursor-pointer list-none items-center justify-between gap-4 text-left">
+                  <span class="text-sm md:text-base">{{ faq.question }}</span>
+                  <svg class="w-4 h-4 flex-shrink-0 text-gold" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                </summary>
+                <div class="faq-answer mt-2 text-sm">{{ faq.answer|linebreaksbr }}</div>
+              </details>
             </div>
             {% endfor %}
           </div>

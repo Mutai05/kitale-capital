@@ -3,10 +3,11 @@
 from django import forms
 from apps.accounts.models import User
 from apps.applications.models import LoanApplication
+from apps.core.forms import AccessibleErrorMixin
 from .models import FormalComplaint, SupportTicket
 
 
-class SupportForm(forms.Form):
+class SupportForm(AccessibleErrorMixin, forms.Form):
     name = forms.CharField(max_length=200, widget=forms.TextInput(attrs={"class": "input input-bordered w-full"}))
     phone = forms.CharField(max_length=20, widget=forms.TextInput(attrs={"class": "input input-bordered w-full"}))
     email = forms.EmailField(required=False, widget=forms.EmailInput(attrs={"class": "input input-bordered w-full"}))
@@ -88,7 +89,7 @@ class ComplaintResolutionForm(forms.Form):
     resolution = forms.CharField(widget=forms.Textarea(attrs={"rows": 4}))
 
 
-class PublicComplaintForm(forms.Form):
+class PublicComplaintForm(AccessibleErrorMixin, forms.Form):
     name = forms.CharField(max_length=200)
     phone = forms.CharField(max_length=20)
     email = forms.EmailField(required=False)

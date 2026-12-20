@@ -2,6 +2,10 @@
 {% load static %}
 
 {% block title %}Frequently Asked Questions{% endblock %}
+{% block meta_description %}Find answers about Kitale Capital financing products, applications, repayments and customer support.{% endblock %}
+{% block social_meta %}
+{% include "components/seo_meta.html" with seo_title="Frequently Asked Questions | Kitale Capital" seo_description="Find answers about Kitale Capital financing products, applications, repayments and customer support." %}
+{% endblock %}
 
 {% block content %}
 
@@ -18,26 +22,31 @@
 
     <!-- HTMX search -->
     <div class="surface mb-8 rounded-2xl p-4 shadow-card sm:p-5">
+      <form method="get" action="{% url 'faqs:list' %}" role="search">
       <label class="form-label" for="id_faq_search">What can we help you find?</label>
       <div class="relative">
         <svg class="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" stroke-width="2"/><path stroke-linecap="round" stroke-width="2" d="m16 16 4 4"/></svg>
         <input type="search" id="id_faq_search" name="q"
                class="kc-input w-full pl-10"
                placeholder="Search products, applications, repayments..."
+               value="{{ query }}"
                hx-get="{% url 'faqs:search' %}"
                hx-target="#faq-results"
                hx-swap="innerHTML"
                hx-trigger="input changed delay:300ms"
                hx-indicator="#faq-search-indicator"
                autocomplete="off"
-               aria-controls="faq-results" />
+               aria-controls="faq-results"
+               aria-label="Search frequently asked questions" />
       </div>
       <div class="mt-2 flex min-h-5 items-center justify-between gap-3">
         <p class="text-xs text-muted">Search by topic or a phrase from your question.</p>
         <span id="faq-search-indicator" class="htmx-indicator inline-flex items-center gap-1 text-xs text-emerald" aria-hidden="true">
           <span class="loading loading-spinner loading-xs" aria-hidden="true"></span> Searching
         </span>
+        <button type="submit" class="btn-primary-kit btn btn-sm min-h-11">Search</button>
       </div>
+      </form>
     </div>
 
     <!-- Results (HTMX replaces this div on search) -->
@@ -49,19 +58,19 @@
           <span class="inline-block h-7 w-1.5 rounded-full bg-gold" aria-hidden="true"></span>
           {{ category.name }}
         </h2>
-        <div x-data="{ open: null }" class="surface divide-y divide-line overflow-hidden rounded-2xl shadow-card">
+        <div class="surface divide-y divide-line overflow-hidden rounded-2xl shadow-card">
           {% for faq in category.faqs.all %}
           {% if faq.is_published %}
           <div class="px-4 py-2 sm:px-5">
-            <button type="button" id="faq-question-{{ faq.pk }}" @click="open = open === {{ faq.pk }} ? null : {{ faq.pk }}"
-                    class="flex min-h-14 w-full items-center justify-between gap-4 py-3 text-left"
-                    :aria-expanded="open === {{ faq.pk }}" aria-controls="faq-answer-{{ faq.pk }}">
-              <span class="font-semibold leading-snug text-navy sm:text-base">{{ faq.question }}</span>
-              <svg class="h-5 w-5 flex-shrink-0 text-emerald transition-transform" :class="open === {{ faq.pk }} && 'rotate-180'" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-            </button>
-            <div id="faq-answer-{{ faq.pk }}" role="region" aria-labelledby="faq-question-{{ faq.pk }}" x-cloak x-show="open === {{ faq.pk }}" x-transition class="pb-4 pr-8 text-sm leading-relaxed text-body">
-              {{ faq.answer|linebreaksbr }}
-            </div>
+            <details>
+              <summary id="faq-question-{{ faq.pk }}" class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 text-left">
+                <span class="font-semibold leading-snug text-navy sm:text-base">{{ faq.question }}</span>
+                <svg class="h-5 w-5 flex-shrink-0 text-emerald" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              </summary>
+              <div id="faq-answer-{{ faq.pk }}" role="region" aria-labelledby="faq-question-{{ faq.pk }}" class="pb-4 pr-8 text-sm leading-relaxed text-body">
+                {{ faq.answer|linebreaksbr }}
+              </div>
+            </details>
           </div>
           {% endif %}
           {% endfor %}

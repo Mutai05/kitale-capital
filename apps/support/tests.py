@@ -198,3 +198,24 @@ class PublicSupportWorkflowTests(TestCase):
         self.assertEqual(ticket.status, SupportTicket.Status.ESCALATED)
         self.assertEqual(complaint.escalations.get().to_department, "Operations")
         self.assertFalse(complaint.escalation_overdue)
+
+
+class PublicSupportFormAccessibilityTests(TestCase):
+    def test_support_errors_are_summarized_and_associated_with_fields(self):
+        response = self.client.post(reverse("support:support"), {})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Please correct the following errors")
+        self.assertContains(response, 'aria-invalid="true"')
+        self.assertContains(response, 'aria-describedby="id_name-error"')
+        self.assertContains(response, 'id="id_name-error"')
+        self.assertNotContains(response, "novalidate")
+
+    def test_complaint_errors_are_summarized_and_associated_with_fields(self):
+        response = self.client.post(reverse("support:complaint"), {})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Please correct the following errors")
+        self.assertContains(response, 'aria-invalid="true"')
+        self.assertContains(response, 'aria-describedby="id_name-error"')
+        self.assertContains(response, 'id="id_name-error"')

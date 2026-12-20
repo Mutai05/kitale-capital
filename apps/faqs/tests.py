@@ -32,6 +32,8 @@ class PublicFAQPagesTests(TestCase):
         self.assertContains(response, '<div id="faq-results" aria-live="polite">', html=False)
         self.assertContains(response, f'id="faq-question-{self.published_faq.pk}"')
         self.assertContains(response, f'aria-labelledby="faq-question-{self.published_faq.pk}"')
+        self.assertContains(response, "<details>")
+        self.assertContains(response, "<summary")
         self.assertContains(response, "How do I apply?")
         self.assertNotContains(response, "Internal review process")
 
@@ -39,5 +41,14 @@ class PublicFAQPagesTests(TestCase):
         response = self.client.get(reverse("faqs:search"), {"q": "online application"})
 
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "How do I apply?")
+        self.assertNotContains(response, "Internal review process")
+
+    def test_faq_search_has_a_standard_get_fallback(self):
+        response = self.client.get(reverse("faqs:list"), {"q": "online application"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'method="get"')
+        self.assertContains(response, 'class="btn-primary-kit btn btn-sm min-h-11">Search</button>')
         self.assertContains(response, "How do I apply?")
         self.assertNotContains(response, "Internal review process")

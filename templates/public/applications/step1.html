@@ -1,5 +1,6 @@
 {% extends "public/base.html" %}
 {% block title %}Apply — Step 1{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex,follow" />{% endblock %}
 {% block content %}
 <section class="section-sm bg-canvas">
   <div class="container-site max-w-4xl mx-auto">
@@ -13,12 +14,13 @@
       <div class="form-section">
        <form method="post" class="space-y-5">
         {% csrf_token %}
+        {% include "components/form_error_summary.html" with form=form %}
         {% for field in form %}
         <div>
           <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
           {{ field }}
           {% if field.help_text %}<p class="form-hint">{{ field.help_text }}</p>{% endif %}
-          {% if field.errors %}<p class="form-error">{{ field.errors.0 }}</p>{% endif %}
+          {% if field.errors %}<p id="{{ field.id_for_label }}-error" class="form-error" role="alert">{{ field.errors.0 }}</p>{% endif %}
         </div>
         {% endfor %}
         <div class="flex justify-end pt-4 border-t border-line">

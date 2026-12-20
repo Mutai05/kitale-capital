@@ -73,6 +73,24 @@
     </div>
   </div>
 
+  <noscript>
+    <nav class="xl:hidden border-t border-line bg-white" aria-label="Primary navigation">
+      <div class="container-site grid grid-cols-2 gap-1 py-2 sm:grid-cols-4">
+        <a href="{% url 'core:home' %}" class="min-h-11 rounded-lg px-3 py-3 text-sm font-semibold text-navy hover:bg-emerald/5">Home</a>
+        <a href="{% url 'core:about' %}" class="min-h-11 rounded-lg px-3 py-3 text-sm font-semibold text-navy hover:bg-emerald/5">About</a>
+        <a href="{% url 'products:list' %}" class="min-h-11 rounded-lg px-3 py-3 text-sm font-semibold text-navy hover:bg-emerald/5">Products</a>
+        <a href="{% url 'calculators:calculator' %}" class="min-h-11 rounded-lg px-3 py-3 text-sm font-semibold text-navy hover:bg-emerald/5">Calculator</a>
+        <a href="{% url 'branches:list' %}" class="min-h-11 rounded-lg px-3 py-3 text-sm font-semibold text-navy hover:bg-emerald/5">Branches</a>
+        <a href="{% url 'blog:list' %}" class="min-h-11 rounded-lg px-3 py-3 text-sm font-semibold text-navy hover:bg-emerald/5">Resources</a>
+        <a href="{% url 'faqs:list' %}" class="min-h-11 rounded-lg px-3 py-3 text-sm font-semibold text-navy hover:bg-emerald/5">FAQs</a>
+        <a href="{% url 'contact:contact' %}" class="min-h-11 rounded-lg px-3 py-3 text-sm font-semibold text-navy hover:bg-emerald/5">Contact</a>
+        <a href="{% url 'support:support' %}" class="min-h-11 rounded-lg px-3 py-3 text-sm font-semibold text-navy hover:bg-emerald/5">Support</a>
+        <a href="{% url 'portal:login' %}" class="min-h-11 rounded-lg px-3 py-3 text-sm font-semibold text-navy hover:bg-emerald/5">My Account</a>
+        <a href="{% url 'applications:start' %}" class="min-h-11 rounded-lg bg-emerald px-3 py-3 text-sm font-bold text-white hover:bg-emerald-dark">Apply Now</a>
+      </div>
+    </nav>
+  </noscript>
+
   <!-- Mobile navigation drawer -->
   <div x-show="mobileOpen" x-cloak class="xl:hidden fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Mobile navigation" @keydown.tab="trapMobileFocus($event)">
     <button type="button" tabindex="-1" class="absolute inset-0 bg-slate-950/40 backdrop-blur-[2px]" @click="closeMobileNav()" aria-label="Close navigation"></button>

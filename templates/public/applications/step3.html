@@ -2,6 +2,7 @@
 {% load static widget_tweaks %}
 
 {% block title %}Apply — Step 3: Employment Details{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex,follow" />{% endblock %}
 
 {% block content %}
 <section class="section-sm bg-canvas">
@@ -28,26 +29,27 @@
     </div>
 
     <div class="form-section">
-      <form method="post" class="space-y-5" novalidate>
+      <form method="post" class="space-y-5">
         {% csrf_token %}
+        {% include "components/form_error_summary.html" with form=form %}
         <input type="hidden" name="customer_type" value="{{ customer_type }}" />
 
         {% if customer_type == 'business' %}
           <div>
             <label class="form-label" for="{{ form.business_name.id_for_label }}">Business Name <span class="text-red-500">*</span></label>
             {% render_field form.business_name %}
-            {% if form.business_name.errors %}<p class="form-error">{{ form.business_name.errors.0 }}</p>{% endif %}
+            {% if form.business_name.errors %}<p id="{{ form.business_name.id_for_label }}-error" class="form-error" role="alert">{{ form.business_name.errors.0 }}</p>{% endif %}
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div>
               <label class="form-label" for="{{ form.business_type.id_for_label }}">Business Type <span class="text-red-500">*</span></label>
               {% render_field form.business_type %}
-              {% if form.business_type.errors %}<p class="form-error">{{ form.business_type.errors.0 }}</p>{% endif %}
+              {% if form.business_type.errors %}<p id="{{ form.business_type.id_for_label }}-error" class="form-error" role="alert">{{ form.business_type.errors.0 }}</p>{% endif %}
             </div>
             <div>
               <label class="form-label" for="{{ form.business_location.id_for_label }}">Business Location <span class="text-red-500">*</span></label>
               {% render_field form.business_location %}
-              {% if form.business_location.errors %}<p class="form-error">{{ form.business_location.errors.0 }}</p>{% endif %}
+              {% if form.business_location.errors %}<p id="{{ form.business_location.id_for_label }}-error" class="form-error" role="alert">{{ form.business_location.errors.0 }}</p>{% endif %}
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -64,13 +66,13 @@
           <div>
             <label class="form-label" for="{{ form.employer.id_for_label }}">Employer Name <span class="text-red-500">*</span></label>
             {% render_field form.employer %}
-            {% if form.employer.errors %}<p class="form-error">{{ form.employer.errors.0 }}</p>{% endif %}
+            {% if form.employer.errors %}<p id="{{ form.employer.id_for_label }}-error" class="form-error" role="alert">{{ form.employer.errors.0 }}</p>{% endif %}
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div>
               <label class="form-label" for="{{ form.employment_type.id_for_label }}">Employment Type <span class="text-red-500">*</span></label>
               {% render_field form.employment_type %}
-              {% if form.employment_type.errors %}<p class="form-error">{{ form.employment_type.errors.0 }}</p>{% endif %}
+              {% if form.employment_type.errors %}<p id="{{ form.employment_type.id_for_label }}-error" class="form-error" role="alert">{{ form.employment_type.errors.0 }}</p>{% endif %}
             </div>
             <div>
               <label class="form-label" for="{{ form.job_title.id_for_label }}">Job Title <span class="text-gray-400 text-xs">(optional)</span></label>

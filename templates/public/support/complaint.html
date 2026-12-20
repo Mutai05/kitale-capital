@@ -2,6 +2,10 @@
 {% load widget_tweaks %}
 
 {% block title %}Submit a Formal Complaint{% endblock %}
+{% block meta_description %}Submit a formal complaint about a Kitale Capital service and receive a reference for follow-up.{% endblock %}
+{% block social_meta %}
+{% include "components/seo_meta.html" with seo_title="Submit a Formal Complaint | Kitale Capital" seo_description="Submit a formal complaint about a Kitale Capital service and receive a reference for follow-up." %}
+{% endblock %}
 {% block content %}
 <section class="public-hero py-12 md:py-16">
   <div class="container-site relative z-10">
@@ -12,9 +16,9 @@
 </section>
 <section class="section bg-canvas">
   <div class="container-site mx-auto max-w-3xl">
-    <form method="post" class="surface space-y-5 rounded-2xl p-5 shadow-card sm:p-7 md:p-8" novalidate>
+    <form method="post" class="surface space-y-5 rounded-2xl p-5 shadow-card sm:p-7 md:p-8">
       {% csrf_token %}
-      {% if form.non_field_errors %}<div class="alert-error p-3 text-sm">{{ form.non_field_errors }}</div>{% endif %}
+      {% include "components/form_error_summary.html" with form=form %}
       <div>
         <p class="eyebrow text-emerald">Complaint details</p>
         <h2 class="mt-1 font-display text-xl font-bold text-navy">Help us understand your concern</h2>
@@ -36,7 +40,7 @@
         {% else %}
           {% render_field field class="kc-input" %}
         {% endif %}
-        {% for error in field.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+        {% for error in field.errors %}<p id="{{ field.id_for_label }}-error" class="form-error" role="alert">{{ error }}</p>{% endfor %}
       </div>
       {% endfor %}
       <p class="rounded-xl border border-emerald/15 bg-emerald/5 p-4 text-sm leading-relaxed text-body">If this complaint relates to an application, enter its reference and the same phone number used on the application.</p>

@@ -2,6 +2,10 @@
 {% load static widget_tweaks %}
 
 {% block title %}Customer Support{% endblock %}
+{% block meta_description %}Get help with Kitale Capital applications, products, repayments and branch services from our customer support team.{% endblock %}
+{% block social_meta %}
+{% include "components/seo_meta.html" with seo_title="Customer Support | Kitale Capital" seo_description="Get help with Kitale Capital applications, products, repayments and branch services from our customer support team." %}
+{% endblock %}
 
 {% block content %}
 <section class="public-hero py-12 md:py-16">
@@ -26,47 +30,47 @@
             <h2 class="mt-1 font-display text-xl font-bold text-navy sm:text-2xl">How can we help?</h2>
             <p class="mt-2 text-sm text-muted">Share a few details so our team can direct your request to the right place.</p>
           </div>
-          <form method="post" class="space-y-5" novalidate>
+          <form method="post" class="space-y-5">
             {% csrf_token %}
-            {% if form.non_field_errors %}<div class="alert-error text-sm" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+            {% include "components/form_error_summary.html" with form=form %}
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div>
                 <label class="form-label" for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
                 {% render_field form.name class="kc-input" autocomplete="name" %}
-                {% if form.name.errors %}<p class="form-error">{{ form.name.errors.0 }}</p>{% endif %}
+                {% if form.name.errors %}<p id="{{ form.name.id_for_label }}-error" class="form-error" role="alert">{{ form.name.errors.0 }}</p>{% endif %}
               </div>
               <div>
                 <label class="form-label" for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
                 {% render_field form.phone class="kc-input" autocomplete="tel" inputmode="tel" %}
-                {% if form.phone.errors %}<p class="form-error">{{ form.phone.errors.0 }}</p>{% endif %}
+                {% if form.phone.errors %}<p id="{{ form.phone.id_for_label }}-error" class="form-error" role="alert">{{ form.phone.errors.0 }}</p>{% endif %}
               </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div>
                 <label class="form-label" for="{{ form.email.id_for_label }}">{{ form.email.label }} <span class="text-gray-400 text-xs">(optional)</span></label>
                 {% render_field form.email class="kc-input" autocomplete="email" %}
-                {% if form.email.errors %}<p class="form-error">{{ form.email.errors.0 }}</p>{% endif %}
+                {% if form.email.errors %}<p id="{{ form.email.id_for_label }}-error" class="form-error" role="alert">{{ form.email.errors.0 }}</p>{% endif %}
               </div>
               <div>
                 <label class="form-label" for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>
                 {% render_field form.category class="kc-select" %}
-                {% if form.category.errors %}<p class="form-error">{{ form.category.errors.0 }}</p>{% endif %}
+                {% if form.category.errors %}<p id="{{ form.category.id_for_label }}-error" class="form-error" role="alert">{{ form.category.errors.0 }}</p>{% endif %}
               </div>
             </div>
             <div>
               <label class="form-label" for="{{ form.subject.id_for_label }}">{{ form.subject.label }}</label>
               {% render_field form.subject class="kc-input" %}
-              {% if form.subject.errors %}<p class="form-error">{{ form.subject.errors.0 }}</p>{% endif %}
+              {% if form.subject.errors %}<p id="{{ form.subject.id_for_label }}-error" class="form-error" role="alert">{{ form.subject.errors.0 }}</p>{% endif %}
             </div>
             <div>
               <label class="form-label" for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
               {% render_field form.description class="kc-textarea" rows="5" %}
-              {% if form.description.errors %}<p class="form-error">{{ form.description.errors.0 }}</p>{% endif %}
+              {% if form.description.errors %}<p id="{{ form.description.id_for_label }}-error" class="form-error" role="alert">{{ form.description.errors.0 }}</p>{% endif %}
             </div>
             <div>
               <label class="form-label" for="{{ form.related_reference.id_for_label }}">{{ form.related_reference.label }} <span class="text-gray-400 text-xs">(optional)</span></label>
               {% render_field form.related_reference class="kc-input" autocapitalize="characters" %}
-              {% if form.related_reference.errors %}<p class="form-error">{{ form.related_reference.errors.0 }}</p>{% endif %}
+              {% if form.related_reference.errors %}<p id="{{ form.related_reference.id_for_label }}-error" class="form-error" role="alert">{{ form.related_reference.errors.0 }}</p>{% endif %}
               <p class="form-hint">If this relates to an existing application, enter your reference number (e.g. KC-APP-2026-000001).</p>
             </div>
             <button type="submit" class="btn-primary-kit btn min-h-11 w-full sm:w-auto">Submit Support Request</button>
