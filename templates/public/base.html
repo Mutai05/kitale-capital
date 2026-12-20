@@ -6,8 +6,11 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   {% load static %}
 
-  <title>{% block title %}{{ site.site_name }}{% endblock %} {% block title_suffix %}| Kitale Capital{% endblock %}</title>
-  <meta name="description" content="{% block meta_description %}{{ site.default_meta_description }}{% endblock %}" />
+  <title>{% block title %}{{ site.default_meta_title|default:site.site_name }}{% endblock %} {% block title_suffix %}| {{ site.site_name }}{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}{{ site.default_meta_description|default:'Explore Kitale Capital financing products, repayment estimates, local branches and customer support in Kenya.'|truncatechars:160 }}{% endblock %}" />
+  {% block social_meta %}
+  {% include "components/seo_meta.html" with seo_title=site.default_meta_title|default:site.site_name seo_description=site.default_meta_description|default:"Explore Kitale Capital financing products, repayment estimates, local branches and customer support in Kenya." %}
+  {% endblock %}
 
   <!-- Favicon -->
   {% if site.favicon %}

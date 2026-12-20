@@ -1,8 +1,15 @@
 {% extends "public/base.html" %}
 {% load static %}
 
-{% block title %}{{ page.title }}{% endblock %}
-{% block meta_description %}{{ page.meta_description }}{% endblock %}
+{% block title %}{{ page.meta_title|default:page.title }}{% endblock %}
+{% block meta_description %}{{ page.meta_description|default:page.introduction|default:page.title|truncatechars:160 }}{% endblock %}
+{% block social_meta %}
+{% if page.featured_image %}
+{% include "components/seo_meta.html" with seo_title=page.meta_title|default:page.title seo_description=page.meta_description|default:page.introduction|default:page.title seo_image=page.featured_image.url %}
+{% else %}
+{% include "components/seo_meta.html" with seo_title=page.meta_title|default:page.title seo_description=page.meta_description|default:page.introduction|default:page.title %}
+{% endif %}
+{% endblock %}
 
 {% block content %}
 <section class="public-hero py-12">

@@ -1,8 +1,15 @@
 {% extends "public/base.html" %}
 {% load static humanize kc_tags %}
 
-{% block title %}{{ product.name }}{% endblock %}
-{% block meta_description %}{{ product.short_description }}{% endblock %}
+{% block title %}{{ product.meta_title|default:product.name }}{% endblock %}
+{% block meta_description %}{{ product.meta_description|default:product.short_description|truncatechars:160 }}{% endblock %}
+{% block social_meta %}
+{% if product.featured_image %}
+{% include "components/seo_meta.html" with seo_title=product.meta_title|default:product.name seo_description=product.meta_description|default:product.short_description seo_type="product" seo_image=product.featured_image.url %}
+{% else %}
+{% include "components/seo_meta.html" with seo_title=product.meta_title|default:product.name seo_description=product.meta_description|default:product.short_description seo_type="product" %}
+{% endif %}
+{% endblock %}
 
 {% block content %}
 

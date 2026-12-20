@@ -129,6 +129,43 @@ class PublicProductListingTests(TestCase):
         )
 
 
+class PublicProductSeoTests(TestCase):
+    def test_product_metadata_uses_configured_fields_and_canonical_path(self):
+        category = ProductCategory.objects.create(name="Business Financing")
+        product = Product.objects.create(
+            name="Growth Loan",
+            code="SEO-GROWTH",
+            category=category,
+            short_description="Flexible financing for growing businesses.",
+            description="Product details.",
+            status=Product.Status.PUBLISHED,
+            meta_title="Growth Loan for Businesses",
+            meta_description="Understand the terms and eligibility for this business loan.",
+        )
+
+        response = self.client.get(f"{product.get_absolute_url()}?utm_source=newsletter")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "<title>Growth Loan for Businesses | Kitale Capital</title>", html=True)
+        self.assertContains(
+            response,
+            '<meta name="description" content="Understand the terms and eligibility for this business loan." />',
+            html=True,
+        )
+        self.assertContains(
+            response,
+            f'<link rel="canonical" href="http://testserver{product.get_absolute_url()}" />',
+            html=True,
+        )
+        self.assertContains(response, '<meta property="og:type" content="product" />', html=True)
+        self.assertContains(
+            response,
+            '<meta property="og:title" content="Growth Loan for Businesses" />',
+            html=True,
+        )
+        self.assertNotContains(response, "utm_source")
+
+
 class ProductPricingConfigurationTests(TestCase):
     def setUp(self):
         self.category = ProductCategory.objects.create(name="Short Term")

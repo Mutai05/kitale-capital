@@ -1,6 +1,10 @@
 {% extends "public/base.html" %}
 {% load humanize static %}
 {% block title %}Loan Products{% endblock %}
+{% block meta_description %}Compare Kitale Capital financing options, customer eligibility, loan amounts and repayment terms before you apply.{% endblock %}
+{% block social_meta %}
+{% include "components/seo_meta.html" with seo_title="Loan Products | Kitale Capital" seo_description="Compare Kitale Capital financing options, customer eligibility, loan amounts and repayment terms before you apply." %}
+{% endblock %}
 {% block content %}
 <section class="public-hero py-10 sm:py-14">
   <div class="container-site relative z-10 grid items-center gap-8 lg:grid-cols-[1fr_0.8fr] lg:gap-12">

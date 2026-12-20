@@ -97,6 +97,30 @@ class WizardDocumentCleanupTests(TestCase):
 
 
 class PublicInformationPageTests(TestCase):
+    def test_homepage_metadata_uses_path_canonical_and_social_fallbacks(self):
+        response = self.client.get(reverse("core:home"), {"utm_source": "campaign"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            '<link rel="canonical" href="http://testserver/" />',
+            html=True,
+        )
+        self.assertContains(
+            response,
+            '<meta property="og:title" content="Kitale Capital | Your Financial Growth Partner" />',
+            html=True,
+        )
+        self.assertContains(
+            response,
+            '<meta name="twitter:card" content="summary_large_image" />',
+            html=True,
+        )
+        self.assertContains(
+            response,
+            "http://testserver/static/images/kenyan-finance-advisory.webp",
+        )
+
     def test_homepage_describes_calculator_as_a_link_to_an_estimate(self):
         response = self.client.get(reverse("core:home"))
 

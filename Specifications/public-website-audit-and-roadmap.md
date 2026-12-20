@@ -25,7 +25,7 @@ Prioritize trust and task completion over adding more decorative effects. A cust
 2. **Filter and empty states need to preserve context.** The product listing now explains that no products match the current filters and offers a clear reset action. Verify any “all customer types” or category semantics against product governance before expanding the filter taxonomy.
 3. **Public navigation is breakpoint-heavy.** Desktop navigation appears at the XL breakpoint; smaller laptops use the mobile drawer. This is responsive, but needs a route-wide interaction check at 768, 1024, 1279 and 1280px to ensure the drawer and desktop menu both remain comfortable and fully keyboard operable.
 4. **Content governance can expose unsafe or misleading content.** Synthetic images are labelled illustrative; testimonial content must only be published with consent and verification. Product ranges, terms, branch details and campaign dates should remain sourced from approved records, never inferred from decorative copy.
-5. **Some homepage publishing controls have no public presentation.** The home view previously fetched active hero banners and featured testimonials, while the homepage template did not consume them. Those unused queries are removed; the CMS controls/content still need an explicit publish-display decision. Do not surface testimonials without a consent/verification policy.
+5. **Homepage publishing needs editorial governance.** Active banners and featured testimonials with confirmed consent are presented on the homepage. Editors still need a repeatable verification, expiry, and consent process before publishing claims or customer stories.
 
 ### P1 — Accessibility and responsive quality
 
@@ -36,7 +36,7 @@ Prioritize trust and task completion over adding more decorative effects. A cust
 
 ### P2 — Search visibility, discoverability and operations
 
-1. **Metadata is inconsistent.** The shared shell emits a description but not canonical, Open Graph or Twitter metadata. Product records have `meta_title` and `meta_description`, but the product templates do not use them. Establish one metadata contract and test rendered output across home, product, article and CMS-managed pages.
+1. **Metadata coverage is improved but not yet universal.** The shared shell now emits canonical, Open Graph and Twitter metadata; homepage, product, article and CMS-managed page detail use route-aware titles/descriptions and image defaults. Remaining public routes use the site defaults and should receive explicit metadata where useful; verify canonical host and sitemap behavior in production.
 2. **Search and taxonomy can improve product discovery.** Search currently covers name only. Consider searchable summary/category text, customer-goal filters, and sorting only after the product taxonomy and ranking rules are approved. Preserve the current server-rendered GET behavior and pagination.
 3. **Performance and asset monitoring need a repeatable baseline.** Record production-like LCP/CLS/INP, page weight, image dimensions, cache behavior and third-party script cost. Current external Alpine, HTMX and font loading should have a documented reliability/hosting strategy.
 4. **Public content inventory should have owners.** Review policy pages, rates/fees, branch hours, support contacts, campaign expiry, image rights/labels, SEO metadata, and page update dates in CMS publishing acceptance.
@@ -74,7 +74,7 @@ Prioritize trust and task completion over adding more decorative effects. A cust
 
 ### P3 — SEO, performance and content operations
 
-- Define canonical and social metadata at the shared template level; map product/article/page-specific title, description and image fields.
+- Extend the shared metadata contract to remaining high-value public routes and verify canonical URLs against the production host.
 - Review sitemap/robots behavior, internal linking, duplicate URLs and pagination indexing.
 - Establish real-device performance baseline and optimize assets/scripts based on measured results.
 - Add CMS pre-publication checks for claims, links, metadata, image labels/rights, dates and mobile preview.
@@ -93,7 +93,7 @@ Prioritize trust and task completion over adding more decorative effects. A cust
 - Homepage calculator copy now accurately describes a link to the full repayment calculator instead of suggesting an inline calculator.
 - Removed unused homepage database fetches for banners and testimonials that were not rendered.
 - Motion effects for public buttons and product imagery are scoped to the public site, avoiding unintended changes in staff workspaces.
-- Focused contact, newsletter and product regression suites previously passed (20 tests); the full Django suite now passes (104 tests) after the P1 continuation.
+- Focused contact, newsletter and product regression suites previously passed (20 tests); the full Django suite now passes (135 tests) after the final polish tranche.
 
 ## P1 continuation implemented
 
@@ -109,6 +109,17 @@ Prioritize trust and task completion over adding more decorative effects. A cust
 ## Deferred recommendations
 
 - The catalog currently searches product name only; adding category/description search should be guided by a content taxonomy and tested query plan.
-- CMS-managed home banners and testimonials are not rendered. Decide whether to implement or remove those controls after confirming editorial ownership, consent and proof requirements.
-- Shared canonical/Open Graph/social metadata needs a cross-route contract before adding generic values that could be misleading.
+- Production editorial governance for banner claims, testimonial consent, approved rates/fees and image rights remains an operational responsibility.
+- Route-specific canonical/social metadata for the remaining static public routes still needs review, as does production-domain validation of the generated canonical URLs.
+- Confirm privacy, terms, cookie and credit-disclosure CMS pages are published before launch; do not replace absent legal copy with invented policy text.
 - Full accessibility, real-device, no-JavaScript, performance and metadata acceptance remain outstanding.
+
+## Final polish tranche
+
+- Added canonical, Open Graph and Twitter metadata with route-path canonicals that omit tracking/query parameters.
+- Wired configured SEO titles/descriptions into home, product catalogue/details, resource catalogue/articles, calculator, branches, contact and CMS-managed pages; added safe site defaults and a shared social-image fallback.
+- Added forced-colors focus outlines while preserving reduced-motion behavior.
+- Added regression tests for product, article and CMS page SEO output. The full Django suite passes (135 tests), and the homepage was checked at 320, 375, 768, 1024, 1279, 1280, 1440 and 1920 CSS pixels with no overflowing elements.
+- Smoke-checked primary public routes in a migrated, content-free preview database; policy pages remain dependent on published CMS content and require production verification.
+
+Manual screen-reader/real-device acceptance, route-wide no-JavaScript checks, and production performance measurement are not represented by the automated test suite and remain to be completed before claiming formal WCAG conformance or a production performance target.

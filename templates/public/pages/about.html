@@ -2,7 +2,14 @@
 {% load static %}
 
 {% block title %}{{ page.meta_title|default:"About Kitale Capital" }}{% endblock %}
-{% block meta_description %}{{ page.meta_description|default:"Learn about Kitale Capital and our commitment to accessible, transparent financial services in Kenya." }}{% endblock %}
+{% block meta_description %}{{ page.meta_description|default:"Learn about Kitale Capital and our commitment to accessible, transparent financial services in Kenya."|truncatechars:160 }}{% endblock %}
+{% block social_meta %}
+{% if page and page.featured_image %}
+{% include "components/seo_meta.html" with seo_title=page.meta_title|default:"About Kitale Capital" seo_description=page.meta_description|default:"Learn about Kitale Capital and our commitment to accessible, transparent financial services in Kenya." seo_image=page.featured_image.url %}
+{% else %}
+{% include "components/seo_meta.html" with seo_title=page.meta_title|default:"About Kitale Capital" seo_description=page.meta_description|default:"Learn about Kitale Capital and our commitment to accessible, transparent financial services in Kenya." %}
+{% endif %}
+{% endblock %}
 
 {% block content %}
 <section class="public-hero py-12 sm:py-16 lg:py-20">

@@ -1,7 +1,14 @@
 {% extends "public/base.html" %}
 
 {% block title %}{{ article.meta_title|default:article.title }}{% endblock %}
-{% block meta_description %}{{ article.meta_description|default:article.summary }}{% endblock %}
+{% block meta_description %}{{ article.meta_description|default:article.summary|truncatechars:160 }}{% endblock %}
+{% block social_meta %}
+{% if article.featured_image %}
+{% include "components/seo_meta.html" with seo_title=article.meta_title|default:article.title seo_description=article.meta_description|default:article.summary seo_type="article" seo_image=article.featured_image.url %}
+{% else %}
+{% include "components/seo_meta.html" with seo_title=article.meta_title|default:article.title seo_description=article.meta_description|default:article.summary seo_type="article" %}
+{% endif %}
+{% endblock %}
 
 {% block content %}
 <section class="public-hero py-10 sm:py-14">
@@ -39,7 +46,7 @@
       <article class="min-w-0 lg:col-span-8">
         {% if article.featured_image %}
         <figure class="mb-7 overflow-hidden rounded-3xl shadow-card">
-          <img src="{{ article.featured_image.url }}" alt="{{ article.title }}" class="aspect-[16/8] w-full object-cover" />
+          <img src="{{ article.featured_image.url }}" alt="{{ article.title }}" class="aspect-[16/8] w-full object-cover" width="1200" height="600" fetchpriority="high" decoding="async" />
           <figcaption class="bg-surface px-4 py-2 text-xs text-muted">Article image</figcaption>
         </figure>
         {% endif %}

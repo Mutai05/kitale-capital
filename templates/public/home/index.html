@@ -3,6 +3,10 @@
 
 {% block title %}{{ site.site_name }}{% endblock %}
 {% block title_suffix %}| Your Financial Growth Partner{% endblock %}
+{% block meta_description %}Practical financing options for Kenyan households, working people and growing businesses, with clear product information, repayment estimates and local support.{% endblock %}
+{% block social_meta %}
+{% include "components/seo_meta.html" with seo_title=site.site_name|add:" | Your Financial Growth Partner" seo_description="Practical financing options for Kenyan households, working people and growing businesses, with clear product information, repayment estimates and local support." %}
+{% endblock %}
 
 {% block content %}
 {% with hs=homepage_sections %}

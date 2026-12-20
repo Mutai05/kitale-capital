@@ -75,3 +75,30 @@ class PublicArticleViewsTests(TestCase):
 
         self.assertEqual(detail.status_code, 404)
         self.assertNotContains(listing, draft.title)
+
+    def test_article_metadata_uses_seo_fields_and_canonical_path(self):
+        self.featured_article.meta_title = "Business Growth Guide"
+        self.featured_article.meta_description = "Plan financing and cash flow for sustainable business growth."
+        self.featured_article.save(update_fields=["meta_title", "meta_description"])
+
+        response = self.client.get(
+            reverse("blog:detail", kwargs={"slug": self.featured_article.slug}) + "?utm_source=email"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "<title>Business Growth Guide | Kitale Capital</title>", html=True)
+        self.assertContains(
+            response,
+            '<meta property="og:type" content="article" />',
+            html=True,
+        )
+        self.assertContains(
+            response,
+            '<meta name="description" content="Plan financing and cash flow for sustainable business growth." />',
+            html=True,
+        )
+        self.assertContains(
+            response,
+            f'<link rel="canonical" href="http://testserver{reverse("blog:detail", kwargs={"slug": self.featured_article.slug})}" />',
+            html=True,
+        )
