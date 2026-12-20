@@ -7,74 +7,102 @@
 {% block content %}
 
 <!-- ══ HERO ══════════════════════════════════════════════════════════════════ -->
-<section class="bg-navy text-white py-14 md:py-20 relative overflow-hidden">
-  <div class="absolute inset-0 bg-[radial-gradient(circle_at_85%_15%,rgba(200,169,107,0.16),transparent_30%),linear-gradient(135deg,#10243E_0%,#183452_100%)]"></div>
-  <div class="container-site relative z-10">
-    <nav class="flex items-center gap-2 text-slate-300 text-sm mb-6" aria-label="Breadcrumb">
-      <a href="/" class="hover:text-gold">Home</a>
-      <span>/</span>
-      <a href="{% url 'products:list' %}" class="hover:text-gold">Loan Products</a>
-      <span>/</span>
-      <span class="text-white">{{ product.name }}</span>
-    </nav>
-    <div class="max-w-3xl">
-      <span class="eyebrow text-gold-light mb-4 inline-block">
-        {{ product.category.name }}
-      </span>
-      <h1 class="font-display text-4xl md:text-6xl font-extrabold mb-5 leading-[1.05] text-white">{{ product.name }}</h1>
-      <p class="text-slate-200 text-lg md:text-xl leading-relaxed mb-8 max-w-2xl">{{ product.short_description }}</p>
-      <div class="flex flex-wrap gap-4">
-        <a href="{% url 'applications:start_with_product' product.slug %}" class="btn btn-lg h-12 rounded-md bg-gold text-navy font-bold border-gold hover:bg-gold-light">
+<section class="public-hero relative isolate overflow-hidden">
+  <div class="pointer-events-none absolute -left-28 bottom-[-8rem] h-80 w-80 rounded-full bg-coral/10 blur-3xl"></div>
+  <div class="pointer-events-none absolute right-[42%] top-12 hidden h-24 w-24 rounded-[2rem] border-[10px] border-white/60 bg-gold/20 lg:block"></div>
+  <div class="container-site relative z-10 grid min-w-0 items-center gap-9 py-10 sm:py-14 lg:grid-cols-[1fr_0.9fr] lg:gap-14 lg:py-20">
+    <div class="min-w-0">
+      <nav class="mb-6 flex flex-wrap items-center gap-2 text-sm text-muted" aria-label="Breadcrumb">
+        <a href="{% url 'core:home' %}" class="hover:text-emerald">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'products:list' %}" class="hover:text-emerald">Loan Products</a>
+        <span aria-hidden="true">/</span>
+        <span class="font-medium text-ink">{{ product.name }}</span>
+      </nav>
+      <span class="badge-emerald mb-4">{{ product.category.name }}</span>
+      <h1 class="product-title font-display text-4xl font-extrabold leading-tight tracking-tight text-navy sm:text-5xl lg:text-6xl">{{ product.name }}</h1>
+      <p class="mb-7 mt-4 max-w-2xl text-base leading-relaxed text-body md:text-lg">{{ product.short_description }}</p>
+      <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <a href="{% url 'applications:start_with_product' product.slug %}" class="btn-primary-kit btn h-12 rounded-xl px-6 text-base">
           Apply Now
           <svg class="w-5 h-5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
         </a>
-        <a href="{% url 'calculators:calculator' %}?product={{ product.pk }}#calculator" class="btn btn-lg btn-outline border-white text-white hover:bg-white hover:text-navy">
+        {% if product.calculator_enabled and product.term_unit == "months" %}
+        <a href="{% url 'calculators:calculator' %}?product={{ product.pk }}#calculator" class="btn-secondary-kit btn h-12 rounded-xl px-6">
           Calculate Repayment
         </a>
+        {% else %}
+        <a href="{% url 'contact:contact' %}" class="btn-secondary-kit btn h-12 rounded-xl px-6">
+          Request a Quote
+        </a>
+        {% endif %}
+      </div>
+      <div class="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-body sm:text-sm">
+        <span class="inline-flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-emerald"></span>Clear product information</span>
+        <span class="inline-flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-gold-dark"></span>Local customer support</span>
       </div>
     </div>
+    <figure class="product-hero-frame relative min-w-0 overflow-hidden rounded-[1.75rem] border-[6px] border-white shadow-shell-lg">
+      {% if product.featured_image %}
+      <img src="{{ product.featured_image.url }}" alt="{{ product.name }} financing" class="hero-photo-float aspect-[16/10] w-full object-cover" width="1200" height="800" fetchpriority="high" decoding="async" />
+      {% elif "agri" in product.category.slug or "farm" in product.slug or "dairy" in product.slug %}
+      <img src="{% static 'images/kenyan-farm-enterprise.webp' %}" alt="Illustrative Kenyan agribusiness setting" class="hero-photo-float aspect-[16/10] w-full object-cover" width="1200" height="800" fetchpriority="high" decoding="async" />
+      {% elif "business" in product.category.slug or "sme" in product.slug %}
+      <img src="{% static 'images/kenyan-market-enterprise.webp' %}" alt="Illustrative Kenyan small-business setting" class="hero-photo-float aspect-[16/10] w-full object-cover" width="1200" height="800" fetchpriority="high" decoding="async" />
+      {% else %}
+      <img src="{% static 'images/kenyan-finance-advisory.webp' %}" alt="Illustrative photo of a Kenyan business owner and financial adviser reviewing records" class="hero-photo-float aspect-[16/10] w-full object-cover" width="1200" height="800" fetchpriority="high" decoding="async" />
+      {% endif %}
+      <div class="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-navy/35 to-transparent"></div>
+      <figcaption class="absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/90 px-3 py-1.5 text-[11px] font-semibold text-navy shadow-sm backdrop-blur">
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald"></span>Illustrative image
+      </figcaption>
+    </figure>
   </div>
 </section>
 
 <!-- ══ KEY FACTS BAR ══════════════════════════════════════════════════════════ -->
-<section class="bg-white border-b border-gray-100 py-5">
+<section class="product-facts-wrap relative z-10 -mt-5 pb-2 sm:-mt-7">
   <div class="container-site">
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 text-center">
-      <div>
-        <div class="text-xs text-gray-500 uppercase tracking-wider mb-1">Loan Amount</div>
-        <div class="font-bold text-navy text-sm md:text-base">
-          KES {{ product.minimum_amount|floatformat:0|intcomma }} – {{ product.maximum_amount|floatformat:0|intcomma }}
+    <div class="product-facts-panel grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-5">
+      <div class="product-fact">
+        <div class="product-fact-label">Loan Amount</div>
+        <div class="product-fact-value">
+          KES {{ product.minimum_amount|floatformat:"-2"|intcomma }} – {{ product.maximum_amount|floatformat:"-2"|intcomma }}
         </div>
       </div>
-      <div>
-        <div class="text-xs text-gray-500 uppercase tracking-wider mb-1">Repayment Period</div>
-        <div class="font-bold text-navy text-sm md:text-base">
+      <div class="product-fact">
+        <div class="product-fact-label">Repayment Period</div>
+        <div class="product-fact-value">
           {{ product.minimum_term }} – {{ product.maximum_term }} {{ product.get_term_unit_display }}
         </div>
       </div>
-      <div>
-        <div class="text-xs text-gray-500 uppercase tracking-wider mb-1">Interest Method</div>
-        <div class="font-bold text-navy text-sm md:text-base">{{ product.get_interest_type_display }}</div>
+      <div class="product-fact">
+        <div class="product-fact-label">Interest Method</div>
+        <div class="product-fact-value">{{ product.get_interest_type_display }}</div>
       </div>
-      <div>
-        <div class="text-xs text-gray-500 uppercase tracking-wider mb-1">Target Customer</div>
-        <div class="font-bold text-navy text-sm md:text-base">{{ product.get_target_customer_display }}</div>
+      <div class="product-fact">
+        <div class="product-fact-label">Interest Rate</div>
+        <div class="product-fact-value">{{ product.interest_rate|floatformat:2 }}% per month</div>
+      </div>
+      <div class="product-fact last:col-span-2 md:last:col-span-1">
+        <div class="product-fact-label">Target Customer</div>
+        <div class="product-fact-value">{{ product.get_target_customer_display }}</div>
       </div>
     </div>
   </div>
 </section>
 
 <!-- ══ MAIN CONTENT ════════════════════════════════════════════════════════════ -->
-<section class="section bg-brand-bg">
+<section class="section bg-brand-bg pt-10 md:pt-14">
   <div class="container-site">
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <div class="grid min-w-0 grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.55fr)_minmax(18rem,0.8fr)]">
 
       <!-- Left column: description, eligibility, requirements -->
-      <div class="lg:col-span-2 space-y-8">
+      <div class="min-w-0 space-y-5 md:space-y-6">
 
         <!-- Description -->
         {% if product.description %}
-        <div class="surface p-6 md:p-8">
+        <div class="product-detail-card border-t-2 border-emerald/60 p-6 md:p-8">
           <h2 class="text-xl font-bold text-navy mb-4">About This Product</h2>
           <div class="prose max-w-none text-gray-700 leading-relaxed">
             {{ product.description|linebreaks }}
@@ -84,7 +112,7 @@
 
         <!-- Benefits -->
         {% if product.benefits %}
-        <div class="surface p-6 md:p-8">
+        <div class="product-detail-card border-t-2 border-gold/80 p-6 md:p-8">
           <h2 class="text-xl font-bold text-navy mb-4">Product Benefits</h2>
           <div class="prose max-w-none text-gray-700">{{ product.benefits|linebreaks }}</div>
         </div>
@@ -92,7 +120,7 @@
 
         <!-- Eligibility -->
         {% if eligibility %}
-        <div class="surface p-6 md:p-8">
+        <div class="product-detail-card border-t-2 border-blue-400/70 p-6 md:p-8">
           <h2 class="text-xl font-bold text-navy mb-4">Eligibility Requirements</h2>
           <ul class="space-y-3">
             {% for req in eligibility %}
@@ -109,7 +137,7 @@
           {% endif %}
         </div>
         {% elif product.eligibility %}
-        <div class="surface p-6 md:p-8">
+        <div class="product-detail-card border-t-2 border-coral/60 p-6 md:p-8">
           <h2 class="text-xl font-bold text-navy mb-4">Eligibility Requirements</h2>
           <div class="prose max-w-none text-gray-700">{{ product.eligibility|linebreaks }}</div>
         </div>
@@ -117,7 +145,7 @@
 
         <!-- Required Documents -->
         {% if requirements %}
-        <div class="surface p-6 md:p-8">
+        <div class="product-detail-card border-t-2 border-emerald/60 p-6 md:p-8">
           <h2 class="text-xl font-bold text-navy mb-4">Required Documents</h2>
           <ul class="space-y-3">
             {% for req in requirements %}
@@ -142,11 +170,11 @@
           <div class="prose max-w-none text-gray-700">{{ product.application_process|linebreaks }}</div>
         </div>
         {% else %}
-        <div class="bg-white rounded-xl shadow-card p-6 md:p-8">
+        <div class="product-detail-card border-t-2 border-gold/80 p-6 md:p-8">
           <h2 class="text-xl font-bold text-navy mb-5">How to Apply</h2>
           <ol class="space-y-4">
             <li class="flex items-start gap-4"><div class="w-8 h-8 rounded-full bg-navy text-white flex items-center justify-center flex-shrink-0 font-bold text-sm">1</div><span class="text-gray-700 mt-1">Explore eligibility and requirements</span></li>
-            <li class="flex items-start gap-4"><div class="w-8 h-8 rounded-full bg-navy text-white flex items-center justify-center flex-shrink-0 font-bold text-sm">2</div><span class="text-gray-700 mt-1">Use the calculator to estimate repayments</span></li>
+            <li class="flex items-start gap-4"><div class="w-8 h-8 rounded-full bg-navy text-white flex items-center justify-center flex-shrink-0 font-bold text-sm">2</div><span class="text-gray-700 mt-1">{% if product.calculator_enabled and product.term_unit == "months" %}Use the calculator to estimate repayments{% else %}Contact our team for an indicative repayment quotation{% endif %}</span></li>
             <li class="flex items-start gap-4"><div class="w-8 h-8 rounded-full bg-navy text-white flex items-center justify-center flex-shrink-0 font-bold text-sm">3</div><span class="text-gray-700 mt-1">Complete the online application form</span></li>
             <li class="flex items-start gap-4"><div class="w-8 h-8 rounded-full bg-navy text-white flex items-center justify-center flex-shrink-0 font-bold text-sm">4</div><span class="text-gray-700 mt-1">Receive a confirmation reference number</span></li>
             <li class="flex items-start gap-4"><div class="w-8 h-8 rounded-full bg-navy text-white flex items-center justify-center flex-shrink-0 font-bold text-sm">5</div><span class="text-gray-700 mt-1">Our team contacts you to progress your application</span></li>
@@ -156,7 +184,7 @@
 
         <!-- Product-specific FAQs -->
         {% if faqs %}
-        <div class="bg-white rounded-xl shadow-card p-6 md:p-8">
+        <div class="product-detail-card border-t-2 border-blue-400/70 p-6 md:p-8">
           <h2 class="text-xl font-bold text-navy mb-5">Frequently Asked Questions</h2>
           <div x-data="{ open: null }">
             {% for faq in faqs %}
@@ -177,7 +205,7 @@
       </div>
 
       <!-- Right column: calculator + apply CTA -->
-      <div class="space-y-5">
+      <div class="space-y-5 lg:sticky lg:top-24 lg:self-start">
 
         <!-- Fees summary -->
         {% if fees %}
@@ -188,9 +216,10 @@
             <li class="flex justify-between items-center text-sm">
               <span class="text-gray-600">{{ fee.name }}</span>
               <span class="font-medium text-navy">
-                {% if fee.fee_type == 'percentage' %}{{ fee.amount }}%{% else %}KES {{ fee.amount|floatformat:0|intcomma }}{% endif %}
+                {% if fee.fee_type == 'percentage' %}{{ fee.amount|floatformat:"-2" }}% of principal{% else %}KES {{ fee.amount|floatformat:"-2"|intcomma }}{% endif %}
               </span>
             </li>
+            <li class="ml-1 text-xs text-gray-500">{% if fee.is_upfront %}Due upfront{% else %}Included in instalments{% endif %}</li>
             {% endfor %}
           </ul>
           <p class="text-xs text-gray-400 mt-3">Subject to change. Contact us for a confirmed quotation.</p>
@@ -198,10 +227,12 @@
         {% endif %}
 
         <!-- Mini calculator -->
-        {% if product.calculator_enabled %}
+        {% if product.calculator_enabled and product.term_unit == "months" %}
         <div class="surface p-5">
           <h3 class="font-semibold text-navy mb-4 text-sm uppercase tracking-wider">Quick Estimate</h3>
-          <form hx-post="{% url 'calculators:estimate' %}"
+          <form method="post"
+                action="{% url 'calculators:estimate' %}"
+                hx-post="{% url 'calculators:estimate' %}"
                 hx-target="#product-calc-result"
                 hx-swap="innerHTML"
                 hx-indicator="#product-calc-loading"
@@ -212,9 +243,10 @@
               <label class="form-label text-xs" for="pc_amount">Amount (KES)</label>
               <input type="number" name="amount" id="pc_amount"
                      min="{{ product.minimum_amount }}" max="{{ product.maximum_amount }}"
+                     step="0.01"
                      value="{{ product.minimum_amount }}"
                      class="kc-input w-full" />
-              <div class="text-xs text-gray-400 mt-1">{{ product.minimum_amount|floatformat:0|intcomma }} – {{ product.maximum_amount|floatformat:0|intcomma }}</div>
+              <div class="text-xs text-gray-400 mt-1">{{ product.minimum_amount|floatformat:"-2"|intcomma }} – {{ product.maximum_amount|floatformat:"-2"|intcomma }}</div>
             </div>
             <div>
               <label class="form-label text-xs" for="pc_months">Months</label>
@@ -229,16 +261,22 @@
               Calculate
             </button>
           </form>
-          <div id="product-calc-result" class="mt-4"></div>
+          <div id="product-calc-result" class="mt-4" aria-live="polite" aria-atomic="true"></div>
           <p class="text-xs text-gray-400 mt-2">Estimates only. Not a loan offer.</p>
+        </div>
+        {% elif product.calculator_enabled %}
+        <div class="surface p-5">
+          <h3 class="font-semibold text-navy mb-2 text-sm uppercase tracking-wider">Repayment Estimate</h3>
+          <p class="text-sm text-gray-600">This product's repayment period is measured in {{ product.get_term_unit_display|lower }}. Contact our team for an indicative quotation.</p>
+          <a href="{% url 'contact:contact' %}" class="btn-secondary-kit btn btn-sm mt-4 w-full">Request a Quote</a>
         </div>
         {% endif %}
 
         <!-- Apply CTA box -->
-        <div class="rounded-lg bg-navy p-6 text-white shadow-card">
+        <div class="surface-accent rounded-2xl p-6 text-white shadow-shell-lg">
           <h3 class="font-bold text-lg mb-2">Ready to Apply?</h3>
           <p class="text-navy-200 text-sm mb-4">Submit your application enquiry online. Our team will contact you to progress your application.</p>
-          <a href="{% url 'applications:start_with_product' product.slug %}" class="btn w-full bg-gold text-navy border-gold hover:bg-gold-dark font-bold">
+          <a href="{% url 'applications:start_with_product' product.slug %}" class="btn-gold btn w-full">
             Apply for {{ product.name }}
           </a>
           <a href="{% url 'contact:contact' %}" class="btn btn-outline border-white text-white hover:bg-white hover:text-navy w-full mt-2 btn-sm">
@@ -263,9 +301,15 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
       {% for rp in related_products %}
       <div class="product-card">
-        <div class="product-card-image flex items-center justify-center bg-gradient-to-br from-navy to-navy-700 text-white">
-          <div class="text-center"><div class="text-4xl mb-1">{{ rp.icon|default:"💰" }}</div><div class="text-xs text-navy-200">{{ rp.category.name }}</div></div>
-        </div>
+        {% if rp.featured_image %}
+        <img src="{{ rp.featured_image.url }}" alt="{{ rp.name }}" class="product-card-image" loading="lazy" />
+        {% elif "agri" in rp.category.slug or "farm" in rp.slug or "dairy" in rp.slug %}
+        <img src="{% static 'images/kenyan-farm-enterprise.webp' %}" alt="Illustrative photo of a Kenyan agribusiness" class="product-card-image" loading="lazy" />
+        {% elif "business" in rp.category.slug or "sme" in rp.slug %}
+        <img src="{% static 'images/kenyan-market-enterprise.webp' %}" alt="Illustrative photo of a Kenyan small business" class="product-card-image" loading="lazy" />
+        {% else %}
+        <img src="{% static 'images/kenyan-finance-advisory.webp' %}" alt="Illustrative photo of a financial guidance conversation" class="product-card-image" loading="lazy" />
+        {% endif %}
         <div class="product-card-body">
           <h3 class="product-card-title">{{ rp.name }}</h3>
           <p class="product-card-description">{{ rp.short_description|truncatewords:15 }}</p>

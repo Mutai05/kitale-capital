@@ -1,46 +1,95 @@
 {% extends "public/base.html" %}
-{% load static kc_tags %}
+{% load static %}
 
-{% block title %}Corporate Responsibility{% endblock %}
+{% block title %}{{ page.meta_title|default:"Corporate Responsibility" }}{% endblock %}
+{% block meta_description %}{{ page.meta_description|default:"Learn about Kitale Capital's focus on financial literacy, community development and responsible business in Kenya." }}{% endblock %}
 
 {% block content %}
-<section class="bg-navy text-white py-14 md:py-20">
-  <div class="container-site">
-    <h1 class="text-4xl md:text-5xl font-extrabold mb-4">Corporate Responsibility</h1>
-    <p class="text-navy-200 text-lg max-w-2xl">Our commitment to community, financial inclusion, and sustainable impact in Kenya.</p>
+<section class="public-hero py-12 sm:py-16 lg:py-20">
+  <div class="container-site relative z-10 grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
+    <div>
+      <p class="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-emerald-800">Our impact</p>
+      <h1 class="max-w-2xl font-display text-4xl font-extrabold leading-tight text-navy sm:text-5xl">{{ page.title|default:"Corporate responsibility" }}</h1>
+      <p class="mt-5 max-w-xl text-base leading-relaxed text-body sm:text-lg">
+        {% if page.introduction %}{{ page.introduction }}{% else %}Our commitment to community, financial inclusion, and sustainable impact in Kenya.{% endif %}
+      </p>
+    </div>
+    <figure class="relative overflow-hidden rounded-3xl border border-white/10 bg-navy-800 shadow-shell-lg">
+      {% if page.featured_image %}
+      <img src="{{ page.featured_image.url }}" alt="{{ page.title }}" class="aspect-[4/3] w-full object-cover" />
+      <figcaption class="bg-navy-800 px-4 py-2 text-xs font-medium text-white">Featured image</figcaption>
+      {% else %}
+      <img src="{% static 'images/kenyan-market-enterprise.webp' %}" alt="Illustrative image of a market enterprise in Kenya" class="aspect-[4/3] w-full object-cover" />
+      <figcaption class="bg-navy-800 px-4 py-2 text-xs font-medium text-white">Illustrative image</figcaption>
+      {% endif %}
+    </figure>
   </div>
+  <div class="pointer-events-none absolute -right-24 -top-32 h-96 w-96 rounded-full border-[48px] border-white/5" aria-hidden="true"></div>
 </section>
 
 <section class="section bg-brand-bg">
-  <div class="container-site max-w-4xl">
-
-    {% if page %}
-    <div class="bg-white rounded-xl shadow-card p-6 md:p-10 prose prose-navy max-w-none mb-8">
-      {% if page.introduction %}<p class="text-lg text-gray-600 mb-6">{{ page.introduction }}</p>{% endif %}
-      {{ page.content|linebreaks }}
-    </div>
-    {% else %}
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-      <div class="bg-white rounded-xl shadow-card p-6"><div class="text-3xl mb-3">📚</div><h3 class="font-bold text-navy mb-2">Financial Literacy</h3><p class="text-sm text-gray-600">We support financial education initiatives to help Kenyans make informed decisions about borrowing, saving, and investment.</p></div>
-      <div class="bg-white rounded-xl shadow-card p-6"><div class="text-3xl mb-3">🏘️</div><h3 class="font-bold text-navy mb-2">Community Investment</h3><p class="text-sm text-gray-600">Kitale Capital invests in community development programmes that create lasting positive impact in the areas we serve.</p></div>
-      <div class="bg-white rounded-xl shadow-card p-6"><div class="text-3xl mb-3">💼</div><h3 class="font-bold text-navy mb-2">Entrepreneurship Support</h3><p class="text-sm text-gray-600">We champion small business growth by providing accessible financing and practical support to entrepreneurs.</p></div>
-      <div class="bg-white rounded-xl shadow-card p-6"><div class="text-3xl mb-3">🌿</div><h3 class="font-bold text-navy mb-2">Environmental Responsibility</h3><p class="text-sm text-gray-600">We are committed to sustainable business practices that minimise environmental impact in our operations.</p></div>
-    </div>
-    {% endif %}
-
-    {% if articles %}
-    <h2 class="font-bold text-navy text-xl mb-5">CSR Updates</h2>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-      {% for article in articles %}
-      <div class="bg-white rounded-xl shadow-card p-5 hover:shadow-card-hover transition-shadow">
-        <div class="text-xs text-gray-400 mb-2">{{ article.published_at|date:"d M Y" }}</div>
-        <h3 class="font-semibold text-navy mb-2">{{ article.title }}</h3>
-        <p class="text-sm text-gray-600 mb-3">{{ article.summary|truncatewords:20 }}</p>
-        <a href="{{ article.get_absolute_url }}" class="text-brand-blue text-sm hover:underline">Read more →</a>
+  <div class="container-site">
+    <div class="mx-auto max-w-7xl">
+      {% if page %}
+      {% if page.content %}
+      <article class="surface mb-9 rounded-3xl p-6 sm:p-9 lg:p-12">
+        <div class="prose prose-navy max-w-none">{{ page.content|linebreaks }}</div>
+      </article>
+      {% endif %}
+      {% else %}
+      <div class="mb-9 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Areas of focus</p>
+          <h2 class="mt-2 font-display text-3xl font-bold text-navy">Working toward positive impact</h2>
+        </div>
+        <p class="max-w-xl text-sm leading-relaxed text-muted">Our responsibility is reflected in the way we support informed choices, businesses and the communities we serve.</p>
       </div>
-      {% endfor %}
+      <div class="mb-12 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <article class="surface rounded-2xl p-5 sm:p-6">
+          <span class="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gold/20 text-2xl" aria-hidden="true">📚</span>
+          <h3 class="font-display text-lg font-bold text-navy">Financial literacy</h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted">We support financial education initiatives to help Kenyans make informed decisions about borrowing, saving, and investment.</p>
+        </article>
+        <article class="surface rounded-2xl p-5 sm:p-6">
+          <span class="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gold/20 text-2xl" aria-hidden="true">🏘️</span>
+          <h3 class="font-display text-lg font-bold text-navy">Community investment</h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted">Kitale Capital invests in community development programmes that create lasting positive impact in the areas we serve.</p>
+        </article>
+        <article class="surface rounded-2xl p-5 sm:p-6">
+          <span class="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gold/20 text-2xl" aria-hidden="true">💼</span>
+          <h3 class="font-display text-lg font-bold text-navy">Entrepreneurship</h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted">We champion small business growth by providing accessible financing and practical support to entrepreneurs.</p>
+        </article>
+        <article class="surface rounded-2xl p-5 sm:p-6">
+          <span class="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gold/20 text-2xl" aria-hidden="true">🌿</span>
+          <h3 class="font-display text-lg font-bold text-navy">Environmental responsibility</h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted">We are committed to sustainable business practices that minimise environmental impact in our operations.</p>
+        </article>
+      </div>
+      {% endif %}
+
+      {% if articles %}
+      <section aria-labelledby="csr-updates-heading">
+        <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">From the newsroom</p>
+            <h2 id="csr-updates-heading" class="mt-1 font-display text-2xl font-bold text-navy">Company updates</h2>
+          </div>
+          <a href="{% url 'blog:list' %}?category=company-announcements" class="min-h-11 inline-flex items-center gap-2 text-sm font-semibold text-brand-blue hover:underline">View all resources <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="grid gap-4 md:grid-cols-2">
+          {% for article in articles %}
+          <article class="surface flex flex-col rounded-2xl p-5 sm:p-6">
+            {% if article.published_at %}<time class="text-xs font-semibold uppercase tracking-wide text-muted" datetime="{{ article.published_at|date:'c' }}">{{ article.published_at|date:"d M Y" }}</time>{% endif %}
+            <h3 class="mt-2 font-display text-lg font-bold leading-snug text-navy">{{ article.title }}</h3>
+            <p class="mt-2 flex-1 text-sm leading-relaxed text-muted">{{ article.summary|truncatewords:24 }}</p>
+            <a href="{{ article.get_absolute_url }}" class="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand-blue hover:underline">Read update <span aria-hidden="true">→</span></a>
+          </article>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
     </div>
-    {% endif %}
   </div>
 </section>
 {% endblock %}

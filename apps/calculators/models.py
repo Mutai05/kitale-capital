@@ -23,6 +23,9 @@ class CalculationRecord(models.Model):
     principal = models.DecimalField(max_digits=14, decimal_places=2)
     num_instalments = models.PositiveIntegerField()
     total_fees = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal("0"))
+    upfront_fees = models.DecimalField(
+        max_digits=14, decimal_places=2, null=True, blank=True,
+    )
     # Results
     periodic_instalment = models.DecimalField(max_digits=14, decimal_places=2)
     total_interest = models.DecimalField(max_digits=14, decimal_places=2)

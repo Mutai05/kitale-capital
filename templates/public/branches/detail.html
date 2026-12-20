@@ -6,65 +6,80 @@
 {% block content %}
 
 <!-- Hero -->
-<section class="bg-navy text-white py-12">
-  <div class="container-site">
-    <div class="flex items-center gap-2 text-navy-300 text-sm mb-4">
-      <a href="/" class="hover:text-gold">Home</a><span>/</span>
-      <a href="{% url 'branches:list' %}" class="hover:text-gold">Branches</a><span>/</span>
-      <span class="text-white">{{ branch.name }}</span>
+<section class="public-hero py-12 md:py-16">
+  <div class="container-site relative z-10">
+    <nav class="relative mb-5 text-sm text-muted" aria-label="Breadcrumb">
+      <ol class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <li><a href="{% url 'core:home' %}" class="hover:text-emerald-800">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li><a href="{% url 'branches:list' %}" class="hover:text-emerald-800">Branches</a></li>
+        <li aria-hidden="true">/</li>
+        <li class="break-words font-medium text-navy" aria-current="page">{{ branch.name }}</li>
+      </ol>
+    </nav>
+    <div class="relative">
+      <p class="eyebrow mb-2 text-emerald-800">Visit us</p>
+      <h1 class="break-words font-display text-4xl font-extrabold text-navy md:text-5xl">{{ branch.name }}</h1>
+      <p class="mt-2 text-lg text-body">{{ branch.town }}, {{ branch.county }}</p>
     </div>
-    <h1 class="text-4xl font-extrabold mb-2">{{ branch.name }}</h1>
-    <p class="text-navy-200">{{ branch.town }}, {{ branch.county }}</p>
   </div>
 </section>
 
-<section class="section bg-brand-bg">
+<section class="section bg-canvas">
   <div class="container-site">
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <div class="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8">
 
       <!-- Details -->
-      <div class="lg:col-span-2 space-y-6">
+      <div class="min-w-0 space-y-5">
+        {% if branch.featured_image %}
+        <figure class="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
+          <img src="{{ branch.featured_image.url }}" alt="Exterior of {{ branch.name }}" class="aspect-[16/8] w-full object-cover" />
+          <figcaption class="px-4 py-3 text-xs text-muted">{{ branch.town }}, {{ branch.county }}</figcaption>
+        </figure>
+        {% endif %}
 
         {% if branch.description %}
-        <div class="bg-white rounded-xl shadow-card p-6">
-          <h2 class="font-bold text-navy text-lg mb-3">About This Branch</h2>
-          <p class="text-gray-700 leading-relaxed">{{ branch.description }}</p>
+        <div class="surface rounded-2xl p-5 shadow-card sm:p-6">
+          <p class="eyebrow text-emerald">Local service</p>
+          <h2 class="mb-3 mt-1 font-display text-xl font-bold text-navy">About this branch</h2>
+          <p class="leading-relaxed text-body">{{ branch.description }}</p>
         </div>
         {% endif %}
 
         <!-- Contact info -->
-        <div class="bg-white rounded-xl shadow-card p-6">
-          <h2 class="font-bold text-navy text-lg mb-4">Contact Information</h2>
-          <dl class="space-y-4">
+        <div class="surface rounded-2xl p-5 shadow-card sm:p-6">
+          <p class="eyebrow text-emerald">Get in touch</p>
+          <h2 class="mb-5 mt-1 font-display text-xl font-bold text-navy">Branch information</h2>
+          <dl class="space-y-5">
             <div class="flex items-start gap-3">
-              <div class="w-9 h-9 rounded-lg bg-navy/10 flex items-center justify-center flex-shrink-0">
+              <div class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-emerald/10">
                 <svg class="w-4 h-4 text-navy" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
               </div>
-              <div>
-                <dt class="text-xs text-gray-500 uppercase tracking-wider">Physical Address</dt>
-                <dd class="text-gray-800 mt-0.5">{{ branch.physical_address }}</dd>
-                {% if branch.postal_address %}<dd class="text-gray-500 text-sm">{{ branch.postal_address }}</dd>{% endif %}
+              <div class="min-w-0">
+                <dt class="text-xs font-bold uppercase tracking-wider text-muted">Physical address</dt>
+                <dd class="mt-1 break-words text-body">{{ branch.physical_address }}</dd>
+                {% if branch.postal_address %}<dd class="mt-1 break-words text-sm text-muted">{{ branch.postal_address }}</dd>{% endif %}
               </div>
             </div>
             {% if branch.telephone %}
             <div class="flex items-start gap-3">
-              <div class="w-9 h-9 rounded-lg bg-navy/10 flex items-center justify-center flex-shrink-0">
+              <div class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-emerald/10">
                 <svg class="w-4 h-4 text-navy" fill="currentColor" viewBox="0 0 20 20"><path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"/></svg>
               </div>
               <div>
-                <dt class="text-xs text-gray-500 uppercase tracking-wider">Telephone</dt>
-                <dd class="mt-0.5"><a href="tel:{{ branch.telephone }}" class="text-brand-blue hover:underline font-medium">{{ branch.telephone }}</a></dd>
+                <dt class="text-xs font-bold uppercase tracking-wider text-muted">Telephone</dt>
+                <dd class="mt-1"><a href="tel:{{ branch.telephone }}" class="inline-flex min-h-11 items-center font-semibold text-emerald hover:underline">{{ branch.telephone }}</a></dd>
               </div>
             </div>
             {% endif %}
             {% if branch.email %}
             <div class="flex items-start gap-3">
-              <div class="w-9 h-9 rounded-lg bg-navy/10 flex items-center justify-center flex-shrink-0">
+              <div class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-emerald/10">
                 <svg class="w-4 h-4 text-navy" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
               </div>
-              <div>
-                <dt class="text-xs text-gray-500 uppercase tracking-wider">Email</dt>
-                <dd class="mt-0.5"><a href="mailto:{{ branch.email }}" class="text-brand-blue hover:underline">{{ branch.email }}</a></dd>
+              <div class="min-w-0">
+                <dt class="text-xs font-bold uppercase tracking-wider text-muted">Email</dt>
+                <dd class="mt-1 break-all"><a href="mailto:{{ branch.email }}" class="inline-flex min-h-11 items-center text-emerald hover:underline">{{ branch.email }}</a></dd>
               </div>
             </div>
             {% endif %}
@@ -73,13 +88,14 @@
 
         <!-- Operating Hours -->
         {% if branch.operating_hours.all %}
-        <div class="bg-white rounded-xl shadow-card p-6">
-          <h2 class="font-bold text-navy text-lg mb-4">Operating Hours</h2>
+        <div class="surface rounded-2xl p-5 shadow-card sm:p-6">
+            <p class="eyebrow text-emerald">Plan your visit</p>
+            <h2 class="mb-4 mt-1 font-display text-xl font-bold text-navy">Operating hours</h2>
           <div class="space-y-2">
             {% for hour in branch.operating_hours.all %}
-            <div class="flex justify-between items-center py-1.5 border-b border-gray-100 last:border-0">
-              <span class="text-sm text-gray-700 font-medium">{{ hour.get_day_of_week_display }}</span>
-              <span class="text-sm {% if hour.is_closed %}text-red-600{% else %}text-gray-800{% endif %}">
+              <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-line py-2 last:border-0">
+                <span class="text-sm font-medium text-body">{{ hour.get_day_of_week_display }}</span>
+                <span class="text-sm {% if hour.is_closed %}font-semibold text-red-700{% else %}text-body{% endif %}">
                 {% if hour.is_closed %}Closed{% else %}{{ hour.opening_time|time:"g:i A" }} – {{ hour.closing_time|time:"g:i A" }}{% endif %}
               </span>
             </div>
@@ -90,14 +106,15 @@
       </div>
 
       <!-- Sidebar -->
-      <div class="space-y-5">
+      <aside class="min-w-0 space-y-4">
 
         <!-- Map link -->
         {% if branch.maps_link %}
-        <div class="bg-white rounded-xl shadow-card p-5">
-          <h3 class="font-semibold text-navy mb-3">Get Directions</h3>
+        <div class="surface rounded-2xl p-5 shadow-card">
+          <p class="eyebrow text-emerald">Visit this branch</p>
+          <h3 class="mb-3 mt-1 font-bold text-navy">Get directions</h3>
           <a href="{{ branch.maps_link }}" target="_blank" rel="noopener"
-             class="btn-primary-kit btn w-full btn-sm">
+             class="btn-primary-kit btn min-h-11 w-full">
             <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
             Open in Google Maps
           </a>
@@ -105,22 +122,23 @@
         {% endif %}
 
         <!-- Branch enquiry -->
-        <div class="bg-navy text-white rounded-xl p-5">
-          <h3 class="font-bold mb-2">Make an Enquiry</h3>
-          <p class="text-navy-200 text-sm mb-4">Contact this branch directly or submit an online enquiry.</p>
+        <div class="surface-accent rounded-2xl p-5 text-white shadow-card">
+          <p class="text-xs font-bold uppercase tracking-[0.14em] text-gold-light">We're here to help</p>
+          <h3 class="mb-2 mt-1 font-display text-lg font-bold">Make an enquiry</h3>
+          <p class="mb-4 text-sm leading-relaxed text-navy-100">Contact this branch directly or send an online enquiry.</p>
           {% if branch.telephone %}
-          <a href="tel:{{ branch.telephone }}" class="btn bg-gold text-navy border-gold w-full mb-2 btn-sm font-bold">Call {{ branch.name }}</a>
+          <a href="tel:{{ branch.telephone }}" class="btn mb-2 min-h-11 w-full border-gold bg-gold font-bold text-navy hover:border-gold-dark hover:bg-gold-dark">Call this branch</a>
           {% endif %}
-          <a href="{% url 'contact:contact' %}?branch={{ branch.pk }}" class="btn btn-outline border-white text-white hover:bg-white hover:text-navy w-full btn-sm">Online Enquiry</a>
+          <a href="{% url 'contact:contact' %}?branch={{ branch.pk }}" class="btn min-h-11 w-full border-white/50 bg-white/10 text-white hover:border-white hover:bg-white hover:text-navy">Online enquiry</a>
         </div>
 
         <!-- Apply CTA -->
-        <div class="bg-white rounded-xl shadow-card p-5">
-          <h3 class="font-semibold text-navy mb-2">Apply for Financing</h3>
-          <p class="text-sm text-gray-600 mb-3">Browse our products and start your application online.</p>
-          <a href="{% url 'applications:start' %}" class="btn-primary-kit btn btn-sm w-full">Start Application</a>
+        <div class="surface rounded-2xl p-5 shadow-card">
+          <h3 class="font-bold text-navy">Apply for financing</h3>
+          <p class="mb-3 mt-2 text-sm text-muted">Browse our products and start your application online.</p>
+          <a href="{% url 'applications:start' %}" class="btn-secondary-kit btn min-h-11 w-full">Start application</a>
         </div>
-      </div>
+      </aside>
     </div>
   </div>
 </section>

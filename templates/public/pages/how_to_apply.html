@@ -1,53 +1,125 @@
 {% extends "public/base.html" %}
-{% load static humanize kc_tags %}
+{% load static %}
 
 {% block title %}How to Apply{% endblock %}
+{% block meta_description %}Learn how to explore Kitale Capital products, submit an application and follow up on your financing enquiry.{% endblock %}
 
 {% block content %}
-<section class="bg-navy text-white py-14 md:py-20">
-  <div class="container-site">
-    <h1 class="text-4xl md:text-5xl font-extrabold mb-4">How to Apply</h1>
-    <p class="text-navy-200 text-lg max-w-2xl">A simple guide to submitting a financing enquiry with Kitale Capital.</p>
+<section class="public-hero py-12 sm:py-16 lg:py-20">
+  <div class="container-site relative z-10 grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
+    <div>
+      <p class="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-emerald-800">A clear process</p>
+      <h1 class="max-w-3xl font-display text-4xl font-extrabold leading-tight text-navy sm:text-5xl">How to apply for financing</h1>
+      <p class="mt-4 max-w-2xl text-base leading-relaxed text-body sm:text-lg">Know what to expect before you begin. Review the steps, compare products and ask us if you need help.</p>
+      <a href="{% url 'products:list' %}" class="btn-primary-kit btn mt-7 w-full sm:w-auto">Explore financing products</a>
+    </div>
+    <figure class="hero-photo-float overflow-hidden rounded-3xl border border-white/80 bg-white/70 shadow-shell-lg">
+      <img src="{% static 'images/kenyan-finance-advisory.webp' %}"
+           alt="Illustrative image of a financial advisory conversation in Kenya"
+           class="aspect-[16/10] w-full object-cover" />
+      <figcaption class="flex items-center gap-2 px-4 py-3 text-xs font-semibold text-muted">
+        <span class="h-2 w-2 rounded-full bg-gold" aria-hidden="true"></span>
+        Illustrative photography
+      </figcaption>
+    </figure>
   </div>
+  <div class="pointer-events-none absolute -right-20 -top-32 h-80 w-80 rounded-full border-[40px] border-white/5" aria-hidden="true"></div>
 </section>
 
 <section class="section bg-brand-bg">
-  <div class="container-site max-w-4xl">
+  <div class="container-site">
+    <div class="mx-auto grid max-w-7xl items-start gap-8 lg:grid-cols-[1.4fr_0.8fr] lg:gap-10">
+      <section aria-labelledby="application-steps-heading">
+        <div class="mb-6">
+          <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">From enquiry to assessment</p>
+          <h2 id="application-steps-heading" class="mt-2 font-display text-2xl font-bold text-navy sm:text-3xl">Your application, step by step</h2>
+        </div>
+        <ol class="space-y-3">
+          <li class="surface flex gap-4 rounded-2xl p-4 sm:gap-5 sm:p-5">
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-navy font-display text-lg font-bold text-gold" aria-hidden="true">01</span>
+            <div class="min-w-0">
+              <h3 class="font-display font-bold text-navy">Explore products</h3>
+              <p class="mt-1 text-sm leading-relaxed text-muted">Browse our financing products and identify an option that fits your situation and needs.</p>
+            </div>
+          </li>
+          <li class="surface flex gap-4 rounded-2xl p-4 sm:gap-5 sm:p-5">
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-navy font-display text-lg font-bold text-gold" aria-hidden="true">02</span>
+            <div class="min-w-0">
+              <h3 class="font-display font-bold text-navy">Review requirements</h3>
+              <p class="mt-1 text-sm leading-relaxed text-muted">Check the eligibility criteria and documents for the product. Use our calculator to estimate repayments.</p>
+            </div>
+          </li>
+          <li class="surface flex gap-4 rounded-2xl p-4 sm:gap-5 sm:p-5">
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-navy font-display text-lg font-bold text-gold" aria-hidden="true">03</span>
+            <div class="min-w-0">
+              <h3 class="font-display font-bold text-navy">Complete the application</h3>
+              <p class="mt-1 text-sm leading-relaxed text-muted">Submit the online form with your personal and employment or business details.</p>
+            </div>
+          </li>
+          <li class="surface flex gap-4 rounded-2xl p-4 sm:gap-5 sm:p-5">
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-navy font-display text-lg font-bold text-gold" aria-hidden="true">04</span>
+            <div class="min-w-0">
+              <h3 class="font-display font-bold text-navy">Keep your reference number</h3>
+              <p class="mt-1 text-sm leading-relaxed text-muted">Your unique reference number is displayed after submission. Keep it for follow-up communications.</p>
+            </div>
+          </li>
+          <li class="surface flex gap-4 rounded-2xl p-4 sm:gap-5 sm:p-5">
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-navy font-display text-lg font-bold text-gold" aria-hidden="true">05</span>
+            <div class="min-w-0">
+              <h3 class="font-display font-bold text-navy">Speak with our team</h3>
+              <p class="mt-1 text-sm leading-relaxed text-muted">An authorised Kitale Capital representative may contact you to review details and request outstanding documents.</p>
+            </div>
+          </li>
+          <li class="surface flex gap-4 rounded-2xl p-4 sm:gap-5 sm:p-5">
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-navy font-display text-lg font-bold text-gold" aria-hidden="true">06</span>
+            <div class="min-w-0">
+              <h3 class="font-display font-bold text-navy">Assessment and decision</h3>
+              <p class="mt-1 text-sm leading-relaxed text-muted">Your application is assessed and you are informed of the outcome. Approved applications proceed to a formal loan agreement.</p>
+            </div>
+          </li>
+        </ol>
+      </section>
 
-    <!-- Clean steps -->
-    <div class="bg-white rounded-xl shadow-card p-6 md:p-10 mb-8">
-      <h2 class="text-2xl font-bold text-navy mb-6">Application Steps</h2>
-      <ol class="space-y-5">
-        <li class="flex items-start gap-4"><div class="w-10 h-10 rounded-full bg-navy text-white flex items-center justify-center font-bold flex-shrink-0">1</div><div><h3 class="font-bold text-navy mb-1">Explore Products</h3><p class="text-gray-700 text-sm">Browse our loan products and find one that matches your situation and needs.</p></div></li>
-        <li class="flex items-start gap-4"><div class="w-10 h-10 rounded-full bg-navy text-white flex items-center justify-center font-bold flex-shrink-0">2</div><div><h3 class="font-bold text-navy mb-1">Check Eligibility</h3><p class="text-gray-700 text-sm">Review the eligibility criteria and required documents. Use our loan calculator to estimate repayments.</p></div></li>
-        <li class="flex items-start gap-4"><div class="w-10 h-10 rounded-full bg-navy text-white flex items-center justify-center font-bold flex-shrink-0">3</div><div><h3 class="font-bold text-navy mb-1">Complete the Application Form</h3><p class="text-gray-700 text-sm">Fill in our simple online form with your personal and employment or business details. It takes about 5 minutes.</p></div></li>
-        <li class="flex items-start gap-4"><div class="w-10 h-10 rounded-full bg-navy text-white flex items-center justify-center font-bold flex-shrink-0">4</div><div><h3 class="font-bold text-navy mb-1">Receive Your Reference Number</h3><p class="text-gray-700 text-sm">Your unique reference number is displayed immediately after submission. Keep it for all follow-up communications.</p></div></li>
-        <li class="flex items-start gap-4"><div class="w-10 h-10 rounded-full bg-navy text-white flex items-center justify-center font-bold flex-shrink-0">5</div><div><h3 class="font-bold text-navy mb-1">Our Team Contacts You</h3><p class="text-gray-700 text-sm">An authorised Kitale Capital representative contacts you to review your application, verify details, and request any outstanding documents.</p></div></li>
-        <li class="flex items-start gap-4"><div class="w-10 h-10 rounded-full bg-navy text-white flex items-center justify-center font-bold flex-shrink-0">6</div><div><h3 class="font-bold text-navy mb-1">Assessment and Decision</h3><p class="text-gray-700 text-sm">Your application is assessed and you are informed of the outcome. Approved applications proceed to a formal loan agreement.</p></div></li>
-      </ol>
-      <div class="alert-info text-xs mt-6">
-        <strong>Important:</strong> Submitting an application enquiry does not constitute an approved loan. All financing is subject to assessment, verification, and a signed loan agreement.
-      </div>
+      <aside class="space-y-5 lg:sticky lg:top-24">
+        <section class="surface-accent rounded-3xl p-6 text-white sm:p-7" aria-labelledby="before-you-apply-heading">
+          <p class="text-xs font-bold uppercase tracking-wider text-gold">Before you apply</p>
+          <h2 id="before-you-apply-heading" class="mt-2 font-display text-xl font-bold">Make an informed choice</h2>
+          <ul class="mt-5 space-y-3 text-sm text-navy-100">
+            <li class="flex gap-3"><span class="text-gold" aria-hidden="true">✓</span><span>Review product eligibility and required documents.</span></li>
+            <li class="flex gap-3"><span class="text-gold" aria-hidden="true">✓</span><span>Estimate repayments with the loan calculator.</span></li>
+            <li class="flex gap-3"><span class="text-gold" aria-hidden="true">✓</span><span>Ask questions if any term or requirement is unclear.</span></li>
+          </ul>
+          <a href="{% url 'calculators:calculator' %}" class="btn-primary-kit btn mt-6 w-full">Use the loan calculator</a>
+        </section>
+        <section class="surface rounded-3xl border-l-4 border-l-gold p-5 sm:p-6" aria-labelledby="application-disclosure-heading">
+          <h2 id="application-disclosure-heading" class="font-display font-bold text-navy">Please note</h2>
+          <p class="mt-2 text-sm leading-relaxed text-muted">Submitting an application enquiry does not mean a loan has been approved. Financing is subject to assessment, verification and a signed loan agreement.</p>
+          <a href="{% url 'contact:contact' %}" class="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand-blue hover:underline">Talk to our team <span aria-hidden="true">→</span></a>
+        </section>
+      </aside>
     </div>
 
-    <!-- Products -->
     {% if products %}
-    <h2 class="font-bold text-navy text-xl mb-5">Choose a Product to Get Started</h2>
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-      {% for product in products %}
-      <div class="bg-white rounded-xl shadow-card p-4 hover:shadow-card-hover transition-shadow">
-        <div class="text-2xl mb-2">{{ product.icon|default:"💰" }}</div>
-        <h3 class="font-semibold text-navy text-sm mb-1">{{ product.name }}</h3>
-        <p class="text-xs text-gray-500 mb-3">{{ product.short_description|truncatewords:10 }}</p>
-        <a href="{% url 'applications:start_with_product' product.slug %}" class="btn-primary-kit btn btn-xs w-full">Apply</a>
+    <section class="mx-auto mt-14 max-w-7xl" aria-labelledby="application-products-heading">
+      <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Find a fit</p>
+          <h2 id="application-products-heading" class="mt-1 font-display text-2xl font-bold text-navy">Choose a product to get started</h2>
+        </div>
+        <a href="{% url 'products:list' %}" class="min-h-11 inline-flex items-center gap-2 text-sm font-semibold text-brand-blue hover:underline">Compare all products <span aria-hidden="true">→</span></a>
       </div>
-      {% endfor %}
-    </div>
+      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {% for product in products %}
+        <article class="surface flex min-w-0 flex-col rounded-2xl p-5 transition-shadow hover:shadow-card-hover">
+          <span class="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gold/20 text-2xl" aria-hidden="true">{{ product.icon|default:"💰" }}</span>
+          <h3 class="font-display font-bold text-navy">{{ product.name }}</h3>
+          <p class="mt-2 flex-1 text-sm leading-relaxed text-muted">{{ product.short_description|truncatewords:14 }}</p>
+          <a href="{% url 'applications:start_with_product' product.slug %}" class="btn-primary-kit btn btn-sm mt-5 w-full">Apply for this product</a>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
     {% endif %}
-
-    <div class="text-center">
-      <a href="{% url 'applications:start' %}" class="btn-primary-kit btn btn-lg">Start Your Application</a>
-    </div>
   </div>
 </section>
 {% endblock %}

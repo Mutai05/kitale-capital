@@ -1,5 +1,5 @@
 {% extends "public/base.html" %}
-{% load static %}
+{% load static humanize %}
 
 {% block title %}Loan Calculator{% endblock %}
 
@@ -13,11 +13,28 @@
         <p class="section-subheading">Get an indicative estimate of your monthly repayments. Results are illustrative only.</p>
       </div>
 
-      <div id="calculator" class="grid grid-cols-1 lg:grid-cols-5 gap-8 scroll-mt-24">
+      <div id="calculator"
+           class="grid grid-cols-1 lg:grid-cols-5 gap-8 scroll-mt-24"
+           x-data="{ updateLimits() {
+             const product = this.$refs.product.selectedOptions[0];
+             this.$refs.amount.min = product.dataset.minimumAmount || '0.01';
+             this.$refs.amount.max = product.dataset.maximumAmount || '';
+             this.$refs.months.min = product.dataset.minimumTerm || '1';
+             this.$refs.months.max = product.dataset.maximumTerm || '';
+             this.$refs.amountHint.textContent = product.value
+               ? 'Allowed amount: KES ' + Number(product.dataset.minimumAmount).toLocaleString() + ' – KES ' + Number(product.dataset.maximumAmount).toLocaleString()
+               : 'Choose a product; its amount and term limits are listed in the product option.';
+             this.$refs.termHint.textContent = product.value
+               ? 'Allowed term: ' + product.dataset.minimumTerm + ' – ' + product.dataset.maximumTerm + ' months'
+               : 'Repayment periods are monthly.';
+           } }"
+           x-init="updateLimits()">
 
         <!-- Calculator form -->
         <div class="lg:col-span-3 form-section">
-          <form hx-post="{% url 'calculators:estimate' %}"
+          <form method="post"
+                action="{% url 'calculators:estimate' %}"
+                hx-post="{% url 'calculators:estimate' %}"
                 hx-target="#calc-result"
                 hx-swap="innerHTML"
                 hx-indicator="#calc-loading"
@@ -26,24 +43,38 @@
 
             <div>
               <label class="form-label" for="id_product_id">Loan Product</label>
-              <select name="product_id" id="id_product_id" class="select select-bordered w-full" required>
+              <select name="product_id" id="id_product_id" class="select select-bordered w-full" required
+                      x-ref="product" @change="updateLimits()">
                 <option value="">Select a product</option>
                 {% for product in products %}
-                <option value="{{ product.pk }}" {% if selected_product_id == product.pk|stringformat:"s" %}selected{% endif %}>{{ product.name }}</option>
+                <option value="{{ product.pk }}"
+                        data-minimum-amount="{{ product.minimum_amount }}"
+                        data-maximum-amount="{{ product.maximum_amount }}"
+                        data-minimum-term="{{ product.minimum_term }}"
+                        data-maximum-term="{{ product.maximum_term }}"
+                        {% if selected_product_id == product.pk|stringformat:"s" %}selected{% endif %}>
+                  {{ product.name }} — KES {{ product.minimum_amount|floatformat:"-2"|intcomma }}–{{ product.maximum_amount|floatformat:"-2"|intcomma }}; {{ product.minimum_term }}–{{ product.maximum_term }} months
+                </option>
                 {% endfor %}
               </select>
             </div>
 
             <div>
               <label class="form-label" for="id_amount">Loan Amount (KES)</label>
-              <input type="number" name="amount" id="id_amount" min="1000" step="1000"
-                     class="input input-bordered w-full" placeholder="e.g. 100000" required />
+              <input type="number" name="amount" id="id_amount" min="0.01" step="0.01"
+                     class="input input-bordered w-full" placeholder="e.g. 100000"
+                     value="{{ amount_input|default_if_none:'' }}"
+                     x-ref="amount" required />
+              <p class="form-hint" aria-live="polite" x-ref="amountHint">Choose a product; its amount and term limits are listed in the product option.</p>
             </div>
 
             <div>
               <label class="form-label" for="id_months">Repayment Period (Months)</label>
-              <input type="number" name="months" id="id_months" min="1" max="120"
-                     class="input input-bordered w-full" placeholder="e.g. 12" required />
+              <input type="number" name="months" id="id_months" min="1"
+                     class="input input-bordered w-full" placeholder="e.g. 12"
+                     value="{{ months_input|default_if_none:'' }}"
+                     x-ref="months" required />
+              <p class="form-hint" aria-live="polite" x-ref="termHint">Repayment periods are monthly; see the selected product's limits above.</p>
             </div>
 
             <button type="submit" class="btn-primary-kit btn w-full">
@@ -54,13 +85,17 @@
         </div>
 
         <!-- Result panel -->
-        <div class="lg:col-span-2" id="calc-result">
+        <div class="lg:col-span-2" id="calc-result" aria-live="polite" aria-atomic="true">
+          {% if errors or result %}
+          {% include "public/calculators/_result.html" %}
+          {% else %}
           <div class="calc-result-card opacity-50 h-full flex flex-col items-center justify-center text-center min-h-64">
             <svg class="w-12 h-12 text-navy-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 11h.01M12 11h.01M15 11h.01M4 19h16a2 2 0 002-2V7a2 2 0 00-2-2H4a2 2 0 00-2 2v10a2 2 0 002 2z"/>
             </svg>
             <p class="text-navy-200 text-sm">Select a product, enter an amount and repayment period, then click Calculate.</p>
           </div>
+          {% endif %}
         </div>
       </div>
 

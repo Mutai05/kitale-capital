@@ -4,9 +4,11 @@ for material term changes.
 """
 
 from django.test import TestCase
+from django.urls import reverse
 
 from .workflow import can_transition
-from .models import Product, ProductCategory
+from .models import Product, ProductCategory, ProductFee
+from .forms import ProductFeeForm, ProductForm
 from apps.accounts.models import User
 from apps.accounts.permissions import (
     can_edit_products, can_review_products, can_publish_products,
@@ -65,3 +67,138 @@ class ProductModelTests(TestCase):
         )
         self.assertEqual(product.slug, "emergency-cash-loan")
         self.assertEqual(product.status, Product.Status.DRAFT)
+
+
+class PublicProductListingTests(TestCase):
+    def test_filters_are_exposed_and_preserved_across_pagination(self):
+        category = ProductCategory.objects.create(name="Business Financing")
+        for index in range(13):
+            Product.objects.create(
+                name=f"Growth Financing {index:02}",
+                code=f"GROWTH-{index:02}",
+                category=category,
+                target_customer=Product.CustomerType.BUSINESS_OWNER,
+                short_description="Financing for business growth.",
+                description="Business growth financing details.",
+                status=Product.Status.PUBLISHED,
+            )
+
+        Product.objects.create(
+            name="Growth Financing for Everyone",
+            code="GROWTH-ALL",
+            category=category,
+            target_customer=Product.CustomerType.ALL,
+            short_description="Financing for everyone.",
+            description="General financing details.",
+            status=Product.Status.PUBLISHED,
+        )
+        Product.objects.create(
+            name="Growth Financing Draft",
+            code="GROWTH-DRAFT",
+            category=category,
+            target_customer=Product.CustomerType.BUSINESS_OWNER,
+            short_description="Draft product.",
+            description="Draft details.",
+            status=Product.Status.DRAFT,
+        )
+
+        response = self.client.get(
+            reverse("products:list"),
+            {
+                "q": "Growth Financing",
+                "category": category.slug,
+                "customer_type": Product.CustomerType.BUSINESS_OWNER,
+                "page": 2,
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["paginator"].count, 14)
+        self.assertEqual(len(response.context["products"]), 2)
+        self.assertIn(
+            "Growth Financing for Everyone",
+            [product.name for product in response.context["products"]],
+        )
+        self.assertContains(response, "Search products")
+        self.assertContains(response, "Customer type")
+        self.assertNotContains(response, 'value="all"')
+        self.assertContains(
+            response,
+            f"q=Growth+Financing&amp;category={category.slug}"
+            f"&amp;customer_type={Product.CustomerType.BUSINESS_OWNER}&amp;page=1",
+        )
+
+
+class ProductPricingConfigurationTests(TestCase):
+    def setUp(self):
+        self.category = ProductCategory.objects.create(name="Short Term")
+
+    def test_non_monthly_product_cannot_enable_monthly_calculator(self):
+        form = ProductForm(data={
+            "name": "Weekly Loan",
+            "code": "WEEKLY-LOAN",
+            "category": self.category.pk,
+            "target_customer": Product.CustomerType.ALL,
+            "short_description": "Short-term finance.",
+            "description": "Short-term finance details.",
+            "minimum_amount": "1000.00",
+            "maximum_amount": "10000.00",
+            "minimum_term": "1",
+            "maximum_term": "8",
+            "term_unit": Product.TermUnit.WEEKS,
+            "interest_type": Product.InterestType.FLAT,
+            "interest_rate": "2.0",
+            "calculator_enabled": "on",
+        })
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("calculator_enabled", form.errors)
+
+    def test_negative_fee_amount_is_rejected(self):
+        form = ProductFeeForm(data={
+            "name": "Invalid fee",
+            "fee_type": ProductFee.FeeType.FIXED,
+            "amount": "-1.00",
+            "is_upfront": "on",
+        })
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("amount", form.errors)
+
+    def test_non_monthly_product_offers_quote_instead_of_monthly_estimate(self):
+        product = Product.objects.create(
+            name="Weekly Loan",
+            code="WEEKLY-PUBLIC",
+            category=self.category,
+            short_description="Short-term finance.",
+            description="Short-term finance details.",
+            minimum_term=1,
+            maximum_term=8,
+            term_unit=Product.TermUnit.WEEKS,
+            calculator_enabled=True,
+            status=Product.Status.PUBLISHED,
+        )
+        ProductFee.objects.create(
+            product=product,
+            name="Processing charge",
+            amount="500",
+            is_upfront=True,
+        )
+        ProductFee.objects.create(
+            product=product,
+            name="Service fee",
+            fee_type=ProductFee.FeeType.PERCENTAGE,
+            amount="2",
+            is_upfront=False,
+        )
+
+        response = self.client.get(product.get_absolute_url())
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Request a Quote")
+        self.assertContains(response, "0.00% per month")
+        self.assertContains(response, "Due upfront")
+        self.assertContains(response, "Included in instalments")
+        self.assertContains(response, "2% of principal")
+        self.assertNotContains(response, "Calculate Repayment")
+        self.assertContains(response, "measured in weeks")

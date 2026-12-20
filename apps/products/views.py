@@ -1,5 +1,6 @@
 """products/views.py"""
 
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, render
 from django.views.generic import ListView, DetailView
 
@@ -13,14 +14,17 @@ class ProductListView(ListView):
 
     def get_queryset(self):
         qs = Product.objects.filter(status=Product.Status.PUBLISHED).select_related("category")
-        category_slug = self.request.GET.get("category")
-        customer_type = self.request.GET.get("customer_type")
-        q = self.request.GET.get("q")
+        category_slug = self.request.GET.get("category", "").strip()
+        customer_type = self.request.GET.get("customer_type", "").strip()
+        q = self.request.GET.get("q", "").strip()
 
         if category_slug:
             qs = qs.filter(category__slug=category_slug)
         if customer_type:
-            qs = qs.filter(target_customer=customer_type)
+            qs = qs.filter(
+                Q(target_customer=customer_type)
+                | Q(target_customer=Product.CustomerType.ALL)
+            )
         if q:
             qs = qs.filter(name__icontains=q)
         return qs.order_by("display_order", "name")
@@ -29,7 +33,15 @@ class ProductListView(ListView):
         ctx = super().get_context_data(**kwargs)
         ctx["categories"] = ProductCategory.objects.filter(is_active=True).order_by("display_order")
         ctx["selected_category"] = self.request.GET.get("category", "")
+        ctx["customer_types"] = [
+            choice for choice in Product.CustomerType.choices
+            if choice[0] != Product.CustomerType.ALL
+        ]
+        ctx["selected_customer_type"] = self.request.GET.get("customer_type", "")
         ctx["query"] = self.request.GET.get("q", "")
+        pagination_params = self.request.GET.copy()
+        pagination_params.pop("page", None)
+        ctx["pagination_query"] = pagination_params.urlencode()
         return ctx
 
 

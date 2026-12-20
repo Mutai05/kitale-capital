@@ -1,66 +1,92 @@
 {% extends "public/base.html" %}
 {% load static %}
 
-{% block title %}About Us{% endblock %}
+{% block title %}{{ page.meta_title|default:"About Kitale Capital" }}{% endblock %}
+{% block meta_description %}{{ page.meta_description|default:"Learn about Kitale Capital and our commitment to accessible, transparent financial services in Kenya." }}{% endblock %}
 
 {% block content %}
-<section class="bg-navy text-white py-14 md:py-20">
-  <div class="container-site">
-    <h1 class="text-4xl md:text-5xl font-extrabold mb-4">About Kitale Capital</h1>
-    <p class="text-navy-200 text-lg max-w-2xl">Your financial growth partner — connecting Kenyans with accessible financing solutions.</p>
+<section class="public-hero py-12 sm:py-16 lg:py-20">
+  <div class="container-site relative z-10 grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
+    <div>
+      <p class="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-emerald-800">Who we are</p>
+      <h1 class="max-w-2xl font-display text-4xl font-extrabold leading-tight text-navy sm:text-5xl">{{ page.title|default:"About Kitale Capital" }}</h1>
+      <p class="mt-5 max-w-xl text-base leading-relaxed text-body sm:text-lg">
+        {% if page.introduction %}{{ page.introduction }}{% else %}Your financial growth partner — connecting Kenyans with accessible financing solutions.{% endif %}
+      </p>
+      <div class="mt-7 flex flex-col gap-3 sm:flex-row">
+        <a href="{% url 'products:list' %}" class="btn-primary-kit btn w-full sm:w-auto">Explore our products</a>
+        <a href="{% url 'applications:start' %}" class="btn-secondary-kit btn w-full sm:w-auto">Apply now</a>
+      </div>
+    </div>
+    <figure class="relative overflow-hidden rounded-3xl border border-white/10 bg-navy-800 shadow-shell-lg">
+      {% if page.featured_image %}
+      <img src="{{ page.featured_image.url }}" alt="{{ page.title }}" class="aspect-[4/3] w-full object-cover" />
+      <figcaption class="bg-navy-800 px-4 py-2 text-xs font-medium text-white">Featured image</figcaption>
+      {% else %}
+      <img src="{% static 'images/kenyan-finance-advisory.webp' %}" alt="Illustrative image of a financial advisory conversation in Kenya" class="aspect-[4/3] w-full object-cover" />
+      <figcaption class="bg-navy-800 px-4 py-2 text-xs font-medium text-white">Illustrative image</figcaption>
+      {% endif %}
+    </figure>
   </div>
+  <div class="pointer-events-none absolute -right-24 -top-32 h-96 w-96 rounded-full border-[48px] border-white/5" aria-hidden="true"></div>
 </section>
 
 <section class="section bg-brand-bg">
-  <div class="container-site max-w-4xl">
-
+  <div class="container-site">
     {% if page %}
-    <div class="bg-white rounded-xl shadow-card p-6 md:p-10 prose prose-navy max-w-none mb-8">
-      {% if page.introduction %}<p class="text-lg text-gray-600 lead mb-6">{{ page.introduction }}</p>{% endif %}
-      {{ page.content|linebreaks }}
-    </div>
+    {% if page.content %}
+    <article class="surface mx-auto mb-8 max-w-5xl rounded-3xl p-6 sm:p-9 lg:p-12">
+      <div class="prose prose-navy max-w-none">{{ page.content|linebreaks }}</div>
+    </article>
+    {% endif %}
     {% else %}
-
-    <!-- Default About content when no CMS page exists -->
-    <div class="bg-white rounded-xl shadow-card p-6 md:p-10 mb-8">
-      <h2 class="text-2xl font-bold text-navy mb-4">Who We Are</h2>
-      <p class="text-gray-700 leading-relaxed mb-4">Kitale Capital is a financial services company dedicated to providing accessible, transparent, and reliable financing solutions to individuals, employees, businesses, and entrepreneurs across Kenya.</p>
-      <p class="text-gray-700 leading-relaxed">We understand that financial needs vary — from personal emergencies and business expansion to asset acquisition and agricultural growth. Our range of products is designed to meet those diverse needs.</p>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
-      <div class="bg-white rounded-xl shadow-card p-5">
-        <div class="w-10 h-10 rounded-xl bg-gold/20 flex items-center justify-center mb-3">
-          <svg class="w-5 h-5 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-        </div>
-        <h3 class="font-bold text-navy mb-2">Our Vision</h3>
-        <p class="text-sm text-gray-600">To be the leading provider of accessible and innovative financial solutions that empower Kenyans to achieve their goals.</p>
+    <div class="mx-auto mb-8 grid max-w-7xl gap-5 lg:grid-cols-[1.05fr_1.95fr]">
+      <div class="surface-accent rounded-3xl p-6 text-white sm:p-8">
+        <p class="text-xs font-bold uppercase tracking-wider text-gold">Our purpose</p>
+        <h2 class="mt-3 font-display text-2xl font-bold sm:text-3xl">Finance should make progress more possible.</h2>
+        <p class="mt-4 leading-relaxed text-navy-200">Kitale Capital is a financial services company dedicated to providing accessible, transparent, and reliable financing solutions to individuals, employees, businesses, and entrepreneurs across Kenya.</p>
       </div>
-      <div class="bg-white rounded-xl shadow-card p-5">
-        <div class="w-10 h-10 rounded-xl bg-gold/20 flex items-center justify-center mb-3">
-          <svg class="w-5 h-5 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      <div class="surface rounded-3xl p-6 sm:p-8">
+        <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Built around real needs</p>
+        <h2 class="mt-2 font-display text-2xl font-bold text-navy">Support for different goals</h2>
+        <p class="mt-3 leading-relaxed text-muted">Financial needs vary — from personal emergencies and business expansion to asset acquisition and agricultural growth. Our range of products is designed to meet those diverse needs.</p>
+        <div class="mt-6 grid gap-3 sm:grid-cols-3">
+          <div class="rounded-2xl bg-brand-bg p-4">
+            <span class="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-gold/20 text-navy" aria-hidden="true">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3v18m9-9H3"/></svg>
+            </span>
+            <h3 class="font-bold text-navy">Our vision</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">To be the leading provider of accessible and innovative financial solutions that empower Kenyans to achieve their goals.</p>
+          </div>
+          <div class="rounded-2xl bg-brand-bg p-4">
+            <span class="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-gold/20 text-navy" aria-hidden="true">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 20h5v-2a3 3 0 00-5.3-1.9M17 20H7m10 0v-2a5 5 0 00-10 0v2m-2 0H2v-2a3 3 0 015.3-1.9M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            </span>
+            <h3 class="font-bold text-navy">Our mission</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">To connect Kenyans with financing solutions through transparent processes, dedicated service, and an accessible branch network.</p>
+          </div>
+          <div class="rounded-2xl bg-brand-bg p-4">
+            <span class="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-gold/20 text-navy" aria-hidden="true">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m9 12 2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </span>
+            <h3 class="font-bold text-navy">Our values</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">Transparency, accessibility, customer focus, integrity, and continuous improvement in everything we do.</p>
+          </div>
         </div>
-        <h3 class="font-bold text-navy mb-2">Our Mission</h3>
-        <p class="text-sm text-gray-600">To connect Kenyans with financing solutions through transparent processes, dedicated service, and an accessible branch network.</p>
-      </div>
-      <div class="bg-white rounded-xl shadow-card p-5">
-        <div class="w-10 h-10 rounded-xl bg-gold/20 flex items-center justify-center mb-3">
-          <svg class="w-5 h-5 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-        </div>
-        <h3 class="font-bold text-navy mb-2">Our Values</h3>
-        <p class="text-sm text-gray-600">Transparency, accessibility, customer focus, integrity, and continuous improvement in everything we do.</p>
       </div>
     </div>
     {% endif %}
 
-    <div class="bg-navy text-white rounded-2xl p-8 text-center">
-      <h3 class="text-xl font-bold mb-2">Ready to Get Started?</h3>
-      <p class="text-navy-200 mb-5">Explore our financing products and find the right solution for you.</p>
-      <div class="flex flex-col sm:flex-row gap-3 justify-center">
-        <a href="{% url 'products:list' %}" class="btn bg-gold text-navy border-gold hover:bg-gold-dark font-bold">View Our Products</a>
-        <a href="{% url 'applications:start' %}" class="btn btn-outline border-white text-white hover:bg-white hover:text-navy">Apply Now</a>
+    <section class="mx-auto max-w-7xl rounded-3xl bg-gold p-6 text-navy sm:p-9" aria-labelledby="about-next-step-heading">
+      <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-navy/70">Take the next step</p>
+          <h2 id="about-next-step-heading" class="mt-1 font-display text-2xl font-bold">Find a financing option that fits your plans.</h2>
+          <p class="mt-2 max-w-2xl text-sm text-navy/80">Compare products, check their requirements, or speak with our team.</p>
+        </div>
+        <a href="{% url 'products:list' %}" class="btn min-h-12 w-full border-navy bg-navy text-white hover:bg-navy-800 sm:w-auto">View products</a>
       </div>
-    </div>
+    </section>
   </div>
 </section>
 {% endblock %}

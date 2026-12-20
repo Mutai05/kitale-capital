@@ -12,11 +12,17 @@ class ArticleListView(ListView):
         category_slug = self.request.GET.get("category")
         if category_slug:
             qs = qs.filter(category__slug=category_slug)
-        return qs.order_by("-published_at")
+            self.featured_article = None
+        else:
+            self.featured_article = qs.filter(is_featured=True).order_by("-published_at", "-pk").first()
+            if self.featured_article:
+                qs = qs.exclude(pk=self.featured_article.pk)
+        return qs.order_by("-published_at", "-pk")
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         ctx["categories"] = ArticleCategory.objects.filter(is_active=True).order_by("display_order")
+        ctx["featured_article"] = self.featured_article
         return ctx
 
 

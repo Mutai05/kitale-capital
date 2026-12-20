@@ -9,3 +9,8 @@ Stock photography downloaded from Unsplash and optimized locally as WebP:
 - small-business-retail.webp: photo-1441986300917-64674bd600d8
 
 Unsplash license: https://unsplash.com/license
+
+Illustrative synthetic images generated with Pollinations.ai. They do not depict Kitale Capital customers or staff. Keep their illustrative labels and watermark; verify provider terms before redistribution:
+- kenyan-finance-advisory.webp: financial advisory conversation
+- kenyan-market-enterprise.webp: neighborhood market enterprise
+- kenyan-farm-enterprise.webp: Kenyan agribusiness setting

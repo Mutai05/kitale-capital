@@ -1,66 +1,91 @@
 {% extends "public/base.html" %}
-{% load static %}
 
-{% block title %}{{ article.title }}{% endblock %}
-{% block meta_description %}{{ article.summary }}{% endblock %}
+{% block title %}{{ article.meta_title|default:article.title }}{% endblock %}
+{% block meta_description %}{{ article.meta_description|default:article.summary }}{% endblock %}
 
 {% block content %}
-<section class="bg-navy text-white py-12">
+<section class="public-hero py-10 sm:py-14">
   <div class="container-site">
-    <div class="flex items-center gap-2 text-navy-300 text-sm mb-4">
-      <a href="/" class="hover:text-gold">Home</a><span>/</span>
-      <a href="{% url 'blog:list' %}" class="hover:text-gold">Resources</a><span>/</span>
-      <span class="text-white truncate max-w-xs">{{ article.title }}</span>
-    </div>
-    <span class="badge badge-sm bg-gold/20 text-gold border-gold/30 mb-3">{{ article.category.name }}</span>
-    <h1 class="text-3xl md:text-4xl font-extrabold mb-3 max-w-3xl leading-tight">{{ article.title }}</h1>
-    <div class="flex items-center gap-4 text-navy-300 text-sm">
-      {% if article.author %}<span>By {{ article.author.get_full_name }}</span>{% endif %}
-      {% if article.published_at %}<span>{{ article.published_at|date:"d F Y" }}</span>{% endif %}
+    <nav class="mb-8" aria-label="Breadcrumb">
+      <ol class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+        <li><a href="{% url 'core:home' %}" class="rounded-sm hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li><a href="{% url 'blog:list' %}" class="rounded-sm hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700">Resources</a></li>
+        <li aria-hidden="true">/</li>
+        <li class="max-w-[14rem] truncate text-navy sm:max-w-sm" aria-current="page">{{ article.title }}</li>
+      </ol>
+    </nav>
+    <div class="max-w-4xl">
+      <div class="mb-4 flex flex-wrap items-center gap-3">
+        <a href="{% url 'blog:list' %}?category={{ article.category.slug }}" class="badge border-gold bg-gold text-navy hover:bg-gold-dark">{{ article.category.name }}</a>
+        {% if article.published_at %}
+        <time class="text-sm text-muted" datetime="{{ article.published_at|date:'c' }}">{{ article.published_at|date:"d F Y" }}</time>
+        {% endif %}
+      </div>
+      <h1 class="font-display text-3xl font-extrabold leading-tight text-navy sm:text-4xl lg:text-5xl">{{ article.title }}</h1>
+      <p class="mt-4 max-w-3xl text-base leading-relaxed text-body sm:text-lg">{{ article.summary }}</p>
+      {% if article.author %}
+      {% with author_name=article.author.get_full_name %}
+      {% if author_name %}<p class="mt-5 text-sm text-muted">By {{ author_name }}</p>{% endif %}
+      {% endwith %}
+      {% endif %}
     </div>
   </div>
 </section>
 
 <section class="section bg-brand-bg">
   <div class="container-site">
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
-      <div class="lg:col-span-2">
+    <div class="mx-auto grid max-w-7xl grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
+      <article class="min-w-0 lg:col-span-8">
         {% if article.featured_image %}
-        <img src="{{ article.featured_image.url }}" alt="{{ article.title }}" class="w-full rounded-xl shadow-card mb-8 max-h-96 object-cover" />
+        <figure class="mb-7 overflow-hidden rounded-3xl shadow-card">
+          <img src="{{ article.featured_image.url }}" alt="{{ article.title }}" class="aspect-[16/8] w-full object-cover" />
+          <figcaption class="bg-surface px-4 py-2 text-xs text-muted">Article image</figcaption>
+        </figure>
         {% endif %}
-        <div class="bg-white rounded-xl shadow-card p-6 md:p-10 prose prose-navy max-w-none">
-          {{ article.content|linebreaks }}
+        <div class="surface rounded-3xl p-5 sm:p-8 lg:p-10">
+          <div class="prose prose-navy max-w-none sm:prose-lg">
+            {{ article.content|linebreaks }}
+          </div>
         </div>
         {% if article.tags.all %}
-        <div class="flex flex-wrap gap-2 mt-5">
+        <nav class="mt-6 flex flex-wrap items-center gap-2" aria-label="Article topics">
+          <span class="mr-1 text-xs font-bold uppercase tracking-wider text-muted">Topics</span>
           {% for tag in article.tags.all %}
-          <span class="badge badge-sm bg-gray-100 text-gray-600 border-gray-200">{{ tag.name }}</span>
+          <span class="badge border-line bg-surface text-muted">{{ tag.name }}</span>
           {% endfor %}
-        </div>
+        </nav>
         {% endif %}
-      </div>
-      <div class="space-y-5">
-        <!-- Apply CTA -->
-        <div class="bg-navy text-white rounded-xl p-5">
-          <h3 class="font-bold mb-2">Ready to Apply?</h3>
-          <p class="text-navy-200 text-sm mb-4">Explore our financing products and start your application online.</p>
-          <a href="{% url 'applications:start' %}" class="btn bg-gold text-navy border-gold w-full font-bold btn-sm">Apply Now</a>
-          <a href="{% url 'products:list' %}" class="btn btn-outline border-white text-white hover:bg-white hover:text-navy w-full mt-2 btn-sm">View All Products</a>
-        </div>
+      </article>
+
+      <aside class="space-y-5 lg:sticky lg:top-24 lg:col-span-4">
+        <section class="surface-accent rounded-3xl p-6 text-white sm:p-7" aria-labelledby="article-apply-heading">
+          <p class="mb-2 text-xs font-bold uppercase tracking-wider text-gold">Need financing?</p>
+          <h2 id="article-apply-heading" class="font-display text-xl font-bold">Explore your options</h2>
+          <p class="mt-2 text-sm leading-relaxed text-navy-200">Review available products and understand the requirements before you apply.</p>
+          <a href="{% url 'products:list' %}" class="btn-primary-kit btn mt-5 w-full">Explore products</a>
+          <a href="{% url 'applications:start' %}" class="btn btn-outline mt-3 w-full border-white text-white hover:bg-white hover:text-navy">Start an application</a>
+        </section>
+
         {% if related_articles %}
-        <div class="bg-white rounded-xl shadow-card p-5">
-          <h3 class="font-bold text-navy mb-4 text-sm uppercase tracking-wider">Related Articles</h3>
-          <ul class="space-y-3">
-            {% for ra in related_articles %}
-            <li>
-              <a href="{{ ra.get_absolute_url }}" class="text-sm text-navy font-medium hover:text-brand-blue hover:underline">{{ ra.title }}</a>
-              {% if ra.published_at %}<div class="text-xs text-gray-400 mt-0.5">{{ ra.published_at|date:"d M Y" }}</div>{% endif %}
+        <section class="surface rounded-3xl p-5 sm:p-6" aria-labelledby="related-articles-heading">
+          <div class="mb-4">
+            <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Keep learning</p>
+            <h2 id="related-articles-heading" class="mt-1 font-display text-lg font-bold text-navy">Related resources</h2>
+          </div>
+          <ul class="divide-y divide-line">
+            {% for related in related_articles %}
+            <li class="py-3 first:pt-0 last:pb-0">
+              <a href="{{ related.get_absolute_url }}" class="font-semibold leading-snug text-navy hover:text-brand-blue hover:underline">{{ related.title }}</a>
+              {% if related.published_at %}
+              <time class="mt-1 block text-xs text-muted" datetime="{{ related.published_at|date:'c' }}">{{ related.published_at|date:"d M Y" }}</time>
+              {% endif %}
             </li>
             {% endfor %}
           </ul>
-        </div>
+        </section>
         {% endif %}
-      </div>
+      </aside>
     </div>
   </div>
 </section>

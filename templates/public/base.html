@@ -26,7 +26,40 @@
 
   {% block extra_head %}{% endblock %}
 </head>
-<body class="min-h-screen flex flex-col bg-brand-bg">
+<body class="public-site min-h-screen flex flex-col bg-brand-bg"
+      x-data="{
+        mobileOpen: false,
+        openMobileNav() {
+          this.mobileOpen = true;
+          this.$nextTick(() => this.$refs.mobileNavPanel.querySelector('button:not([disabled]), a[href]')?.focus());
+        },
+        closeMobileNav() {
+          this.mobileOpen = false;
+          this.$nextTick(() => {
+            if (window.innerWidth >= 1280) {
+              document.querySelector('nav[aria-label^=Main] a[href]')?.focus();
+            } else {
+              this.$refs.mobileNavToggle?.focus();
+            }
+          });
+        },
+        trapMobileFocus(event) {
+          const focusable = Array.from(this.$refs.mobileNavPanel.querySelectorAll('a[href], button:not([disabled])'));
+          if (!focusable.length) return;
+          const first = focusable[0];
+          const last = focusable[focusable.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }
+      }"
+      @keydown.escape.window="if (mobileOpen) closeMobileNav()"
+      @resize.window="if (window.innerWidth >= 1280 && mobileOpen) closeMobileNav()"
+      x-effect="document.body.classList.toggle('overflow-hidden', mobileOpen)">
 
   <!-- Skip to main content (accessibility) -->
   <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 btn btn-sm btn-primary z-50">
@@ -47,7 +80,7 @@
   {% endif %}
 
   <!-- Top information bar -->
-  <div class="bg-navy text-white text-xs py-2 hidden md:block">
+  <div class="site-topbar text-white text-xs py-2 hidden md:block" :inert="mobileOpen">
     <div class="container-site flex items-center justify-between">
       <div class="flex items-center gap-6">
         {% if site.support_phone %}
@@ -78,7 +111,7 @@
   {% include "components/navbar.html" %}
 
   <!-- Main content -->
-  <main id="main" class="flex-1">
+  <main id="main" class="flex-1" :inert="mobileOpen">
     {% block content %}{% endblock %}
   </main>
 

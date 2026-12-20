@@ -24,7 +24,8 @@ class CalculationInput:
     monthly_rate: Decimal          # As a percentage, e.g. 2.5 for 2.5%
     num_instalments: int
     interest_type: str             # matches Product.InterestType choices
-    fees: Decimal = ZERO
+    fees: Decimal = ZERO           # Fees included in instalments
+    upfront_fees: Decimal = ZERO
     insurance: Decimal = ZERO      # Monthly or upfront
 
 
@@ -49,12 +50,17 @@ class CalculationResult:
     total_fees: Decimal
     total_repayment: Decimal
     periodic_instalment: Decimal
+    upfront_fees: Decimal = ZERO
     schedule: list = field(default_factory=list)
     error: Optional[str] = None
 
     @property
     def is_valid(self):
         return self.error is None
+
+    @property
+    def final_instalment(self):
+        return self.schedule[-1].total_payment if self.schedule else self.periodic_instalment
 
 
 def _round(value: Decimal) -> Decimal:
@@ -67,14 +73,16 @@ def calculate_flat_rate(inp: CalculationInput) -> CalculationResult:
     Flat-rate interest calculation.
 
     I = P × r × t
-    T = P + I + F
-    M = T / n
+    M = (P + I + instalment fees) / n
+    Total cost adds upfront fees separately.
     """
     r = inp.monthly_rate / HUNDRED
     total_interest = _round(inp.principal * r * inp.num_instalments)
-    total_fees = _round(inp.fees)
-    total_repayment = _round(inp.principal + total_interest + total_fees)
-    periodic_instalment = _round(total_repayment / inp.num_instalments)
+    upfront_fees = _round(inp.upfront_fees)
+    total_fees = _round(inp.fees + upfront_fees)
+    scheduled_repayment = _round(inp.principal + total_interest + inp.fees)
+    total_repayment = _round(scheduled_repayment + upfront_fees)
+    periodic_instalment = _round(scheduled_repayment / inp.num_instalments)
 
     # Build schedule
     schedule = []
@@ -104,6 +112,7 @@ def calculate_flat_rate(inp: CalculationInput) -> CalculationResult:
         total_fees=total_fees,
         total_repayment=total_repayment,
         periodic_instalment=periodic_instalment,
+        upfront_fees=upfront_fees,
         schedule=schedule,
     )
 
@@ -120,22 +129,24 @@ def calculate_reducing_balance(inp: CalculationInput) -> CalculationResult:
 
     if i == ZERO:
         # Zero interest edge case
-        periodic_instalment = _round(P / n)
+        base_instalment = _round(P / n)
         total_interest = ZERO
     else:
         factor = (ONE + i) ** n
-        periodic_instalment = _round(P * (i * factor) / (factor - ONE))
-        total_interest = _round(periodic_instalment * n - P)
+        base_instalment = _round(P * (i * factor) / (factor - ONE))
+        total_interest = _round(base_instalment * n - P)
 
-    total_fees = _round(inp.fees)
+    upfront_fees = _round(inp.upfront_fees)
+    total_fees = _round(inp.fees + upfront_fees)
     total_repayment = _round(P + total_interest + total_fees)
+    periodic_instalment = _round(base_instalment + inp.fees / n)
 
     # Build schedule
     schedule = []
     balance = P
     for period in range(1, n + 1):
         interest_pmt = _round(balance * i)
-        principal_pmt = periodic_instalment - interest_pmt
+        principal_pmt = base_instalment - interest_pmt
         fee_pmt = _round(inp.fees / n)
         balance = _round(balance - principal_pmt)
         schedule.append(InstalmentsRow(
@@ -144,7 +155,7 @@ def calculate_reducing_balance(inp: CalculationInput) -> CalculationResult:
             principal_payment=principal_pmt,
             interest_payment=interest_pmt,
             fee_payment=fee_pmt,
-            total_payment=periodic_instalment + fee_pmt,
+            total_payment=base_instalment + fee_pmt,
             closing_balance=_round(max(balance, ZERO)),
         ))
 
@@ -157,6 +168,7 @@ def calculate_reducing_balance(inp: CalculationInput) -> CalculationResult:
         total_fees=total_fees,
         total_repayment=total_repayment,
         periodic_instalment=periodic_instalment,
+        upfront_fees=upfront_fees,
         schedule=schedule,
     )
 
@@ -169,7 +181,8 @@ def calculate_interest_only(inp: CalculationInput) -> CalculationResult:
     fee_payment = _round(inp.fees / inp.num_instalments)
     monthly_payment = _round(monthly_interest + fee_payment)
     total_interest = _round(monthly_interest * inp.num_instalments)
-    total_fees = _round(inp.fees)
+    upfront_fees = _round(inp.upfront_fees)
+    total_fees = _round(inp.fees + upfront_fees)
     total_repayment = _round(inp.principal + total_interest + total_fees)
 
     schedule = []
@@ -202,6 +215,7 @@ def calculate_interest_only(inp: CalculationInput) -> CalculationResult:
         total_fees=total_fees,
         total_repayment=total_repayment,
         periodic_instalment=monthly_payment,
+        upfront_fees=upfront_fees,
         schedule=schedule,
     )
 
@@ -218,6 +232,7 @@ def calculate(
     num_instalments: int,
     interest_type: str,
     fees: Decimal = ZERO,
+    upfront_fees: Decimal = ZERO,
 ) -> CalculationResult:
     """
     Main entry point for the calculator service.
@@ -248,6 +263,13 @@ def calculate(
             total_repayment=ZERO, periodic_instalment=ZERO,
             error="Interest rate cannot be negative.",
         )
+    if fees < ZERO or upfront_fees < ZERO:
+        return CalculationResult(
+            principal=principal, monthly_rate=monthly_rate, num_instalments=num_instalments,
+            interest_type=interest_type, total_interest=ZERO, total_fees=ZERO,
+            total_repayment=ZERO, periodic_instalment=ZERO,
+            error="Fees cannot be negative.",
+        )
 
     inp = CalculationInput(
         principal=principal,
@@ -255,6 +277,7 @@ def calculate(
         num_instalments=num_instalments,
         interest_type=interest_type,
         fees=fees,
+        upfront_fees=upfront_fees,
     )
 
     if interest_type == "flat":

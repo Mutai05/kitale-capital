@@ -1,32 +1,39 @@
 """calculators/views.py — HTMX-powered loan calculator."""
 
 from decimal import Decimal, InvalidOperation
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render
 from django.views.generic import TemplateView
 from django.http import HttpResponse
 
 from apps.products.models import Product
 from .services import calculate
 
+
+def _calculator_products():
+    return Product.objects.filter(
+        status=Product.Status.PUBLISHED,
+        calculator_enabled=True,
+        term_unit=Product.TermUnit.MONTHS,
+    ).order_by("display_order", "name")
+
+
 class CalculatorPageView(TemplateView):
     template_name = "public/calculators/calculator.html"
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx["products"] = Product.objects.filter(
-            status=Product.Status.PUBLISHED, calculator_enabled=True
-        ).order_by("display_order", "name")
+        ctx["products"] = _calculator_products()
         ctx["selected_product_id"] = self.request.GET.get("product", "")
         return ctx
 
 
 def calculator_estimate(request):
     """
-    HTMX endpoint: POST /loan-calculator/estimate/
+    Estimate endpoint: POST /loan-calculator/estimate/
 
     Receives product_id, amount, and months.
     Retrieves product config from the database.
-    Returns a rendered partial with the calculation result.
+    Returns a partial to HTMX and a full calculator page for standard POSTs.
     """
     if request.method != "POST":
         return HttpResponse(status=405)
@@ -45,14 +52,20 @@ def calculator_estimate(request):
     months_raw = request.POST.get("months", "12")
 
     try:
-        product = get_object_or_404(
-            Product, pk=product_id, status=Product.Status.PUBLISHED, calculator_enabled=True
+        product = Product.objects.get(
+            pk=product_id,
+            status=Product.Status.PUBLISHED,
+            calculator_enabled=True,
         )
-    except Exception:
+    except Product.DoesNotExist:
+        errors["product"] = "Please select a valid product."
+    except (TypeError, ValueError):
         errors["product"] = "Please select a valid product."
 
     try:
         amount = Decimal(amount_raw.replace(",", ""))
+        if not amount.is_finite():
+            raise InvalidOperation
     except InvalidOperation:
         errors["amount"] = "Please enter a valid amount."
         amount = Decimal("0")
@@ -63,12 +76,18 @@ def calculator_estimate(request):
         errors["months"] = "Please enter a valid repayment period."
         months = 12
 
+    if product and product.term_unit != Product.TermUnit.MONTHS:
+        errors["product"] = (
+            "Online repayment estimates are currently available for monthly "
+            "products only. Contact us for a quotation."
+        )
+
     if not errors and product:
         # Validate against product limits
         if amount < product.minimum_amount:
-            errors["amount"] = f"Minimum amount is KES {product.minimum_amount:,.0f}."
+            errors["amount"] = f"Minimum amount is KES {product.minimum_amount:,.2f}."
         elif amount > product.maximum_amount:
-            errors["amount"] = f"Maximum amount is KES {product.maximum_amount:,.0f}."
+            errors["amount"] = f"Maximum amount is KES {product.maximum_amount:,.2f}."
 
         if months < product.minimum_term:
             errors["months"] = f"Minimum term is {product.minimum_term} months."
@@ -77,19 +96,25 @@ def calculator_estimate(request):
 
     if not errors and product:
         # Calculate fees from product configuration
-        total_fees = Decimal("0")
-        for fee in product.fees.filter(is_active=True, is_upfront=True):
+        instalment_fees = Decimal("0")
+        upfront_fees = Decimal("0")
+        for fee in product.fees.filter(is_active=True):
             if fee.fee_type == "percentage":
-                total_fees += amount * (fee.amount / Decimal("100"))
+                fee_amount = amount * (fee.amount / Decimal("100"))
             else:
-                total_fees += fee.amount
+                fee_amount = fee.amount
+            if fee.is_upfront:
+                upfront_fees += fee_amount
+            else:
+                instalment_fees += fee_amount
 
         result = calculate(
             principal=amount,
             monthly_rate=product.interest_rate,
             num_instalments=months,
             interest_type=product.interest_type,
-            fees=total_fees,
+            fees=instalment_fees,
+            upfront_fees=upfront_fees,
         )
 
         # Snapshot the approved configuration the customer actually saw
@@ -103,6 +128,7 @@ def calculator_estimate(request):
                 principal=amount,
                 num_instalments=months,
                 total_fees=result.total_fees,
+                upfront_fees=result.upfront_fees,
                 periodic_instalment=result.periodic_instalment,
                 total_interest=result.total_interest,
                 total_repayment=result.total_repayment,
@@ -111,11 +137,22 @@ def calculator_estimate(request):
         else:
             calculation_reference = ""
 
-    return render(request, "public/calculators/_result.html", {
+    context = {
         "result": result,
         "product": product,
         "amount": amount,
         "months": months,
+        "amount_input": amount_raw,
+        "months_input": months_raw,
         "errors": errors,
         "calculation_reference": calculation_reference,
+    }
+
+    if request.headers.get("HX-Request") == "true":
+        return render(request, "public/calculators/_result.html", context)
+
+    context.update({
+        "products": _calculator_products(),
+        "selected_product_id": product_id or "",
     })
+    return render(request, "public/calculators/calculator.html", context)

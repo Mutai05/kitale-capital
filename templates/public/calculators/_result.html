@@ -18,6 +18,14 @@
       <div class="calc-label">Term</div>
       <div class="font-semibold text-white">{{ result.num_instalments }} months</div>
     </div>
+    <div>
+      <div class="calc-label">Interest Rate</div>
+      <div class="font-semibold text-white">{{ product.interest_rate|floatformat:2 }}% per month</div>
+    </div>
+    <div>
+      <div class="calc-label">Interest Method</div>
+      <div class="font-semibold text-white">{{ product.get_interest_type_display }}</div>
+    </div>
   </div>
   <div class="border-t border-white/20 pt-4">
     <div class="calc-label">Estimated Monthly Repayment</div>
@@ -32,9 +40,21 @@
       <div class="calc-label">Total Fees</div>
       <div class="text-navy-100">KES {{ result.total_fees|floatformat:2|intcomma }}</div>
     </div>
+    {% if result.upfront_fees %}
+    <div>
+      <div class="calc-label">Due Upfront</div>
+      <div class="text-navy-100">KES {{ result.upfront_fees|floatformat:2|intcomma }}</div>
+    </div>
+    {% endif %}
   </div>
+  {% if result.interest_type == "interest_only" or result.interest_type == "bullet" %}
+  <div class="rounded-xl border border-white/15 p-4">
+    <div class="calc-label">Final Instalment (includes principal)</div>
+    <div class="font-semibold text-white">KES {{ result.final_instalment|floatformat:2|intcomma }}</div>
+  </div>
+  {% endif %}
   <div class="bg-white/10 rounded-xl p-4">
-    <div class="calc-label">Total Repayment</div>
+    <div class="calc-label">Total Estimated Cost (including fees)</div>
     <div class="text-2xl font-bold text-white">KES {{ result.total_repayment|floatformat:2|intcomma }}</div>
   </div>
   <a href="{% url 'applications:start' %}?calc={{ calculation_reference }}&product={{ product.pk }}&amount={{ amount }}&months={{ months }}"
@@ -42,6 +62,9 @@
     Apply for This Loan
   </a>
   <p class="text-xs text-navy-300">Estimate reference {{ calculation_reference }} — these figures are illustrative and do not constitute an offer or approval.</p>
+  {% if result.upfront_fees %}
+  <p class="text-xs text-navy-300">Upfront fees are shown separately and are not included in the monthly instalment.</p>
+  {% endif %}
 </div>
 {% elif result %}
 <div class="alert-error">{{ result.error }}</div>

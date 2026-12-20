@@ -6,25 +6,24 @@
 {% block content %}
 
 <!-- Hero -->
-<section class="relative overflow-hidden bg-navy text-white py-14 md:py-18">
-  <div class="absolute inset-0 bg-[radial-gradient(circle_at_85%_15%,rgba(200,169,107,0.16),transparent_30%),linear-gradient(135deg,#10243E_0%,#183452_100%)]"></div>
-  <div class="container-site relative">
-    <p class="eyebrow text-gold-light mb-3">In-person support</p>
-    <h1 class="font-display text-4xl md:text-5xl font-extrabold mb-3 text-white">Find a branch</h1>
-    <p class="text-slate-200 text-lg max-w-xl">Visit a Kitale Capital branch near you to talk through your financing enquiry with our team.</p>
+<section class="public-hero py-14 md:py-18">
+  <div class="container-site relative z-10">
+    <p class="eyebrow mb-3 text-emerald-800">In-person support</p>
+    <h1 class="mb-3 font-display text-4xl font-extrabold text-navy md:text-5xl">Find a branch</h1>
+    <p class="max-w-2xl text-lg leading-relaxed text-body">Visit a Kitale Capital branch near you to talk through your financing enquiry with our team.</p>
   </div>
 </section>
 
 <!-- Search & Filter -->
-<section class="bg-white border-b border-gray-100 py-5">
+<section class="border-b border-line bg-white py-5">
   <div class="container-site">
-    <form method="get" class="filter-bar">
-      <div class="flex-1 min-w-48">
+    <form method="get" class="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(10rem,0.6fr)_auto_auto] sm:items-end">
+      <div class="min-w-0">
         <label class="form-label text-xs" for="id_q">Search by name or town</label>
         <input type="search" name="q" id="id_q" value="{{ query }}"
                class="kc-input w-full" placeholder="e.g. Kitale, Eldoret" />
       </div>
-      <div class="min-w-40">
+      <div class="min-w-0">
         <label class="form-label text-xs" for="id_county">Filter by county</label>
         <select name="county" id="id_county" class="kc-select w-full">
           <option value="">All Counties</option>
@@ -33,60 +32,60 @@
           {% endfor %}
         </select>
       </div>
-      <button type="submit" class="btn-primary-kit btn">Search branches</button>
+      <button type="submit" class="btn-primary-kit btn min-h-11 w-full sm:w-auto">Search branches</button>
       {% if query or selected_county %}
-      <a href="{% url 'branches:list' %}" class="btn btn-ghost btn-sm">Clear</a>
+      <a href="{% url 'branches:list' %}" class="btn-quiet btn min-h-11 w-full sm:w-auto">Clear filters</a>
       {% endif %}
     </form>
   </div>
 </section>
 
 <!-- Branch grid -->
-<section class="section bg-brand-bg">
+<section class="section bg-canvas">
   <div class="container-site">
     {% if branches %}
-    <p class="text-sm text-gray-500 mb-6">{{ branches|length }} branch{{ branches|length|pluralize:"es" }} found.</p>
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+    <p class="mb-6 text-sm text-muted" role="status">{{ branches|length }} branch{{ branches|length|pluralize:"es" }} found.</p>
+    <div class="grid min-w-0 grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {% for branch in branches %}
-      <article class="surface p-5 hover:shadow-card-hover transition-shadow">
+      <article class="surface flex min-w-0 flex-col rounded-2xl p-4 shadow-card transition-shadow hover:shadow-card-hover sm:p-5">
         {% if branch.featured_image %}
-        <img src="{{ branch.featured_image.url }}" alt="{{ branch.name }}" class="w-full h-32 object-cover rounded-lg mb-4" />
+          <img src="{{ branch.featured_image.url }}" alt="Exterior of {{ branch.name }}" class="mb-4 aspect-[16/10] w-full rounded-xl object-cover" loading="lazy" />
         {% else %}
-        <div class="w-full h-32 rounded-md mb-4 bg-gradient-to-br from-navy to-navy-700 flex items-center justify-center">
-          <svg class="w-10 h-10 text-navy-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+          <div class="mb-4 flex aspect-[16/10] w-full items-center justify-center rounded-xl bg-gradient-to-br from-navy to-navy-700" aria-hidden="true">
+            <svg class="h-10 w-10 text-gold-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
         </div>
         {% endif %}
-        <h2 class="font-bold text-navy mb-1">{{ branch.name }}</h2>
-        <p class="text-sm text-gray-500 mb-3">{{ branch.town }}, {{ branch.county }}</p>
-        <p class="text-xs text-gray-600 mb-1 flex items-start gap-1">
+          <h2 class="mb-1 font-display text-lg font-bold leading-snug text-navy">{{ branch.name }}</h2>
+          <p class="mb-3 text-sm font-medium text-emerald">{{ branch.town }}, {{ branch.county }}</p>
+          <p class="mb-1 flex min-w-0 items-start gap-2 break-words text-sm text-body">
           <svg class="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-navy" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
           {{ branch.physical_address }}
         </p>
         {% if branch.telephone %}
-        <a href="tel:{{ branch.telephone }}" class="text-xs text-brand-blue flex items-center gap-1 mb-3 hover:underline">
+          <a href="tel:{{ branch.telephone }}" class="mb-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-emerald hover:underline">
           <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"/></svg>
           {{ branch.telephone }}
         </a>
         {% endif %}
-        <div class="flex gap-2 mt-auto">
-          <a href="{{ branch.get_absolute_url }}" class="btn-secondary-kit btn btn-xs flex-1">View Details</a>
+          <div class="mt-auto flex min-w-0 gap-2 border-t border-line pt-4">
+            <a href="{{ branch.get_absolute_url }}" class="btn-secondary-kit btn min-h-11 min-w-0 flex-1 px-2 text-xs sm:text-sm">Branch details</a>
           {% if branch.maps_link %}
-          <a href="{{ branch.maps_link }}" target="_blank" rel="noopener" class="btn btn-ghost btn-xs">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+            <a href="{{ branch.maps_link }}" target="_blank" rel="noopener" aria-label="Open {{ branch.name }} in Google Maps" class="btn-quiet btn min-h-11 min-w-11 px-3">
+              <svg class="h-4 w-4" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
           </a>
           {% endif %}
+          </div>
         </article>
-      </div>
       {% endfor %}
     </div>
     {% else %}
-    <div class="text-center py-16">
-      <div class="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4">
-        <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16"/></svg>
+    <div class="surface rounded-3xl px-5 py-14 text-center">
+      <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald/10">
+        <svg class="h-8 w-8 text-emerald" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16"/></svg>
       </div>
-      <h3 class="text-lg font-semibold text-gray-700 mb-2">No branches found</h3>
-      <p class="text-gray-500 text-sm mb-4">Try a different search term or county filter.</p>
-      <a href="{% url 'branches:list' %}" class="btn-secondary-kit btn btn-sm">View All Branches</a>
+      <h3 class="mb-2 font-display text-xl font-bold text-navy">No branches found</h3>
+      <p class="mb-5 text-sm text-muted">Try a different search term or county filter.</p>
+      <a href="{% url 'branches:list' %}" class="btn-secondary-kit btn min-h-11">View all branches</a>
     </div>
     {% endif %}
   </div>

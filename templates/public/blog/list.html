@@ -2,47 +2,90 @@
 {% load static %}
 
 {% block title %}Financial Resources{% endblock %}
+{% block meta_description %}Practical financial education, loan guides and business insights from Kitale Capital.{% endblock %}
 
 {% block content %}
-<section class="bg-navy text-white py-12 md:py-16">
-  <div class="container-site">
-    <h1 class="text-4xl md:text-5xl font-extrabold mb-3">Financial Resources</h1>
-    <p class="text-navy-200 text-lg max-w-xl">Practical financial education, loan guides, and business insights.</p>
+<section class="public-hero py-14 md:py-20">
+  <div class="container-site relative z-10">
+    <p class="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-emerald-800">Learn and grow</p>
+    <h1 class="max-w-3xl font-display text-4xl font-extrabold leading-tight text-navy sm:text-5xl">Financial resources for your next step</h1>
+    <p class="mt-4 max-w-2xl text-base leading-relaxed text-body sm:text-lg">
+      Straightforward guides on borrowing, managing money and building a resilient business.
+    </p>
   </div>
+  <div class="pointer-events-none absolute -right-20 -top-32 h-80 w-80 rounded-full border-[40px] border-white/5" aria-hidden="true"></div>
 </section>
 
 <section class="section bg-brand-bg">
   <div class="container-site">
+    <nav class="surface mb-8 rounded-2xl p-4 sm:p-5" aria-label="Filter resources by category">
+      <p class="mb-3 text-xs font-bold uppercase tracking-wider text-muted">Explore topics</p>
+      <div class="flex flex-wrap gap-2">
+        <a href="{% url 'blog:list' %}"
+           class="btn btn-sm {% if not request.GET.category %}btn-primary-kit{% else %}btn-ghost{% endif %}"
+           {% if not request.GET.category %}aria-current="page"{% endif %}>All articles</a>
+        {% for category in categories %}
+        <a href="?category={{ category.slug }}"
+           class="btn btn-sm {% if request.GET.category == category.slug %}btn-primary-kit{% else %}btn-ghost{% endif %}"
+           {% if request.GET.category == category.slug %}aria-current="page"{% endif %}>{{ category.name }}</a>
+        {% endfor %}
+      </div>
+    </nav>
 
-    <!-- Category filters -->
-    <div class="flex flex-wrap gap-2 mb-8">
-      <a href="{% url 'blog:list' %}" class="btn btn-sm {% if not request.GET.category %}btn-primary-kit{% else %}btn-ghost{% endif %}">All Articles</a>
-      {% for cat in categories %}
-      <a href="?category={{ cat.slug }}" class="btn btn-sm {% if request.GET.category == cat.slug %}btn-primary-kit{% else %}btn-ghost{% endif %}">{{ cat.name }}</a>
-      {% endfor %}
-    </div>
+    {% if featured_article %}
+    <article class="surface mb-8 grid overflow-hidden rounded-3xl lg:grid-cols-2">
+      <figure class="relative min-h-64 overflow-hidden bg-navy-800 sm:min-h-80">
+        {% if featured_article.featured_image %}
+        <img src="{{ featured_article.featured_image.url }}" alt="{{ featured_article.title }}" class="absolute inset-0 h-full w-full object-cover" />
+        {% else %}
+        <img src="{% static 'images/kenyan-market-enterprise.webp' %}" alt="Illustrative image of a Kenyan market enterprise" class="absolute inset-0 h-full w-full object-cover" />
+        <figcaption class="absolute bottom-4 left-4 rounded-full bg-white/90 px-3 py-1 text-xs font-medium text-navy">Illustrative image</figcaption>
+        {% endif %}
+      </figure>
+      <div class="flex flex-col justify-center p-6 sm:p-9 lg:p-10">
+        <div class="mb-4 flex flex-wrap items-center gap-2">
+          <span class="badge border-gold/30 bg-gold/15 text-navy">Featured guide</span>
+          <span class="text-sm text-muted">{{ featured_article.category.name }}</span>
+          {% if featured_article.published_at %}
+          <time class="text-sm text-muted" datetime="{{ featured_article.published_at|date:'c' }}">{{ featured_article.published_at|date:"d M Y" }}</time>
+          {% endif %}
+        </div>
+        <h2 class="font-display text-2xl font-bold leading-tight text-navy sm:text-3xl">{{ featured_article.title }}</h2>
+        <p class="mt-3 leading-relaxed text-muted">{{ featured_article.summary|truncatewords:28 }}</p>
+        <a href="{{ featured_article.get_absolute_url }}" class="btn-primary-kit btn mt-6 w-full sm:w-fit">
+          Read the featured guide
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </article>
+    {% endif %}
 
     {% if articles %}
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
       {% for article in articles %}
-      <article class="bg-white rounded-xl shadow-card overflow-hidden hover:shadow-card-hover transition-shadow group">
+      <article class="surface group flex min-w-0 flex-col overflow-hidden rounded-2xl transition-shadow hover:shadow-card-hover">
         {% if article.featured_image %}
-        <img src="{{ article.featured_image.url }}" alt="{{ article.title }}" class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />
+        <img src="{{ article.featured_image.url }}" alt="{{ article.title }}" class="h-52 w-full object-cover" loading="lazy" />
         {% else %}
-        <div class="w-full h-48 bg-gradient-to-br from-navy to-navy-700 flex items-center justify-center">
-          <svg class="w-12 h-12 text-navy-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+        <div class="flex h-52 items-center justify-center bg-gradient-to-br from-navy to-navy-700" aria-hidden="true">
+          <svg class="h-12 w-12 text-gold/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.5V20m0-13.5C10.7 5.2 8.9 4.5 7 4.5c-1.1 0-2.1.2-3 .6v13.4c.9-.4 1.9-.6 3-.6 1.9 0 3.7.7 5 2m0-13.4c1.3-1.3 3.1-2 5-2 1.1 0 2.1.2 3 .6v13.4c-.9-.4-1.9-.6-3-.6-1.9 0-3.7.7-5 2"/>
+          </svg>
         </div>
         {% endif %}
-        <div class="p-5">
-          <div class="flex items-center gap-2 mb-3">
-            <span class="badge badge-sm bg-navy/10 text-navy border-navy/20">{{ article.category.name }}</span>
-            {% if article.published_at %}<span class="text-xs text-gray-400">{{ article.published_at|date:"d M Y" }}</span>{% endif %}
+        <div class="flex flex-1 flex-col p-5 sm:p-6">
+          <div class="mb-3 flex flex-wrap items-center gap-2">
+            <span class="badge badge-sm border-navy/10 bg-navy/5 text-navy">{{ article.category.name }}</span>
+            {% if article.published_at %}
+            <time class="text-xs text-muted" datetime="{{ article.published_at|date:'c' }}">{{ article.published_at|date:"d M Y" }}</time>
+            {% endif %}
           </div>
-          <h2 class="font-bold text-navy text-base mb-2 leading-snug group-hover:text-brand-blue transition-colors">{{ article.title }}</h2>
-          <p class="text-sm text-gray-600 mb-4">{{ article.summary|truncatewords:20 }}</p>
-          <a href="{{ article.get_absolute_url }}" class="text-brand-blue text-sm font-medium hover:underline flex items-center gap-1">
-            Read Article
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+          <h2 class="font-display text-lg font-bold leading-snug text-navy transition-colors group-hover:text-brand-blue">
+            <a href="{{ article.get_absolute_url }}" class="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue">{{ article.title }}</a>
+          </h2>
+          <p class="mt-2 flex-1 text-sm leading-relaxed text-muted">{{ article.summary|truncatewords:22 }}</p>
+          <a href="{{ article.get_absolute_url }}" class="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand-blue hover:underline">
+            Read article <span aria-hidden="true">→</span>
           </a>
         </div>
       </article>
@@ -50,16 +93,26 @@
     </div>
 
     {% if is_paginated %}
-    <div class="flex justify-center gap-2 mt-10">
-      {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}" class="btn btn-sm btn-ghost">← Previous</a>{% endif %}
-      <span class="btn btn-sm btn-disabled">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
-      {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}" class="btn btn-sm btn-ghost">Next →</a>{% endif %}
-    </div>
+    <nav class="mt-10 flex flex-wrap items-center justify-center gap-2" aria-label="Resource pages">
+      {% if page_obj.has_previous %}
+      <a href="?{% if request.GET.category %}category={{ request.GET.category }}&amp;{% endif %}page={{ page_obj.previous_page_number }}" class="btn btn-sm btn-ghost">← Previous</a>
+      {% endif %}
+      <span class="btn btn-sm btn-disabled" aria-current="page">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+      {% if page_obj.has_next %}
+      <a href="?{% if request.GET.category %}category={{ request.GET.category }}&amp;{% endif %}page={{ page_obj.next_page_number }}" class="btn btn-sm btn-ghost">Next →</a>
+      {% endif %}
+    </nav>
     {% endif %}
-
-    {% else %}
-    <div class="text-center py-16 text-gray-500">
-      <p>No articles published yet. Check back soon.</p>
+    {% elif not featured_article %}
+    <div class="surface rounded-2xl px-6 py-14 text-center sm:px-10">
+      <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-navy/5 text-navy" aria-hidden="true">
+        <svg class="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M12 6.5V20m0-13.5C10.7 5.2 8.9 4.5 7 4.5c-1.1 0-2.1.2-3 .6v13.4c.9-.4 1.9-.6 3-.6 1.9 0 3.7.7 5 2m0-13.4c1.3-1.3 3.1-2 5-2 1.1 0 2.1.2 3 .6v13.4c-.9-.4-1.9-.6-3-.6-1.9 0-3.7.7-5 2"/></svg>
+      </div>
+      <h2 class="font-display text-xl font-bold text-navy">No articles in this topic yet</h2>
+      <p class="mt-2 text-sm text-muted">Explore all resources or check back soon for new guides.</p>
+      {% if request.GET.category %}
+      <a href="{% url 'blog:list' %}" class="btn-primary-kit btn btn-sm mt-5">View all articles</a>
+      {% endif %}
     </div>
     {% endif %}
   </div>

@@ -1,3 +1,43 @@
 from django.test import TestCase
+from django.urls import reverse
 
-# Create your tests here.
+from .models import FAQ, FAQCategory
+
+
+class PublicFAQPagesTests(TestCase):
+    def setUp(self):
+        self.category = FAQCategory.objects.create(name="Applications", slug="applications")
+        self.published_faq = FAQ.objects.create(
+            category=self.category,
+            question="How do I apply?",
+            answer="Start with the online application form.",
+            is_published=True,
+        )
+        FAQ.objects.create(
+            category=self.category,
+            question="Internal review process",
+            answer="This answer is not public.",
+            is_published=False,
+        )
+
+    def test_faq_page_uses_associated_accessible_answer_region(self):
+        response = self.client.get(reverse("faqs:list"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            'id="faq-search-indicator" class="htmx-indicator inline-flex items-center gap-1 text-xs text-emerald" aria-hidden="true"',
+            html=False,
+        )
+        self.assertContains(response, '<div id="faq-results" aria-live="polite">', html=False)
+        self.assertContains(response, f'id="faq-question-{self.published_faq.pk}"')
+        self.assertContains(response, f'aria-labelledby="faq-question-{self.published_faq.pk}"')
+        self.assertContains(response, "How do I apply?")
+        self.assertNotContains(response, "Internal review process")
+
+    def test_faq_search_returns_published_matches_only(self):
+        response = self.client.get(reverse("faqs:search"), {"q": "online application"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "How do I apply?")
+        self.assertNotContains(response, "Internal review process")

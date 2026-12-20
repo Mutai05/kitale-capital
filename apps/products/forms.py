@@ -51,6 +51,14 @@ class ProductForm(forms.ModelForm):
         if cleaned.get("minimum_term") and cleaned.get("maximum_term"):
             if cleaned["minimum_term"] > cleaned["maximum_term"]:
                 self.add_error("maximum_term", "Maximum term must exceed the minimum.")
+        if (
+            cleaned.get("calculator_enabled")
+            and cleaned.get("term_unit") != Product.TermUnit.MONTHS
+        ):
+            self.add_error(
+                "calculator_enabled",
+                "Online repayment estimates currently support monthly terms only.",
+            )
         rate = cleaned.get("interest_rate")
         if rate is not None and rate < Decimal("0"):
             self.add_error("interest_rate", "Interest rate cannot be negative.")
@@ -70,6 +78,12 @@ class ProductFeeForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["is_upfront"].widget.attrs["class"] = "checkbox checkbox-sm"
+
+    def clean_amount(self):
+        amount = self.cleaned_data["amount"]
+        if amount < Decimal("0"):
+            raise forms.ValidationError("Fee amount cannot be negative.")
+        return amount
 
 
 class ProductRequirementForm(forms.ModelForm):
