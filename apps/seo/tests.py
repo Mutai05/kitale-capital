@@ -1,8 +1,10 @@
 from django.test import TestCase
 from django.test import RequestFactory
+from django.urls import reverse
 
 from apps.seo.middleware import RedirectMiddleware
 from apps.seo.models import Redirect
+from apps.seo.sitemaps import StaticViewSitemap
 
 
 class RedirectMiddlewareTests(TestCase):
@@ -26,3 +28,19 @@ class RedirectMiddlewareTests(TestCase):
 
         self.redirect.refresh_from_db()
         self.assertEqual(self.redirect.hits, 3)
+
+
+class PublicSitemapTests(TestCase):
+    def test_sitemap_excludes_application_entry_and_includes_public_information_pages(self):
+        urls = StaticViewSitemap().items()
+
+        self.assertIn("core:about", urls)
+        self.assertIn("core:how_to_apply", urls)
+        self.assertNotIn("applications:start", urls)
+
+    def test_sitemap_is_rendered(self):
+        response = self.client.get(reverse("django.contrib.sitemaps.views.sitemap"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "<urlset")
+        self.assertNotContains(response, "/apply/")

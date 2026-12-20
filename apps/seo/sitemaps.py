@@ -4,7 +4,6 @@ seo/sitemaps.py — XML sitemap definitions for the public website.
 
 from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
-from django.utils import timezone
 
 from apps.products.models import Product
 from apps.branches.models import Branch
@@ -21,6 +20,9 @@ class StaticViewSitemap(Sitemap):
     def items(self):
         return [
             "core:home",
+            "core:about",
+            "core:csr",
+            "core:how_to_apply",
             "products:list",
             "calculators:calculator",
             "branches:list",
@@ -28,15 +30,10 @@ class StaticViewSitemap(Sitemap):
             "support:support",
             "faqs:list",
             "blog:list",
-            "applications:start",
         ]
 
     def location(self, item):
         return reverse(item)
-
-    def lastmod(self, item):
-        return timezone.now()
-
 
 class ProductSitemap(Sitemap):
     priority = 0.9

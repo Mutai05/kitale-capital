@@ -26,7 +26,12 @@ class ProductListView(ListView):
                 | Q(target_customer=Product.CustomerType.ALL)
             )
         if q:
-            qs = qs.filter(name__icontains=q)
+            qs = qs.filter(
+                Q(name__icontains=q)
+                | Q(short_description__icontains=q)
+                | Q(description__icontains=q)
+                | Q(category__name__icontains=q)
+            )
         return qs.order_by("display_order", "name")
 
     def get_context_data(self, **kwargs):

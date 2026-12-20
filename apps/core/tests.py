@@ -97,13 +97,21 @@ class WizardDocumentCleanupTests(TestCase):
 
 
 class PublicInformationPageTests(TestCase):
+    def test_mobile_navigation_has_a_no_javascript_fallback(self):
+        response = self.client.get(reverse("core:home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "<noscript>")
+        self.assertContains(response, 'aria-label="Primary navigation"')
+        self.assertContains(response, reverse("applications:start"))
+
     def test_homepage_metadata_uses_path_canonical_and_social_fallbacks(self):
         response = self.client.get(reverse("core:home"), {"utm_source": "campaign"})
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(
             response,
-            '<link rel="canonical" href="http://testserver/" />',
+            '<link rel="canonical" href="http://localhost:8000/" />',
             html=True,
         )
         self.assertContains(
@@ -118,7 +126,22 @@ class PublicInformationPageTests(TestCase):
         )
         self.assertContains(
             response,
-            "http://testserver/static/images/kenyan-finance-advisory.webp",
+            "http://localhost:8000/static/images/kenyan-finance-advisory.webp",
+        )
+
+    def test_canonical_metadata_uses_configured_site_url_not_request_host(self):
+        with self.settings(SITE_URL="https://www.kitalecapital.co.ke/"):
+            response = self.client.get(reverse("core:home"), HTTP_HOST="testserver")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            '<link rel="canonical" href="https://www.kitalecapital.co.ke/" />',
+            html=True,
+        )
+        self.assertContains(
+            response,
+            "https://www.kitalecapital.co.ke/static/images/kenyan-finance-advisory.webp",
         )
 
     def test_homepage_describes_calculator_as_a_link_to_an_estimate(self):

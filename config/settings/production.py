@@ -8,6 +8,7 @@ from .base import *  # noqa: F401, F403
 DEBUG = False
 
 ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "kitalecapital.co.ke").split(",")
+SITE_URL = (os.environ.get("SITE_URL") or "https://kitalecapital.co.ke").rstrip("/")
 
 # ─── Database (MySQL in production) ──────────────────────────────────────────
 

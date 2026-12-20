@@ -2,11 +2,11 @@
 
 **Audit date:** 20 December 2026
 **Scope:** Public website, customer-facing journeys, public content and shared public navigation/footer.
-**Implementation:** P0 fixes in this audit have been implemented and focused regression tests pass. CMS and staff-dashboards are out of scope except where their content feeds the public site.
+**Implementation:** Core journey and calculator fixes are implemented. Responsive, accessibility, SEO and performance work has been expanded; operational review still remains. CMS and staff-dashboards are out of scope except where their content feeds the public site.
 
 ## Executive assessment
 
-The public site has a coherent Kenyan financial-services identity, working core routes, product data, a multi-step application journey, support channels, local imagery and responsive templates. Recent work has improved its warm palette and introduced reduced-motion-aware movement. The main weakness is now less about missing visual polish and more about uneven journey completeness: some high-value interactions do not work without JavaScript, the product catalogue does not expose all available filters, and some accessible form/navigation behavior is incomplete.
+The public site has a coherent Kenyan financial-services identity, working core routes, product data, a multi-step application journey, support channels, local imagery and responsive templates. Recent work has improved its warm palette and introduced reduced-motion-aware movement. The main remaining weakness is acceptance and operational readiness: product discovery is still limited by the approved taxonomy, accessible behavior has not had a route-wide assistive-technology review, and production performance/editorial checks need owners.
 
 Prioritize trust and task completion over adding more decorative effects. A customer should be able to understand product fit and costs, find credible assistance, complete an enquiry with a mobile keyboard, and recover from an error without losing progress. Keep visual animation subtle, never make essential information depend on it, and respect reduced-motion preferences.
 
@@ -29,15 +29,15 @@ Prioritize trust and task completion over adding more decorative effects. A cust
 
 ### P1 — Accessibility and responsive quality
 
-1. **Every form needs an error-summary and field-error pass.** Contact has been corrected; repeat the same review for calculator, newsletter, FAQs search, application steps and complaint/support forms. Invalid submission should preserve entered values and link errors to their fields.
+1. **Every form needs a final error-summary and field-error acceptance pass.** Contact, support, complaint and application steps now expose server errors through summaries and field associations; calculator results are announced and preserve entered values; newsletter and FAQ search have standard submission paths. Confirm this behavior with keyboard and screen-reader testing on every route.
 2. **Focus and motion need page-wide verification.** The public shell uses IntersectionObserver reveals and subtle hover transitions. Content remains visible without JavaScript and reduced-motion disables effects; validate with keyboard, zoom, forced colors and reduced-motion rather than assuming CSS compliance.
 3. **Images need performance-aware delivery.** Above-the-fold imagery should not be lazy-loaded; below-the-fold imagery should be lazy-loaded, dimensions reserved to prevent layout shift, and alt behavior should distinguish informative from decorative imagery. The product-catalogue hero now has high fetch priority; audit all public routes.
 4. **Responsive acceptance must include intermediate widths and long content.** Recheck 320, 375, 768, 1024, 1279, 1280, 1440 and 1920 CSS pixels; test long product names, branch addresses, email addresses, validation messages, large text and a mobile keyboard.
 
 ### P2 — Search visibility, discoverability and operations
 
-1. **Metadata coverage is improved but not yet universal.** The shared shell now emits canonical, Open Graph and Twitter metadata; homepage, product, article and CMS-managed page detail use route-aware titles/descriptions and image defaults. Remaining public routes use the site defaults and should receive explicit metadata where useful; verify canonical host and sitemap behavior in production.
-2. **Search and taxonomy can improve product discovery.** Search currently covers name only. Consider searchable summary/category text, customer-goal filters, and sorting only after the product taxonomy and ranking rules are approved. Preserve the current server-rendered GET behavior and pagination.
+1. **Metadata coverage is broad; production verification remains.** The shared shell emits canonical, Open Graph and Twitter metadata from configured `SITE_URL`; core public listings/details have route-specific fields, and application/confirmation flows are excluded from indexing. Verify the canonical host, social images and sitemap against production.
+2. **Search and taxonomy can further improve product discovery.** Product search now matches names, descriptions and categories. Customer-goal filters and sorting should follow an approved taxonomy and ranking policy. Preserve the server-rendered GET behavior and pagination.
 3. **Performance and asset monitoring need a repeatable baseline.** Record production-like LCP/CLS/INP, page weight, image dimensions, cache behavior and third-party script cost. Current external Alpine, HTMX and font loading should have a documented reliability/hosting strategy.
 4. **Public content inventory should have owners.** Review policy pages, rates/fees, branch hours, support contacts, campaign expiry, image rights/labels, SEO metadata, and page update dates in CMS publishing acceptance.
 
@@ -65,9 +65,9 @@ Prioritize trust and task completion over adding more decorative effects. A cust
 
 ### P2 — Accessibility and responsive acceptance
 
-- Complete keyboard-only and screen-reader review for navigation, search/filter forms, accordions, validation, HTMX results and application progression.
+- Complete keyboard-only and screen-reader review for navigation, search/filter forms, accordions, validation, HTMX results and application progression; automated checks are not a WCAG conformance audit.
 - Verify WCAG 2.2 AA contrast, semantic heading sequence, labels, accessible names, error announcements, focus visibility, 200% zoom, reduced motion and forced colors.
-- Test all key routes at the widths listed above, including narrow-screen content extremes and no-JavaScript behavior.
+- Test all key routes at the widths listed above, including narrow-screen content extremes, 200% zoom and no-JavaScript behavior.
 - Verify decorative/meaningful image alt text, reserved media dimensions, loading priority and visible illustrative-image captions.
 
 **Exit:** no known critical accessibility blockers, no unintended overflow, and an auditable route-by-route test record.
@@ -76,7 +76,7 @@ Prioritize trust and task completion over adding more decorative effects. A cust
 
 - Extend the shared metadata contract to remaining high-value public routes and verify canonical URLs against the production host.
 - Review sitemap/robots behavior, internal linking, duplicate URLs and pagination indexing.
-- Establish real-device performance baseline and optimize assets/scripts based on measured results.
+- Establish real-device LCP/CLS/INP and page-weight baselines, then optimize assets/scripts based on measured results.
 - Add CMS pre-publication checks for claims, links, metadata, image labels/rights, dates and mobile preview.
 
 **Exit:** metadata is complete and unique where appropriate, page performance targets are measured, and editors have a repeatable quality gate.
@@ -91,9 +91,9 @@ Prioritize trust and task completion over adding more decorative effects. A cust
 - Mobile navigation manages initial/return focus, traps keyboard Tab within the open panel, and closes on Escape.
 - Contact form restores native constraints, identifies required fields, shows non-field errors, and supports mobile autofill/input keyboards.
 - Homepage calculator copy now accurately describes a link to the full repayment calculator instead of suggesting an inline calculator.
-- Removed unused homepage database fetches for banners and testimonials that were not rendered.
+- Active homepage banners and consent-confirmed featured testimonials are rendered; maintain editorial ownership, proof and consent records.
 - Motion effects for public buttons and product imagery are scoped to the public site, avoiding unintended changes in staff workspaces.
-- Focused contact, newsletter and product regression suites previously passed (20 tests); the full Django suite now passes (135 tests) after the final polish tranche.
+- The full Django suite passed with 144 tests in the final polish validation.
 
 ## P1 continuation implemented
 
@@ -108,18 +108,23 @@ Prioritize trust and task completion over adding more decorative effects. A cust
 
 ## Deferred recommendations
 
-- The catalog currently searches product name only; adding category/description search should be guided by a content taxonomy and tested query plan.
+- Customer-goal filters and product sorting need an approved taxonomy and ranking policy.
 - Production editorial governance for banner claims, testimonial consent, approved rates/fees and image rights remains an operational responsibility.
-- Route-specific canonical/social metadata for the remaining static public routes still needs review, as does production-domain validation of the generated canonical URLs.
+- Production verification of `SITE_URL`, canonical URLs, sitemap and social previews remains required.
 - Confirm privacy, terms, cookie and credit-disclosure CMS pages are published before launch; do not replace absent legal copy with invented policy text.
-- Full accessibility, real-device, no-JavaScript, performance and metadata acceptance remain outstanding.
+- Formal WCAG review, real-device performance measurement and route-wide acceptance at 200% zoom remain outstanding.
 
 ## Final polish tranche
 
-- Added canonical, Open Graph and Twitter metadata with route-path canonicals that omit tracking/query parameters.
-- Wired configured SEO titles/descriptions into home, product catalogue/details, resource catalogue/articles, calculator, branches, contact and CMS-managed pages; added safe site defaults and a shared social-image fallback.
+- Added canonical, Open Graph and Twitter metadata with configured canonical origin and route-path canonicals that omit tracking/query parameters.
+- Wired configured SEO titles/descriptions into home, product catalogue/details, resource catalogue/articles, calculator, branches, contact, support, FAQs, campaigns and CMS-managed pages; added safe site defaults and a shared social-image fallback.
+- Product search now covers product name, short/full description and category; FAQ search also has a standard GET fallback.
+- Added no-JavaScript primary mobile navigation and accessible error summaries/field associations for support, complaints and application steps. HTMX is deferred to avoid blocking document parsing.
+- Sitemap excludes application entry and avoids a false per-request last-modified timestamp; application, success and unsubscribe flows have noindex metadata.
 - Added forced-colors focus outlines while preserving reduced-motion behavior.
-- Added regression tests for product, article and CMS page SEO output. The full Django suite passes (135 tests), and the homepage was checked at 320, 375, 768, 1024, 1279, 1280, 1440 and 1920 CSS pixels with no overflowing elements.
-- Smoke-checked primary public routes in a migrated, content-free preview database; policy pages remain dependent on published CMS content and require production verification.
+- Regression tests cover product/article/page metadata, configured canonical host, product search, FAQ fallback, sitemap omissions, no-JavaScript nav and invalid-form associations.
+- Sixteen primary public routes were checked at 320, 375, 768, 1024, 1279, 1280, 1440 and 1920 CSS pixels (128 route/viewport cases); none produced document-level horizontal scrolling.
+- Mobile navigation focus, Tab wrap, Escape and focus return passed manual in-browser checks. With JavaScript disabled, seven public routes returned successfully; the mobile navigation fallback, FAQ disclosure/search and newsletter POST were exercised.
+- Primary public routes were smoke-checked in a migrated, seeded preview database; privacy, terms, cookie and credit-disclosure returned 404 because those published CMS records were not present in the preview and still require production verification.
 
-Manual screen-reader/real-device acceptance, route-wide no-JavaScript checks, and production performance measurement are not represented by the automated test suite and remain to be completed before claiming formal WCAG conformance or a production performance target.
+Manual screen-reader/real-device acceptance, route-wide no-JavaScript checks, 200% zoom review, and production performance measurement are not represented by the automated test suite and remain before claiming formal WCAG conformance or a production performance target.

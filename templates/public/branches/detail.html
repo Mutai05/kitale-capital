@@ -2,6 +2,10 @@
 {% load static %}
 
 {% block title %}{{ branch.name }}{% endblock %}
+{% block meta_description %}Find contact information, directions and customer support at the {{ branch.name }} branch in {{ branch.town }}, {{ branch.county }}.{% endblock %}
+{% block social_meta %}
+{% include "components/seo_meta.html" with seo_title=branch.name|add:" | Kitale Capital" seo_description="Find contact information and customer support at this Kitale Capital branch." %}
+{% endblock %}
 
 {% block content %}
 

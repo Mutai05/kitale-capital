@@ -154,7 +154,7 @@ class PublicProductSeoTests(TestCase):
         )
         self.assertContains(
             response,
-            f'<link rel="canonical" href="http://testserver{product.get_absolute_url()}" />',
+            f'<link rel="canonical" href="http://localhost:8000{product.get_absolute_url()}" />',
             html=True,
         )
         self.assertContains(response, '<meta property="og:type" content="product" />', html=True)
@@ -164,6 +164,23 @@ class PublicProductSeoTests(TestCase):
             html=True,
         )
         self.assertNotContains(response, "utm_source")
+
+    def test_product_search_matches_description_and_category(self):
+        category = ProductCategory.objects.create(name="Agriculture Finance")
+        Product.objects.create(
+            name="Seasonal Plan",
+            code="SEO-AGRI",
+            category=category,
+            short_description="Flexible funding.",
+            description="Finance for crop inputs and harvest costs.",
+            status=Product.Status.PUBLISHED,
+        )
+
+        by_description = self.client.get(reverse("products:list"), {"q": "crop inputs"})
+        by_category = self.client.get(reverse("products:list"), {"q": "Agriculture"})
+
+        self.assertContains(by_description, "Seasonal Plan")
+        self.assertContains(by_category, "Seasonal Plan")
 
 
 class ProductPricingConfigurationTests(TestCase):

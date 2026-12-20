@@ -47,6 +47,7 @@ In cPanel → Python App → Environment Variables (or `.env.production`):
 ```
 DJANGO_SECRET_KEY=<strong unique key>
 DJANGO_ALLOWED_HOSTS=kitalecapital.co.ke,www.kitalecapital.co.ke
+SITE_URL=https://kitalecapital.co.ke
 DB_NAME=<mysql database name>
 DB_USER=<mysql user>
 DB_PASSWORD=<mysql password>

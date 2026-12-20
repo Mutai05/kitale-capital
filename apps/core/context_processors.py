@@ -6,6 +6,7 @@ Navigation items are database-driven when a NavigationMenu exists and fall
 back to sensible defaults so the site never loses its header.
 """
 
+from django.conf import settings
 from django.db.models import Prefetch
 
 from .models import NavigationItem, NavigationMenu, SiteSettings
@@ -36,7 +37,10 @@ DEFAULT_FOOTER_NAV = [
 
 def site_settings(request):
     """Make SiteSettings available in all templates as `site`."""
-    return {"site": SiteSettings.get()}
+    return {
+        "site": SiteSettings.get(),
+        "canonical_base_url": settings.SITE_URL.rstrip("/"),
+    }
 
 
 def _homepage_sections():

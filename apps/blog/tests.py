@@ -99,6 +99,6 @@ class PublicArticleViewsTests(TestCase):
         )
         self.assertContains(
             response,
-            f'<link rel="canonical" href="http://testserver{reverse("blog:detail", kwargs={"slug": self.featured_article.slug})}" />',
+            f'<link rel="canonical" href="http://localhost:8000{reverse("blog:detail", kwargs={"slug": self.featured_article.slug})}" />',
             html=True,
         )

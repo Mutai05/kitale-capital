@@ -28,7 +28,7 @@ class PublicPageMetadataTests(TestCase):
         )
         self.assertContains(
             response,
-            f'<link rel="canonical" href="http://testserver{reverse("pages:detail", kwargs={"slug": page.slug})}" />',
+            f'<link rel="canonical" href="http://localhost:8000{reverse("pages:detail", kwargs={"slug": page.slug})}" />',
             html=True,
         )
         self.assertContains(response, "Responsible Finance | Kitale Capital")
