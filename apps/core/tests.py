@@ -11,6 +11,7 @@ from datetime import timedelta
 from apps.applications.models import LoanApplication
 from apps.customers.models import Customer
 from apps.marketing.models import Banner, Testimonial
+from apps.pages.models import Page
 from apps.products.models import Product, ProductCategory
 from apps.support.models import SupportTicket
 from apps.contact.models import ContactEnquiry
@@ -174,6 +175,42 @@ class PublicInformationPageTests(TestCase):
         self.assertContains(response, "financial advisory conversation in Kenya")
         self.assertContains(response, "Our vision, mission and values")
         self.assertContains(response, 'class="about-statement-card')
+        self.assertContains(response, "Explore, understand, then decide.")
+        self.assertContains(response, reverse("calculators:calculator"))
+        self.assertContains(response, reverse("support:support"))
+
+    def test_about_page_pairs_published_story_with_practical_routes(self):
+        Page.objects.create(
+            title="About Kitale Capital",
+            slug="about",
+            introduction="Learn how to explore our published information.",
+            content="Our company story, reviewed and approved for publication.",
+            status=Page.Status.PUBLISHED,
+        )
+
+        response = self.client.get(reverse("core:about"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Our story")
+        self.assertContains(response, "Our company story, reviewed and approved for publication.")
+        self.assertContains(response, "Explore, understand, then decide.")
+        self.assertContains(response, reverse("products:list"))
+        self.assertContains(response, reverse("calculators:calculator"))
+        self.assertContains(response, reverse("support:support"))
+
+    def test_about_page_has_a_recovery_state_when_published_story_is_empty(self):
+        Page.objects.create(
+            title="About Kitale Capital",
+            slug="about",
+            status=Page.Status.PUBLISHED,
+        )
+
+        response = self.client.get(reverse("core:about"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "A little more about how we work")
+        self.assertContains(response, reverse("contact:contact"))
+        self.assertContains(response, "Explore, understand, then decide.")
 
     def test_corporate_responsibility_page_renders_focus_areas(self):
         response = self.client.get(reverse("core:csr"))
@@ -203,6 +240,12 @@ class HomepageCmsPublishingTests(TestCase):
             category=category,
             short_description="Financing information for businesses.",
             description="Review the product details and requirements.",
+            minimum_amount=D("10000"),
+            maximum_amount=D("50000"),
+            minimum_term=3,
+            maximum_term=9,
+            term_unit=Product.TermUnit.MONTHS,
+            interest_type=Product.InterestType.REDUCING,
             status=Product.Status.PUBLISHED,
         )
 
@@ -210,6 +253,12 @@ class HomepageCmsPublishingTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, product.name)
+        self.assertContains(response, "Explore a published option")
+        self.assertContains(response, "Review product details")
+        self.assertContains(response, "KES 10,000 – 50,000")
+        self.assertContains(response, "3-9 months")
+        self.assertContains(response, "Reducing Balance")
+        self.assertContains(response, "Review each product’s full terms, fees and requirements")
         self.assertContains(response, f"?category={category.slug}")
         self.assertNotContains(response, "Find the right information before you take your next step.")
 
@@ -273,6 +322,21 @@ class HomepageCmsPublishingTests(TestCase):
 
 
 class PublicNavigationTests(TestCase):
+    def test_default_navigation_groups_routes_and_omits_unpublished_legal_links(self):
+        response = self.client.get(reverse("core:home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            [item["label"] for item in response.context["nav_items"]],
+            ["Home", "About", "Financing", "Resources", "Branches", "Support"],
+        )
+        self.assertEqual(
+            [child["url"] for child in response.context["nav_items"][2]["children"]],
+            ["/loans/", "/loan-calculator/", "/how-to-apply/"],
+        )
+        self.assertNotContains(response, 'href="/privacy-policy/"')
+        self.assertNotContains(response, 'href="/terms-and-conditions/"')
+
     def test_navigation_prefetches_children_without_per_item_queries(self):
         menu = NavigationMenu.objects.create(
             name="Main",

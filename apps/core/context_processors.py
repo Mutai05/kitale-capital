@@ -13,25 +13,51 @@ from .models import NavigationItem, NavigationMenu, SiteSettings
 
 DEFAULT_MAIN_NAV = [
     {"label": "Home", "url": "/"},
-    {"label": "About Us", "url": "/about/"},
-    {"label": "Loan Products", "url": "/loans/", "dropdown": True},
-    {"label": "Calculator", "url": "/loan-calculator/"},
+    {
+        "label": "About",
+        "url": "/about/",
+        "children": [
+            {"label": "Our story", "url": "/about/"},
+            {"label": "Corporate responsibility", "url": "/corporate-responsibility/"},
+        ],
+    },
+    {
+        "label": "Financing",
+        "url": "/loans/",
+        "children": [
+            {"label": "Loan products", "url": "/loans/"},
+            {"label": "Repayment calculator", "url": "/loan-calculator/"},
+            {"label": "How to apply", "url": "/how-to-apply/"},
+        ],
+    },
+    {
+        "label": "Resources",
+        "url": "/resources/",
+        "children": [
+            {"label": "Financial guides", "url": "/resources/"},
+            {"label": "Frequently asked questions", "url": "/faqs/"},
+            {"label": "Current campaigns", "url": "/campaigns/"},
+        ],
+    },
     {"label": "Branches", "url": "/branches/"},
-    {"label": "Resources", "url": "/resources/"},
-    {"label": "Campaigns", "url": "/campaigns/"},
-    {"label": "Contact Us", "url": "/contact/"},
+    {
+        "label": "Support",
+        "url": "/support/",
+        "children": [
+            {"label": "Customer support", "url": "/support/"},
+            {"label": "Contact us", "url": "/contact/"},
+            {"label": "Formal complaint", "url": "/support/complaint/"},
+        ],
+    },
 ]
 
 DEFAULT_FOOTER_NAV = [
-    {"label": "About Us", "url": "/about/"},
     {"label": "Loan Products", "url": "/loans/"},
+    {"label": "Repayment Calculator", "url": "/loan-calculator/"},
     {"label": "Branches", "url": "/branches/"},
+    {"label": "Financial Resources", "url": "/resources/"},
     {"label": "FAQs", "url": "/faqs/"},
     {"label": "Campaigns", "url": "/campaigns/"},
-    {"label": "Formal Complaints", "url": "/support/complaint/"},
-    {"label": "Contact Us", "url": "/contact/"},
-    {"label": "Privacy Policy", "url": "/privacy-policy/"},
-    {"label": "Terms & Conditions", "url": "/terms-and-conditions/"},
 ]
 
 
@@ -40,6 +66,7 @@ def site_settings(request):
     return {
         "site": SiteSettings.get(),
         "canonical_base_url": settings.SITE_URL.rstrip("/"),
+        "development_preview": settings.DEBUG,
     }
 
 
@@ -141,7 +168,13 @@ def navigation(request):
 
 
 def _product_categories():
-    from apps.products.models import ProductCategory
+    from apps.products.models import Product, ProductCategory
     return list(
-        ProductCategory.objects.filter(is_active=True).order_by("display_order").values("name", "slug")
+        ProductCategory.objects.filter(
+            is_active=True,
+            products__status=Product.Status.PUBLISHED,
+        )
+        .distinct()
+        .order_by("display_order", "name")
+        .values("name", "slug")
     )

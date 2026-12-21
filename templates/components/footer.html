@@ -1,7 +1,7 @@
 {% load static %}
 <footer class="site-footer mt-auto" :inert="mobileOpen">
   <div class="container-site py-10 sm:py-14">
-    <div class="site-footer-card p-5 sm:p-8 lg:p-10">
+    <div class="site-footer-card">
     <div class="grid min-w-0 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-x-8 gap-y-10">
 
       <!-- Brand -->
@@ -62,10 +62,9 @@
       <div class="min-w-0">
         <h3 class="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Company</h3>
         <ul class="space-y-2 text-sm">
+          <li><a href="/about/" class="text-navy-200 hover:text-gold transition-colors">About Us</a></li>
           <li><a href="/how-to-apply/" class="text-navy-200 hover:text-gold transition-colors">How to Apply</a></li>
           <li><a href="/corporate-responsibility/" class="text-navy-200 hover:text-gold transition-colors">CSR</a></li>
-          <li><a href="{% url 'calculators:calculator' %}" class="text-navy-200 hover:text-gold transition-colors">Loan Calculator</a></li>
-          <li><a href="{% url 'support:support' %}" class="text-navy-200 hover:text-gold transition-colors">Customer Support</a></li>
         </ul>
       </div>
 
@@ -75,6 +74,7 @@
         <ul class="space-y-2 text-sm mb-5">
           <li><a href="{% url 'contact:contact' %}" class="text-navy-200 hover:text-gold transition-colors">Contact Us</a></li>
           <li><a href="{% url 'support:support' %}" class="text-navy-200 hover:text-gold transition-colors">Customer Support</a></li>
+          <li><a href="{% url 'support:complaint' %}" class="text-navy-200 hover:text-gold transition-colors">Formal Complaint</a></li>
           {% if site.support_phone %}
           <li><a href="tel:{{ site.support_phone }}" class="text-navy-200 hover:text-gold transition-colors">{{ site.support_phone }}</a></li>
           {% endif %}
@@ -88,13 +88,17 @@
           <li class="break-words"><a href="mailto:{{ site.support_email }}" class="text-navy-200 hover:text-gold transition-colors break-all">{{ site.support_email }}</a></li>
           {% endif %}
         </ul>
+        {% if footer_secondary_items %}
         <h3 class="font-semibold text-white mb-3 text-sm uppercase tracking-wider">Legal</h3>
         <ul class="space-y-2 text-sm">
-          <li><a href="/privacy-policy/" class="text-navy-200 hover:text-gold transition-colors">Privacy Policy</a></li>
-          <li><a href="/terms-and-conditions/" class="text-navy-200 hover:text-gold transition-colors">Terms & Conditions</a></li>
-          <li><a href="/cookie-policy/" class="text-navy-200 hover:text-gold transition-colors">Cookie Policy</a></li>
-          <li><a href="/credit-disclosure/" class="text-navy-200 hover:text-gold transition-colors">Credit Disclosure</a></li>
+          {% for item in footer_secondary_items %}
+          <li><a href="{{ item.url }}" class="text-navy-200 hover:text-gold transition-colors"
+                 {% if item.open_in_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.label }}</a></li>
+          {% endfor %}
         </ul>
+        {% elif development_preview %}
+        <p class="text-xs leading-relaxed text-navy-300">Legal pages are intentionally omitted from this preview until approved copy is available.</p>
+        {% endif %}
       </div>
     </div>
     </div>
