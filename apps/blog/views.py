@@ -21,7 +21,10 @@ class ArticleListView(ListView):
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx["categories"] = ArticleCategory.objects.filter(is_active=True).order_by("display_order")
+        ctx["categories"] = ArticleCategory.objects.filter(
+            is_active=True,
+            articles__status=Article.Status.PUBLISHED,
+        ).distinct().order_by("display_order")
         ctx["featured_article"] = self.featured_article
         return ctx
 

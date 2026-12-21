@@ -77,6 +77,27 @@ class PublicArticleViewsTests(TestCase):
         self.assertEqual(detail.status_code, 404)
         self.assertNotContains(listing, draft.title)
 
+    def test_categories_without_published_articles_are_hidden_from_public_filters(self):
+        draft_category = ArticleCategory.objects.create(
+            name="LOCAL DEMO — Draft Preview",
+            slug="local-preview",
+            is_active=True,
+        )
+        Article.objects.create(
+            title="Draft-only editorial placeholder",
+            slug="draft-only-editorial-placeholder",
+            category=draft_category,
+            summary="Not public.",
+            content="This is still a draft.",
+            status=Article.Status.DRAFT,
+        )
+
+        response = self.client.get(reverse("blog:list"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn(draft_category, response.context["categories"])
+        self.assertNotContains(response, draft_category.name)
+
     def test_article_metadata_uses_seo_fields_and_canonical_path(self):
         self.featured_article.meta_title = "Business Growth Guide"
         self.featured_article.meta_description = "Plan financing and cash flow for sustainable business growth."
