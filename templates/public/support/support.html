@@ -8,18 +8,27 @@
 {% endblock %}
 
 {% block content %}
-<section class="public-hero py-12 md:py-16">
-  <img src="{% static 'images/kenyan-market-enterprise.webp' %}" alt="" aria-hidden="true"
-       class="pointer-events-none absolute inset-y-0 right-0 h-full w-1/2 object-cover object-center opacity-15 mix-blend-multiply [mask-image:linear-gradient(to_right,transparent,black_48%)]" />
-  <div class="container-site relative z-10">
-    <p class="eyebrow mb-3 text-emerald-800">Here when you need us</p>
-    <h1 class="mb-3 font-display text-4xl font-extrabold text-navy md:text-5xl">Customer Support</h1>
-    <p class="max-w-2xl text-lg leading-relaxed text-body">Tell us what you need help with. Our team will review your request and follow up using the contact details you provide.</p>
+<section class="home-hero-section py-5 sm:py-8 lg:py-10">
+  <div class="container-site">
+    <div class="home-hero-panel grid items-center gap-7 p-5 sm:p-9 lg:grid-cols-[1fr_0.85fr] lg:gap-12 lg:p-12">
+      <div>
+        <p class="eyebrow mb-3 text-emerald">Here when you need us</p>
+        <h1 class="mb-3 font-display text-4xl font-extrabold text-navy md:text-5xl">Customer Support</h1>
+        <p class="max-w-2xl text-base leading-relaxed text-body sm:text-lg">Tell us what you need help with. Our team will review your request and follow up using the contact details you provide.</p>
+        <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+          <a href="#support-request" class="btn-primary-kit btn min-h-11">Send a support request</a>
+          <a href="{% url 'support:complaint' %}" class="btn-secondary-kit btn min-h-11">Make a formal complaint</a>
+        </div>
+      </div>
+      <figure class="overflow-hidden rounded-3xl border-[5px] border-white shadow-shell-lg">
+        <img src="{% static 'images/kenyan-market-enterprise.webp' %}" alt="" class="aspect-[16/9] w-full object-cover" fetchpriority="high" decoding="async" />
+        <figcaption class="bg-white px-4 py-3 text-xs font-medium text-muted">Illustrative photography</figcaption>
+      </figure>
+    </div>
   </div>
-  <span class="absolute bottom-3 right-4 z-10 rounded-full bg-white/80 px-3 py-1 text-[10px] font-semibold text-muted">Illustrative image</span>
 </section>
 
-<section class="section bg-canvas">
+<section id="support-request" class="section scroll-mt-24 bg-canvas">
   <div class="container-site">
     <div class="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-8">
 

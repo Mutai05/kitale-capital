@@ -11,8 +11,9 @@
 {% endblock %}
 
 {% block content %}
-<section class="public-hero py-10 sm:py-14">
+<section class="home-hero-section py-5 sm:py-8 lg:py-10">
   <div class="container-site">
+    <div class="home-hero-panel p-5 sm:p-9 lg:p-12">
     <nav class="mb-8" aria-label="Breadcrumb">
       <ol class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
         <li><a href="{% url 'core:home' %}" class="rounded-sm hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700">Home</a></li>
@@ -36,6 +37,7 @@
       {% if author_name %}<p class="mt-5 text-sm text-muted">By {{ author_name }}</p>{% endif %}
       {% endwith %}
       {% endif %}
+    </div>
     </div>
   </div>
 </section>

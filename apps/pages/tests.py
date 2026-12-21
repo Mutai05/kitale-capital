@@ -20,6 +20,7 @@ class PublicPageMetadataTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "home-hero-panel")
         self.assertContains(response, "<title>Responsible Finance | Kitale Capital</title>", html=True)
         self.assertContains(
             response,
@@ -32,3 +33,16 @@ class PublicPageMetadataTests(TestCase):
             html=True,
         )
         self.assertContains(response, "Responsible Finance | Kitale Capital")
+
+    def test_published_page_without_body_shows_contact_recovery(self):
+        page = Page.objects.create(
+            title="Privacy Policy",
+            slug="privacy-policy",
+            status=Page.Status.PUBLISHED,
+        )
+
+        response = self.client.get(reverse("pages:detail", kwargs={"slug": page.slug}))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "There is no additional information here yet")
+        self.assertContains(response, reverse("contact:contact"))

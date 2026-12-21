@@ -9,11 +9,14 @@
 
 {% block content %}
 
-<section class="public-hero py-14 md:py-18">
-  <div class="container-site relative z-10">
-    <p class="eyebrow mb-3 text-emerald-800">Help centre</p>
-    <h1 class="mb-3 font-display text-4xl font-extrabold text-navy md:text-5xl">Frequently asked questions</h1>
-    <p class="max-w-2xl text-lg leading-relaxed text-body">Find clear answers about financing products, applications, repayments, and customer support.</p>
+<section class="home-hero-section py-5 sm:py-8 lg:py-10">
+  <div class="container-site">
+    <div class="home-hero-panel p-5 sm:p-9 lg:p-12">
+      <p class="eyebrow mb-3 text-emerald">Help centre</p>
+      <h1 class="mb-3 font-display text-4xl font-extrabold text-navy md:text-5xl">Frequently asked questions</h1>
+      <p class="max-w-2xl text-base leading-relaxed text-body sm:text-lg">Find clear answers about financing products, applications, repayments, and customer support.</p>
+      <a href="{% url 'contact:contact' %}" class="btn-secondary-kit btn mt-6 min-h-11">Ask our team <span aria-hidden="true">→</span></a>
+    </div>
   </div>
 </section>
 
@@ -51,6 +54,7 @@
 
     <!-- Results (HTMX replaces this div on search) -->
     <div id="faq-results" aria-live="polite">
+      {% if faq_count %}
       {% for category in categories %}
       {% if category.faqs.all %}
       <section class="mb-8">
@@ -77,9 +81,17 @@
         </div>
       </section>
       {% endif %}
-      {% empty %}
-      <p class="surface rounded-2xl py-10 text-center text-sm text-muted">No FAQs are available yet.</p>
       {% endfor %}
+      {% else %}
+      <div class="surface rounded-2xl px-5 py-10 text-center text-muted shadow-card">
+        <h2 class="font-display text-lg font-bold text-navy">{% if query %}No answers match your search{% else %}No FAQs are available yet{% endif %}</h2>
+        <p class="mt-2 text-sm">{% if query %}Try another phrase or browse all questions.{% else %}Contact our team if you need help finding information.{% endif %}</p>
+        <div class="mt-4 flex flex-wrap justify-center gap-2">
+          {% if query %}<a href="{% url 'faqs:list' %}" class="btn-secondary-kit btn btn-sm">Clear search</a>{% endif %}
+          <a href="{% url 'contact:contact' %}" class="btn-primary-kit btn btn-sm">Contact our team</a>
+        </div>
+      </div>
+      {% endif %}
     </div>
 
     <!-- Still have questions CTA -->

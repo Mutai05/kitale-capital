@@ -23,10 +23,18 @@ class HomepageView(TemplateView):
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx["featured_products"] = Product.objects.filter(
+        featured_products = Product.objects.filter(
             status=Product.Status.PUBLISHED, is_featured=True
         ).select_related("category").order_by("display_order")[:6]
-        ctx["product_categories"] = ProductCategory.objects.filter(is_active=True).order_by("display_order")
+        if not featured_products.exists():
+            featured_products = Product.objects.filter(
+                status=Product.Status.PUBLISHED
+            ).select_related("category").order_by("display_order", "name")[:6]
+        ctx["featured_products"] = featured_products
+        ctx["product_categories"] = ProductCategory.objects.filter(
+            is_active=True,
+            products__status=Product.Status.PUBLISHED,
+        ).distinct().order_by("display_order")
         ctx["featured_branches"] = Branch.objects.filter(
             is_active=True, is_featured=True
         ).order_by("display_order")[:4]

@@ -172,6 +172,25 @@ class CalculatorEstimateViewTests(TestCase):
             is_upfront=False,
         )
 
+    def test_calculator_empty_catalogue_offers_support_instead_of_invalid_form(self):
+        self.product.status = Product.Status.DRAFT
+        self.product.save(update_fields=["status"])
+
+        response = self.client.get(reverse("calculators:calculator"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Online estimates are not available right now")
+        self.assertContains(response, reverse("products:list"))
+        self.assertContains(response, reverse("contact:contact"))
+        self.assertNotContains(response, "Calculate Repayment")
+
+    def test_calculator_uses_the_shared_light_hero_and_result_preview(self):
+        response = self.client.get(reverse("calculators:calculator"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "home-hero-panel")
+        self.assertContains(response, "Your estimate will appear here")
+
     def test_upfront_fees_do_not_inflate_monthly_instalment(self):
         response = self.client.post(
             reverse("calculators:estimate"),

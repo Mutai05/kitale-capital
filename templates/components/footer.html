@@ -1,11 +1,12 @@
 {% load static %}
-<footer class="site-footer text-white mt-auto" :inert="mobileOpen">
-  <div class="container-site py-14">
+<footer class="site-footer mt-auto" :inert="mobileOpen">
+  <div class="container-site py-10 sm:py-14">
+    <div class="site-footer-card p-5 sm:p-8 lg:p-10">
     <div class="grid min-w-0 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-x-8 gap-y-10">
 
       <!-- Brand -->
       <div class="min-w-0">
-        <img src="{% static 'images/kitale-capital-logo-reverse.svg' %}" alt="{{ site.site_name }}" class="h-10 w-auto mb-4" />
+        <img src="{% static 'images/kitale-capital-logo.svg' %}" alt="{{ site.site_name }}" class="h-10 w-auto mb-4" />
         <p class="text-navy-200 text-sm leading-relaxed mb-5">
           Your financial growth partner. Accessible financing solutions for individuals, businesses, and entrepreneurs.
         </p>
@@ -96,10 +97,11 @@
         </ul>
       </div>
     </div>
+    </div>
   </div>
 
   <!-- Bottom bar -->
-  <div class="border-t border-navy-800">
+  <div class="site-footer-bottom">
     <div class="container-site py-6">
       <!-- Newsletter -->
       <div id="newsletter" class="flex flex-col sm:flex-row items-center justify-between gap-4 mb-5">
@@ -115,7 +117,7 @@
           {% csrf_token %}
           <label for="newsletter-email" class="sr-only">Newsletter email address</label>
           <input id="newsletter-email" type="email" name="email" autocomplete="email" required placeholder="Your email address"
-                 class="input input-bordered input-sm min-w-0 bg-navy-800 border-navy-600 text-white placeholder-navy-400 flex-1 sm:w-56" />
+                 class="input input-bordered input-sm min-w-0 border-white/40 bg-white text-navy placeholder-slate-500 flex-1 sm:w-56" />
           <button type="submit" class="btn btn-sm bg-gold text-navy border-gold hover:bg-gold-dark font-semibold">Subscribe</button>
         </form>
       </div>

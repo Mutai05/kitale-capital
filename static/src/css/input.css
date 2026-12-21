@@ -107,6 +107,93 @@
       linear-gradient(118deg, #fbf7ed 0%, #f3f7f1 52%, #e7f2eb 100%);
   }
 
+  .home-hero-section {
+    background: #f7f6f1;
+  }
+
+  .home-hero-panel {
+    @apply relative isolate overflow-hidden rounded-3xl;
+    background:
+      radial-gradient(ellipse at 92% 10%, rgb(8 120 95 / 10%), transparent 34%),
+      linear-gradient(112deg, #eee8d9 0%, #f4f0e7 56%, #e8f2e7 100%);
+  }
+
+  .home-hero-panel::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -7rem;
+    left: 42%;
+    width: 23rem;
+    aspect-ratio: 1;
+    border: 2rem solid rgb(255 255 255 / 28%);
+    border-radius: 9999px;
+    pointer-events: none;
+  }
+
+  .home-path-card {
+    @apply relative isolate flex min-h-44 flex-col justify-between overflow-hidden rounded-2xl border border-navy/5 p-5 shadow-sm transition;
+  }
+
+  .home-path-card:nth-child(4n + 1) { background: #eff8d7; }
+  .home-path-card:nth-child(4n + 2) { background: #e8e9fb; }
+  .home-path-card:nth-child(4n + 3) { background: #fff; }
+  .home-path-card:nth-child(4n) { background: #e5f2eb; }
+  .home-path-card:focus-visible {
+    outline: 3px solid #08785f;
+    outline-offset: 3px;
+  }
+
+  .home-path-card::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    right: -2.5rem;
+    bottom: -3.5rem;
+    width: 8rem;
+    aspect-ratio: 1;
+    border: 1rem solid rgb(16 36 62 / 5%);
+    border-radius: 9999px;
+    pointer-events: none;
+  }
+
+  .home-feature-band {
+    @apply relative isolate overflow-hidden rounded-3xl text-white;
+    background: linear-gradient(118deg, #105460 0%, #123a50 58%, #10243e 100%);
+  }
+
+  .home-feature-band::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    opacity: .18;
+    background:
+      radial-gradient(ellipse at 88% 12%, #d9f99d 0, transparent 30%),
+      repeating-linear-gradient(90deg, transparent 0 3.5rem, rgb(255 255 255 / 9%) 3.5rem 3.62rem);
+    mask-image: linear-gradient(0deg, #000, transparent 90%);
+    pointer-events: none;
+  }
+
+  .about-value-card {
+    @apply rounded-2xl border border-line bg-white p-5 shadow-sm;
+  }
+
+  .about-value-card:nth-child(even) {
+    background: #f0f8dc;
+  }
+
+  .about-statement-card {
+    @apply rounded-2xl p-6 sm:p-8;
+    background: #105460;
+    color: #fff;
+  }
+
+  .about-statement-card--light {
+    background: #eff8d7;
+    color: #10243e;
+  }
+
   .public-hero::before {
     content: "";
     position: absolute;
@@ -318,6 +405,11 @@
       box-shadow: 0 16px 32px rgb(16 36 62 / 10%);
     }
 
+    .home-path-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 32px rgb(16 36 62 / 10%);
+    }
+
     .home-step-card:hover .home-step-number {
       transform: scale(1.05);
     }
@@ -352,18 +444,37 @@
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    background: linear-gradient(118deg, #10243e 0%, #15364b 54%, #12453f 100%);
+    color: #233044;
+    background: #f7f6f1;
   }
 
   .site-footer::before {
     content: "";
     position: absolute;
     z-index: -1;
-    inset: -35% -10% auto;
-    height: 24rem;
-    background: radial-gradient(ellipse at 72% 45%, rgb(34 153 116 / 18%), transparent 62%);
+    inset: 0;
+    background: radial-gradient(ellipse at 80% 0%, rgb(8 120 95 / 6%), transparent 48%);
     pointer-events: none;
   }
+
+  .site-footer-card {
+    @apply overflow-hidden rounded-3xl border border-line bg-white shadow-sm;
+  }
+
+  .site-footer-bottom {
+    background: #105460;
+    color: #fff;
+  }
+
+  .site-footer .text-white { color: #10243e; }
+  .site-footer .text-navy-200,
+  .site-footer .text-navy-300 { color: #5b6874; }
+  .site-footer .bg-navy-800 { background: #eef2ed; color: #10243e; }
+  .site-footer .border-navy-700,
+  .site-footer .border-navy-800 { border-color: #e2e8e4; }
+  .site-footer a:hover { color: #075b49; }
+  .site-footer-bottom .text-white { color: #fff; }
+  .site-footer-bottom .text-navy-300 { color: rgb(255 255 255 / 70%); }
 
   @media (prefers-reduced-motion: reduce) {
     .public-hero::before,
@@ -387,7 +498,8 @@
     }
 
     .home-step-card,
-    .home-step-number {
+    .home-step-number,
+    .home-path-card {
       transition: none;
     }
   }
@@ -683,6 +795,7 @@
      CALCULATOR
      ══════════════════════════════════════════════════════════ */
   .calc-panel      { @apply bg-navy text-white rounded-2xl p-6 shadow-modal; }
+  .calc-result-card { @apply bg-navy text-white rounded-2xl p-6 shadow-modal; }
   .calc-label      { @apply text-2xs font-bold uppercase tracking-[0.12em] text-slate-400; }
   .calc-value      { @apply text-3xl font-display font-bold leading-none; }
   .calc-value-gold { @apply calc-value text-gold; }

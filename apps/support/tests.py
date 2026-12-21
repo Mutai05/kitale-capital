@@ -40,6 +40,8 @@ class PublicSupportWorkflowTests(TestCase):
         response = self.client.get(reverse("support:support"))
 
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "home-hero-panel")
+        self.assertContains(response, 'href="#support-request"')
         self.assertContains(response, reverse("support:complaint"))
 
     def test_support_request_links_to_matching_application_and_customer(self):
@@ -201,6 +203,14 @@ class PublicSupportWorkflowTests(TestCase):
 
 
 class PublicSupportFormAccessibilityTests(TestCase):
+    def test_complaint_page_has_a_clear_hero_to_form_path(self):
+        response = self.client.get(reverse("support:complaint"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "home-hero-panel")
+        self.assertContains(response, 'href="#complaint-form"')
+        self.assertContains(response, 'id="complaint-form"')
+
     def test_support_errors_are_summarized_and_associated_with_fields(self):
         response = self.client.post(reverse("support:support"), {})
 

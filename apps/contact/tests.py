@@ -97,11 +97,18 @@ class PublicContactFormAccessibilityTests(TestCase):
         response = self.client.get(reverse("contact:contact"))
 
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "home-hero-panel")
         self.assertNotContains(response, "novalidate")
         self.assertContains(response, 'type="tel"')
         self.assertContains(response, 'autocomplete="name"')
         self.assertContains(response, 'autocomplete="email"')
         self.assertContains(response, "(required)")
+
+    def test_contact_details_card_is_hidden_when_site_details_are_empty(self):
+        response = self.client.get(reverse("contact:contact"))
+
+        self.assertNotContains(response, "Get in Touch")
+        self.assertContains(response, "Looking to apply?")
 
     def test_invalid_branch_query_does_not_break_contact_page(self):
         response = self.client.get(

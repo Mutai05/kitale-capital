@@ -70,7 +70,18 @@ class CampaignApprovalWorkflowTests(TestCase):
         self.assertRedirects(response, detail_url)
         campaign.refresh_from_db()
         self.assertEqual(campaign.status, Campaign.Status.PUBLISHED)
-        self.assertContains(self.client.get(reverse("marketing:campaigns")), campaign.name)
+        public_response = self.client.get(reverse("marketing:campaigns"))
+        self.assertContains(public_response, campaign.name)
+        self.assertContains(public_response, "home-hero-panel")
+        self.assertContains(public_response, "<time")
+
+    def test_campaign_page_has_helpful_empty_state_without_active_campaigns(self):
+        response = self.client.get(reverse("marketing:campaigns"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "No current campaigns")
+        self.assertContains(response, reverse("products:list"))
+        self.assertContains(response, reverse("faqs:list"))
 
     def test_campaign_rejects_invalid_date_range_and_unsafe_landing_page(self):
         self.client.force_login(self.marketing_manager)

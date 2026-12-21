@@ -43,14 +43,25 @@ class PublicBranchPagesTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(list(response.context["branches"]), [self.kitale_branch])
+        self.assertContains(response, "home-hero-panel")
         self.assertContains(response, "Kitale Main Branch")
         self.assertNotContains(response, "Eldoret Branch")
         self.assertNotContains(response, "Closed Branch")
+
+    def test_empty_branch_directory_offers_contact_instead_of_a_dead_end(self):
+        Branch.objects.all().delete()
+
+        response = self.client.get(reverse("branches:list"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Branch information is not currently listed")
+        self.assertContains(response, reverse("contact:contact"))
 
     def test_branch_details_keep_contact_and_map_actions(self):
         response = self.client.get(self.kitale_branch.get_absolute_url())
 
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "home-hero-panel")
         self.assertContains(response, "Open in Google Maps")
         self.assertContains(response, "tel:")
         self.assertContains(response, "aria-label=\"Breadcrumb\"")

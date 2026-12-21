@@ -12,8 +12,9 @@
 {% endblock %}
 
 {% block content %}
-<section class="public-hero py-12 sm:py-16 lg:py-20">
-  <div class="container-site relative z-10 grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
+<section class="home-hero-section py-5 sm:py-8 lg:py-10">
+  <div class="container-site">
+  <div class="home-hero-panel relative grid items-center gap-8 overflow-hidden p-5 sm:p-9 lg:grid-cols-2 lg:gap-14 lg:p-12">
     <div>
       <p class="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-emerald-800">Our impact</p>
       <h1 class="max-w-2xl font-display text-4xl font-extrabold leading-tight text-navy sm:text-5xl">{{ page.title|default:"Corporate responsibility" }}</h1>
@@ -21,17 +22,17 @@
         {% if page.introduction %}{{ page.introduction }}{% else %}Our commitment to community, financial inclusion, and sustainable impact in Kenya.{% endif %}
       </p>
     </div>
-    <figure class="relative overflow-hidden rounded-3xl border border-white/10 bg-navy-800 shadow-shell-lg">
+    <figure class="relative overflow-hidden rounded-3xl border-[5px] border-white bg-white shadow-shell-lg">
       {% if page.featured_image %}
       <img src="{{ page.featured_image.url }}" alt="{{ page.title }}" class="aspect-[4/3] w-full object-cover" />
-      <figcaption class="bg-navy-800 px-4 py-2 text-xs font-medium text-white">Featured image</figcaption>
+      <figcaption class="bg-white px-4 py-3 text-xs font-medium text-muted">Featured image</figcaption>
       {% else %}
       <img src="{% static 'images/kenyan-market-enterprise.webp' %}" alt="Illustrative image of a market enterprise in Kenya" class="aspect-[4/3] w-full object-cover" />
-      <figcaption class="bg-navy-800 px-4 py-2 text-xs font-medium text-white">Illustrative image</figcaption>
+      <figcaption class="bg-white px-4 py-3 text-xs font-medium text-muted">Illustrative image</figcaption>
       {% endif %}
     </figure>
   </div>
-  <div class="pointer-events-none absolute -right-24 -top-32 h-96 w-96 rounded-full border-[48px] border-white/5" aria-hidden="true"></div>
+  </div>
 </section>
 
 <section class="section bg-brand-bg">

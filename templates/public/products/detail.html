@@ -14,10 +14,12 @@
 {% block content %}
 
 <!-- ══ HERO ══════════════════════════════════════════════════════════════════ -->
-<section class="public-hero relative isolate overflow-hidden">
+<section class="home-hero-section py-5 sm:py-8 lg:py-10">
+  <div class="container-site">
+  <div class="home-hero-panel relative overflow-hidden">
   <div class="pointer-events-none absolute -left-28 bottom-[-8rem] h-80 w-80 rounded-full bg-coral/10 blur-3xl"></div>
   <div class="pointer-events-none absolute right-[42%] top-12 hidden h-24 w-24 rounded-[2rem] border-[10px] border-white/60 bg-gold/20 lg:block"></div>
-  <div class="container-site relative z-10 grid min-w-0 items-center gap-9 py-10 sm:py-14 lg:grid-cols-[1fr_0.9fr] lg:gap-14 lg:py-20">
+  <div class="relative z-10 grid min-w-0 items-center gap-9 p-5 sm:p-9 lg:grid-cols-[1fr_0.9fr] lg:gap-14 lg:p-12">
     <div class="min-w-0">
       <nav class="mb-6 flex flex-wrap items-center gap-2 text-sm text-muted" aria-label="Breadcrumb">
         <a href="{% url 'core:home' %}" class="hover:text-emerald">Home</a>
@@ -64,6 +66,8 @@
         <span class="h-1.5 w-1.5 rounded-full bg-emerald"></span>Illustrative image
       </figcaption>
     </figure>
+  </div>
+  </div>
   </div>
 </section>
 

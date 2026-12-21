@@ -41,6 +41,7 @@ class PublicArticleViewsTests(TestCase):
         response = self.client.get(reverse("blog:list"))
 
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "home-hero-panel")
         self.assertEqual(response.context["featured_article"], self.featured_article)
         self.assertNotIn(self.featured_article, response.context["articles"])
         self.assertContains(response, "Illustrative image")
@@ -86,6 +87,7 @@ class PublicArticleViewsTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "home-hero-panel")
         self.assertContains(response, "<title>Business Growth Guide | Kitale Capital</title>", html=True)
         self.assertContains(
             response,

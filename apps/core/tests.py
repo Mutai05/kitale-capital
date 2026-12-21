@@ -11,6 +11,7 @@ from datetime import timedelta
 from apps.applications.models import LoanApplication
 from apps.customers.models import Customer
 from apps.marketing.models import Banner, Testimonial
+from apps.products.models import Product, ProductCategory
 from apps.support.models import SupportTicket
 from apps.contact.models import ContactEnquiry
 from .context_processors import _menu_items
@@ -153,6 +154,17 @@ class PublicInformationPageTests(TestCase):
         self.assertContains(response, reverse("calculators:calculator"))
         self.assertNotContains(response, "Quick Calculator")
 
+    def test_homepage_renders_screenshot_inspired_sections_with_working_routes(self):
+        response = self.client.get(reverse("core:home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'class="home-hero-panel"')
+        self.assertContains(response, "Useful tools for your next step")
+        self.assertContains(response, reverse("products:list"))
+        self.assertContains(response, reverse("branches:list"))
+        self.assertContains(response, 'class="home-feature-band')
+        self.assertContains(response, 'class="site-footer-card')
+
     def test_about_page_renders_local_illustrative_photography(self):
         response = self.client.get(reverse("core:about"))
 
@@ -160,11 +172,14 @@ class PublicInformationPageTests(TestCase):
         self.assertContains(response, "About Kitale Capital")
         self.assertContains(response, "Illustrative image")
         self.assertContains(response, "financial advisory conversation in Kenya")
+        self.assertContains(response, "Our vision, mission and values")
+        self.assertContains(response, 'class="about-statement-card')
 
     def test_corporate_responsibility_page_renders_focus_areas(self):
         response = self.client.get(reverse("core:csr"))
 
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "home-hero-panel")
         self.assertContains(response, "Corporate responsibility")
         self.assertContains(response, "Financial literacy")
         self.assertContains(response, "Illustrative image")
@@ -173,12 +188,39 @@ class PublicInformationPageTests(TestCase):
         response = self.client.get(reverse("core:how_to_apply"))
 
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "home-hero-panel")
         self.assertContains(response, "Your application, step by step")
         self.assertContains(response, reverse("calculators:calculator"))
         self.assertContains(response, reverse("contact:contact"))
 
 
 class HomepageCmsPublishingTests(TestCase):
+    def test_homepage_falls_back_to_published_products_when_none_are_featured(self):
+        category = ProductCategory.objects.create(name="Business")
+        product = Product.objects.create(
+            name="Business finance",
+            code="BUS-01",
+            category=category,
+            short_description="Financing information for businesses.",
+            description="Review the product details and requirements.",
+            status=Product.Status.PUBLISHED,
+        )
+
+        response = self.client.get(reverse("core:home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, product.name)
+        self.assertContains(response, f"?category={category.slug}")
+        self.assertNotContains(response, "Find the right information before you take your next step.")
+
+    def test_homepage_shows_a_useful_catalogue_fallback_when_no_products_are_published(self):
+        response = self.client.get(reverse("core:home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Find the right information before you take your next step.")
+        self.assertContains(response, reverse("products:list"))
+        self.assertContains(response, reverse("contact:contact"))
+
     def test_homepage_renders_current_banners_and_consented_testimonials_only(self):
         now = timezone.now()
         Banner.objects.create(

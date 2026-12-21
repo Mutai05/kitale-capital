@@ -10,18 +10,21 @@
 {% block content %}
 
 <!-- Hero -->
-<section class="public-hero py-14 md:py-18">
-  <div class="container-site relative z-10">
-    <p class="eyebrow mb-3 text-emerald-800">In-person support</p>
-    <h1 class="mb-3 font-display text-4xl font-extrabold text-navy md:text-5xl">Find a branch</h1>
-    <p class="max-w-2xl text-lg leading-relaxed text-body">Visit a Kitale Capital branch near you to talk through your financing enquiry with our team.</p>
+<section class="home-hero-section py-5 sm:py-8 lg:py-10">
+  <div class="container-site">
+    <div class="home-hero-panel p-5 sm:p-9 lg:p-12">
+      <p class="eyebrow mb-3 text-emerald">In-person support</p>
+      <h1 class="mb-3 font-display text-4xl font-extrabold text-navy md:text-5xl">Find a branch</h1>
+      <p class="max-w-2xl text-base leading-relaxed text-body sm:text-lg">Search by town or county to find branch contact details and plan an in-person visit.</p>
+      <a href="{% url 'contact:contact' %}" class="btn-secondary-kit btn mt-6 min-h-11">Need help? Contact us <span aria-hidden="true">→</span></a>
+    </div>
   </div>
 </section>
 
 <!-- Search & Filter -->
 <section class="border-b border-line bg-white py-5">
   <div class="container-site">
-    <form method="get" class="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(10rem,0.6fr)_auto_auto] sm:items-end">
+    <form method="get" class="surface grid min-w-0 grid-cols-1 gap-3 rounded-2xl p-4 shadow-sm sm:grid-cols-[minmax(0,1fr)_minmax(10rem,0.6fr)_auto_auto] sm:items-end">
       <div class="min-w-0">
         <label class="form-label text-xs" for="id_q">Search by name or town</label>
         <input type="search" name="q" id="id_q" value="{{ query }}"
@@ -87,9 +90,12 @@
       <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald/10">
         <svg class="h-8 w-8 text-emerald" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16"/></svg>
       </div>
-      <h3 class="mb-2 font-display text-xl font-bold text-navy">No branches found</h3>
-      <p class="mb-5 text-sm text-muted">Try a different search term or county filter.</p>
-      <a href="{% url 'branches:list' %}" class="btn-secondary-kit btn min-h-11">View all branches</a>
+      <h3 class="mb-2 font-display text-xl font-bold text-navy">{% if query or selected_county %}No branches match those filters{% else %}Branch information is not currently listed{% endif %}</h3>
+      <p class="mb-5 text-sm text-muted">{% if query or selected_county %}Try another search term or county, or clear your filters.{% else %}Contact our team for current location and service information.{% endif %}</p>
+      <div class="flex flex-wrap justify-center gap-2">
+        {% if query or selected_county %}<a href="{% url 'branches:list' %}" class="btn-secondary-kit btn min-h-11">Clear filters</a>{% endif %}
+        <a href="{% url 'contact:contact' %}" class="btn-primary-kit btn min-h-11">Contact our team</a>
+      </div>
     </div>
     {% endif %}
   </div>

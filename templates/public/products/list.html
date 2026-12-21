@@ -6,21 +6,32 @@
 {% include "components/seo_meta.html" with seo_title="Loan Products | Kitale Capital" seo_description="Compare Kitale Capital financing options, customer eligibility, loan amounts and repayment terms before you apply." %}
 {% endblock %}
 {% block content %}
-<section class="public-hero py-10 sm:py-14">
-  <div class="container-site relative z-10 grid items-center gap-8 lg:grid-cols-[1fr_0.8fr] lg:gap-12">
+<section class="home-hero-section py-5 sm:py-8 lg:py-10">
+  <div class="container-site">
+  <div class="home-hero-panel grid items-center gap-7 p-5 sm:p-9 lg:grid-cols-[1fr_0.8fr] lg:gap-12 lg:p-12">
     <div>
       <p class="eyebrow mb-3 text-emerald">Find a product that fits</p>
       <h1 class="font-display text-4xl font-extrabold leading-tight tracking-tight text-navy sm:text-5xl">Financing for your next step.</h1>
       <p class="mt-4 max-w-2xl text-base leading-relaxed text-body md:text-lg">Explore available options, review the requirements, and estimate repayments before you apply.</p>
+      <a href="{% url 'calculators:calculator' %}" class="btn-secondary-kit btn mt-6 min-h-11">Estimate a repayment <span aria-hidden="true">→</span></a>
     </div>
     <figure class="relative overflow-hidden rounded-3xl border-[5px] border-white shadow-shell-lg">
       <img src="{% static 'images/kenyan-market-enterprise.webp' %}" alt="Illustrative photo of a Kenyan shopkeeper reviewing stock in a local business" class="aspect-[16/7] w-full object-cover lg:aspect-[16/9]" width="1200" height="800" fetchpriority="high" decoding="async" />
       <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/85 to-transparent px-4 pb-4 pt-12 text-sm font-semibold text-white"><span class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-white/75">Illustrative photography</span>Options for work, business and everyday plans.</figcaption>
     </figure>
   </div>
+  </div>
 </section>
-<section class="section bg-brand-bg">
+<section class="section bg-[#f7f6f1]">
   <div class="container-site">
+    {% if categories %}
+    <nav class="mb-5 flex flex-wrap gap-2" aria-label="Browse product categories">
+      <a href="{% url 'products:list' %}" class="rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-navy shadow-sm transition hover:border-emerald hover:text-emerald">All products</a>
+      {% for cat in categories %}
+      <a href="{% url 'products:list' %}?category={{ cat.slug }}" class="rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-navy shadow-sm transition hover:border-emerald hover:text-emerald">{{ cat.name }}</a>
+      {% endfor %}
+    </nav>
+    {% endif %}
     <form method="get" class="surface mb-6 grid grid-cols-1 gap-4 rounded-2xl p-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end" aria-label="Filter financing products">
       <div class="min-w-0">
         <label for="product-search" class="form-label">Search products</label>
@@ -89,9 +100,12 @@
       {% empty %}
       <div class="col-span-full empty-state surface">
         <div class="empty-state-icon"><svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0l-3.5-3.5a2 2 0 00-2.8 0L10 15m10-2l-3.5 3.5a2 2 0 01-2.8 0L10 15m0 0l-2.5 2.5a2 2 0 01-2.8 0L4 17"/></svg></div>
-        <h2 class="text-base font-bold text-navy">No products match these filters</h2>
-        <p class="text-sm text-slate-500 mt-1">Try a different search or clear the filters to see all available products.</p>
-        <a href="{% url 'products:list' %}" class="btn-secondary-kit btn btn-sm mt-4">View all products</a>
+        <h2 class="text-base font-bold text-navy">{% if query or selected_category or selected_customer_type %}No products match these filters{% else %}No financing products are currently listed{% endif %}</h2>
+        <p class="mt-1 text-sm text-slate-500">{% if query or selected_category or selected_customer_type %}Try a different search or clear the filters to see all available products.{% else %}Contact our team for current information about available options.{% endif %}</p>
+        <div class="mt-4 flex flex-wrap justify-center gap-2">
+          {% if query or selected_category or selected_customer_type %}<a href="{% url 'products:list' %}" class="btn-secondary-kit btn btn-sm">Clear filters</a>{% endif %}
+          <a href="{% url 'contact:contact' %}" class="btn-primary-kit btn btn-sm">Contact our team</a>
+        </div>
       </div>
       {% endfor %}
     </div>

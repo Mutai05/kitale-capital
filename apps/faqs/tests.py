@@ -24,6 +24,7 @@ class PublicFAQPagesTests(TestCase):
         response = self.client.get(reverse("faqs:list"))
 
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "home-hero-panel")
         self.assertContains(
             response,
             'id="faq-search-indicator" class="htmx-indicator inline-flex items-center gap-1 text-xs text-emerald" aria-hidden="true"',
@@ -36,6 +37,13 @@ class PublicFAQPagesTests(TestCase):
         self.assertContains(response, "<summary")
         self.assertContains(response, "How do I apply?")
         self.assertNotContains(response, "Internal review process")
+
+    def test_search_with_no_matches_shows_a_clear_search_action(self):
+        response = self.client.get(reverse("faqs:list"), {"q": "no matching question"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "No answers match your search")
+        self.assertContains(response, "Clear search")
 
     def test_faq_search_returns_published_matches_only(self):
         response = self.client.get(reverse("faqs:search"), {"q": "online application"})

@@ -1,5 +1,5 @@
 {% extends "public/base.html" %}
-{% load widget_tweaks %}
+{% load static widget_tweaks %}
 
 {% block title %}Submit a Formal Complaint{% endblock %}
 {% block meta_description %}Submit a formal complaint about a Kitale Capital service and receive a reference for follow-up.{% endblock %}
@@ -7,15 +7,24 @@
 {% include "components/seo_meta.html" with seo_title="Submit a Formal Complaint | Kitale Capital" seo_description="Submit a formal complaint about a Kitale Capital service and receive a reference for follow-up." %}
 {% endblock %}
 {% block content %}
-<section class="public-hero py-12 md:py-16">
-  <div class="container-site relative z-10">
-    <p class="eyebrow text-emerald-800">Customer care</p>
-    <h1 class="mt-3 font-display text-4xl font-extrabold text-navy md:text-5xl">Formal complaints</h1>
-    <p class="mt-3 max-w-2xl text-lg leading-relaxed text-body">Tell us what happened. Your complaint will receive a reference and be tracked through investigation, escalation, resolution and follow-up.</p>
+<section class="home-hero-section py-5 sm:py-8 lg:py-10">
+  <div class="container-site">
+    <div class="home-hero-panel grid items-center gap-7 p-5 sm:p-9 lg:grid-cols-[1fr_0.85fr] lg:gap-12 lg:p-12">
+      <div>
+        <p class="eyebrow text-emerald">Customer care</p>
+        <h1 class="mt-3 font-display text-4xl font-extrabold text-navy md:text-5xl">Formal complaints</h1>
+        <p class="mt-3 max-w-2xl text-base leading-relaxed text-body sm:text-lg">Tell us what happened. Your complaint will receive a reference and be tracked through investigation, escalation, resolution and follow-up.</p>
+        <a href="#complaint-form" class="btn-primary-kit btn mt-6 min-h-11">Submit a formal complaint</a>
+      </div>
+      <figure class="overflow-hidden rounded-3xl border-[5px] border-white shadow-shell-lg">
+        <img src="{% static 'images/financial-consultation.webp' %}" alt="" class="aspect-[16/9] w-full object-cover" fetchpriority="high" decoding="async" />
+        <figcaption class="bg-white px-4 py-3 text-xs font-medium text-muted">Illustrative photography</figcaption>
+      </figure>
+    </div>
   </div>
 </section>
 <section class="section bg-canvas">
-  <div class="container-site mx-auto max-w-3xl">
+  <div id="complaint-form" class="container-site mx-auto max-w-3xl scroll-mt-24">
     <form method="post" class="surface space-y-5 rounded-2xl p-5 shadow-card sm:p-7 md:p-8">
       {% csrf_token %}
       {% include "components/form_error_summary.html" with form=form %}
