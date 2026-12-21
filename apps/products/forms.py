@@ -68,11 +68,12 @@ class ProductForm(forms.ModelForm):
 class ProductFeeForm(forms.ModelForm):
     class Meta:
         model = ProductFee
-        fields = ["name", "fee_type", "amount", "is_upfront"]
+        fields = ["name", "fee_type", "amount", "is_upfront", "is_active"]
         widgets = {
             "name": forms.TextInput(attrs={"class": "input input-bordered input-sm w-full"}),
             "fee_type": forms.Select(attrs={"class": "select select-bordered select-sm w-full"}),
             "amount": forms.NumberInput(attrs={"class": "input input-bordered input-sm w-full", "step": "0.01"}),
+            "is_active": forms.CheckboxInput(attrs={"class": "checkbox checkbox-sm"}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -89,10 +90,11 @@ class ProductFeeForm(forms.ModelForm):
 class ProductRequirementForm(forms.ModelForm):
     class Meta:
         model = ProductRequirement
-        fields = ["requirement_type", "description", "is_mandatory"]
+        fields = ["requirement_type", "description", "is_mandatory", "display_order"]
         widgets = {
             "requirement_type": forms.Select(attrs={"class": "select select-bordered select-sm w-full"}),
             "description": forms.TextInput(attrs={"class": "input input-bordered input-sm w-full"}),
+            "display_order": forms.NumberInput(attrs={"class": "input input-bordered input-sm w-full", "min": 0}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -103,4 +105,12 @@ class ProductRequirementForm(forms.ModelForm):
 class CategoryForm(forms.ModelForm):
     class Meta:
         model = ProductCategory
-        fields = ["name", "icon", "display_order", "is_active"]
+        fields = ["name", "slug", "description", "icon", "display_order", "is_active"]
+        widgets = {
+            "name": forms.TextInput(attrs={"class": "input input-bordered w-full"}),
+            "slug": forms.TextInput(attrs={"class": "input input-bordered w-full"}),
+            "description": forms.Textarea(attrs={"class": "textarea textarea-bordered w-full", "rows": 3}),
+            "icon": forms.TextInput(attrs={"class": "input input-bordered w-full"}),
+            "display_order": forms.NumberInput(attrs={"class": "input input-bordered w-full", "min": 0}),
+            "is_active": forms.CheckboxInput(attrs={"class": "checkbox"}),
+        }

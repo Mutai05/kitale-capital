@@ -21,10 +21,18 @@ urlpatterns = [
     path("homepage/", views.cms_homepage, name="homepage"),
     path("navigation/", views.cms_navigation, name="navigation"),
     path("navigation/<int:pk>/items/", views.cms_navigation_items, name="navigation_items"),
+    path(
+        "navigation/<int:pk>/items/<int:item_pk>/edit/",
+        views.cms_navigation_item_edit,
+        name="navigation_item_edit",
+    ),
     path("redirects/", views.cms_redirects, name="redirects"),
     path("banners/", views.cms_banners, name="banners"),
+    path("banners/<int:pk>/edit/", views.cms_banner_edit, name="banner_edit"),
     path("faqs/", views.cms_faqs, name="faqs"),
+    path("faqs/<int:pk>/edit/", views.cms_faq_edit, name="faq_edit"),
     path("testimonials/", views.cms_testimonials, name="testimonials"),
+    path("testimonials/<int:pk>/edit/", views.cms_testimonial_edit, name="testimonial_edit"),
     path("newsletter/", views.cms_newsletter, name="newsletter"),
     path("newsletter/send/", views.cms_newsletter_send, name="newsletter_send"),
 ]

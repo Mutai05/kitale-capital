@@ -9,6 +9,7 @@ from apps.applications.models import LoanApplication, ApplicationDocument
 from apps.branches.models import Branch
 from apps.customers.models import Customer
 from apps.support.models import SupportTicket
+from apps.products.models import Product, ProductCategory, ProductFee, ProductRequirement
 
 
 class AdministrationLogoutTests(TestCase):
@@ -232,3 +233,190 @@ class BranchManagerScopeTests(TestCase):
         self.assertEqual(len(tickets.context["tickets"]), 0)
         self.assertEqual(dashboard.context["total_customers"], 0)
         self.assertEqual(dashboard.context["daily_trend_total"], 0)
+
+class ProductCatalogCrudTests(TestCase):
+    def setUp(self):
+        self.manager = User.objects.create_user(
+            email="product-manager@example.com",
+            password="StrongPassword1!",
+            first_name="Product",
+            last_name="Manager",
+            role=User.Role.PRODUCT_MANAGER,
+        )
+        self.client.force_login(self.manager)
+        self.category = ProductCategory.objects.create(name="Business")
+        self.product = Product.objects.create(
+            name="Business finance",
+            code="BUS-CRUD",
+            category=self.category,
+            short_description="Business finance information.",
+            description="Review the available information.",
+        )
+        self.product_url = reverse(
+            "administration:products_edit",
+            kwargs={"pk": self.product.pk},
+        )
+
+    def test_fee_and_requirement_records_can_be_updated_and_removed(self):
+        create_fee_response = self.client.post(
+            self.product_url,
+            {
+                "action": "add_fee",
+                "name": "Initial fee",
+                "fee_type": ProductFee.FeeType.FIXED,
+                "amount": "40.00",
+                "is_upfront": "on",
+                "is_active": "on",
+            },
+        )
+        create_requirement_response = self.client.post(
+            self.product_url,
+            {
+                "action": "add_requirement",
+                "requirement_type": ProductRequirement.RequirementType.DOCUMENT,
+                "description": "Business records",
+                "is_mandatory": "on",
+                "display_order": "0",
+            },
+        )
+        self.assertRedirects(create_fee_response, self.product_url)
+        self.assertRedirects(create_requirement_response, self.product_url)
+        self.assertTrue(
+            ProductFee.objects.get(name="Initial fee").is_active
+        )
+
+        fee = ProductFee.objects.create(
+            product=self.product,
+            name="Application fee",
+            amount="100.00",
+        )
+        requirement = ProductRequirement.objects.create(
+            product=self.product,
+            requirement_type=ProductRequirement.RequirementType.DOCUMENT,
+            description="Proof of identity",
+        )
+
+        fee_response = self.client.post(
+            self.product_url,
+            {
+                "action": "save_fee",
+                "fee_id": fee.pk,
+                "name": "Processing fee",
+                "fee_type": ProductFee.FeeType.FIXED,
+                "amount": "125.00",
+                "is_upfront": "on",
+                "is_active": "on",
+            },
+        )
+        req_response = self.client.post(
+            self.product_url,
+            {
+                "action": "save_requirement",
+                "requirement_id": requirement.pk,
+                "requirement_type": ProductRequirement.RequirementType.ELIGIBILITY,
+                "description": "Applicant must provide proof of identity",
+                "is_mandatory": "on",
+                "display_order": "2",
+            },
+        )
+
+        self.assertRedirects(fee_response, self.product_url)
+        self.assertRedirects(req_response, self.product_url)
+        fee.refresh_from_db()
+        requirement.refresh_from_db()
+        self.assertEqual(fee.name, "Processing fee")
+        self.assertEqual(fee.amount, 125)
+        self.assertEqual(requirement.requirement_type, ProductRequirement.RequirementType.ELIGIBILITY)
+        self.assertEqual(requirement.display_order, 2)
+
+        self.client.post(
+            self.product_url,
+            {"action": "delete_fee", "fee_id": fee.pk},
+        )
+        self.client.post(
+            self.product_url,
+            {"action": "delete_requirement", "requirement_id": requirement.pk},
+        )
+
+        self.assertFalse(ProductFee.objects.filter(pk=fee.pk).exists())
+        self.assertFalse(ProductRequirement.objects.filter(pk=requirement.pk).exists())
+
+    def test_product_categories_can_be_created_edited_and_archived(self):
+        categories_url = reverse("administration:product_categories")
+        response = self.client.post(
+            categories_url,
+            {
+                "action": "create",
+                "name": "Household",
+                "slug": "",
+                "description": "Financing information for households.",
+                "icon": "home",
+                "display_order": "1",
+                "is_active": "on",
+            },
+        )
+
+        self.assertRedirects(response, categories_url)
+        category = ProductCategory.objects.get(name="Household")
+        self.assertEqual(category.slug, "household")
+
+        response = self.client.post(
+            categories_url,
+            {
+                "action": "save",
+                "category_id": category.pk,
+                "name": "Household goals",
+                "slug": "household-goals",
+                "description": "Updated category details.",
+                "icon": "home",
+                "display_order": "3",
+            },
+        )
+
+        self.assertRedirects(response, categories_url)
+        category.refresh_from_db()
+        self.assertEqual(category.name, "Household goals")
+        self.assertFalse(category.is_active)
+
+    def test_category_with_published_products_cannot_be_archived(self):
+        self.product.status = Product.Status.PUBLISHED
+        self.product.save(update_fields=["status"])
+
+        response = self.client.post(
+            reverse("administration:product_categories"),
+            {
+                "action": "save",
+                "category_id": self.category.pk,
+                "name": self.category.name,
+                "slug": self.category.slug,
+                "description": self.category.description,
+                "icon": self.category.icon,
+                "display_order": self.category.display_order,
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.category.refresh_from_db()
+        self.assertTrue(self.category.is_active)
+
+    def test_product_manager_cannot_edit_fees_on_published_product(self):
+        self.product.status = Product.Status.PUBLISHED
+        self.product.save(update_fields=["status"])
+        fee = ProductFee.objects.create(product=self.product, name="Service fee", amount="50")
+
+        response = self.client.post(
+            self.product_url,
+            {
+                "action": "save_fee",
+                "fee_id": fee.pk,
+                "name": "Changed service fee",
+                "fee_type": ProductFee.FeeType.FIXED,
+                "amount": "75",
+                "is_upfront": "on",
+                "is_active": "on",
+            },
+        )
+
+        self.assertRedirects(response, reverse("administration:dashboard"))
+        fee.refresh_from_db()
+        self.assertEqual(fee.name, "Service fee")

@@ -30,6 +30,7 @@
           <span class="badge badge-xs bg-navy/10 text-navy">order {{ item.display_order }}</span>
         </div>
         <div class="flex gap-1">
+          <a href="{% url 'cms:navigation_item_edit' menu.pk item.pk %}" class="btn btn-xs btn-secondary-kit">Edit</a>
           <form method="post">{% csrf_token %}<input type="hidden" name="action" value="move_item" /><input type="hidden" name="item_id" value="{{ item.pk }}" /><input type="hidden" name="direction" value="up" />
             <button type="submit" class="btn btn-xs btn-ghost" aria-label="Move {{ item.label }} up" title="Move up">↑</button></form>
           <form method="post">{% csrf_token %}<input type="hidden" name="action" value="move_item" /><input type="hidden" name="item_id" value="{{ item.pk }}" /><input type="hidden" name="direction" value="down" />
@@ -50,6 +51,7 @@
             {% if child.url %}<span class="font-mono text-xs text-gray-400">{{ child.url }}</span>{% endif %}
           </div>
           <div class="flex gap-1">
+            <a href="{% url 'cms:navigation_item_edit' menu.pk child.pk %}" class="btn btn-xs btn-secondary-kit">Edit</a>
             <form method="post">{% csrf_token %}<input type="hidden" name="action" value="move_item" /><input type="hidden" name="item_id" value="{{ child.pk }}" /><input type="hidden" name="direction" value="up" />
               <button type="submit" class="btn btn-xs btn-ghost" aria-label="Move {{ child.label }} up" title="Move up">↑</button></form>
             <form method="post">{% csrf_token %}<input type="hidden" name="action" value="move_item" /><input type="hidden" name="item_id" value="{{ child.pk }}" /><input type="hidden" name="direction" value="down" />

@@ -37,6 +37,7 @@ urlpatterns = [
 
     # Products
     path("products/", admin_views.products_list, name="products_list"),
+    path("products/categories/", admin_views.product_categories, name="product_categories"),
     path("products/new/", admin_views.products_create, name="products_create"),
     path("products/<int:pk>/", admin_views.products_edit, name="products_edit"),
     path("campaigns/", include(("apps.marketing.admin_urls", "campaigns"), namespace="campaigns")),

@@ -12,6 +12,7 @@ from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Q
+from django.urls import reverse
 from django.utils import timezone
 from urllib.parse import urlsplit
 
@@ -20,6 +21,8 @@ from apps.pages.models import Page
 from apps.pages.forms import PageForm
 from apps.blog.models import Article, ArticleCategory
 from apps.blog.forms import ArticleForm
+from apps.core.forms import NavigationItemForm
+from apps.faqs.forms import FAQForm
 from apps.marketing.models import (
     Banner,
     NewsletterBroadcast,
@@ -27,6 +30,7 @@ from apps.marketing.models import (
     NewsletterSubscriber,
     Testimonial,
 )
+from apps.marketing.forms import BannerForm, TestimonialForm
 from apps.audit.services import log_action
 from apps.audit.models import AuditLog
 
@@ -693,6 +697,43 @@ def cms_navigation_items(request, pk):
     })
 
 
+def cms_navigation_item_edit(request, pk, item_pk):
+    guard = _require_cms(request)
+    if guard:
+        return guard
+    denied = _require_roles(request, SITE_CONFIGURATION_ROLES)
+    if denied:
+        return denied
+
+    from apps.core.models import NavigationItem, NavigationMenu
+    menu = get_object_or_404(NavigationMenu, pk=pk)
+    item = get_object_or_404(NavigationItem, pk=item_pk, menu=menu)
+
+    if request.method == "POST":
+        form = NavigationItemForm(request.POST, instance=item, menu=menu)
+        if form.is_valid():
+            saved_item = form.save()
+            log_action(
+                user=request.user,
+                action=AuditLog.Action.UPDATE,
+                description=f"Navigation item updated: {saved_item.label}",
+                obj=saved_item,
+                request=request,
+            )
+            messages.success(request, f"Item '{saved_item.label}' updated.")
+            return redirect("cms:navigation_items", pk=menu.pk)
+    else:
+        form = NavigationItemForm(instance=item, menu=menu)
+
+    return render(request, "cms/content_form.html", {
+        "page_title": f"Edit navigation item: {item.label}",
+        "page_description": f"Update the link and visibility settings for {menu.name}.",
+        "form": form,
+        "cancel_url": reverse("cms:navigation_items", kwargs={"pk": menu.pk}),
+        "submit_label": "Save navigation item",
+    })
+
+
 # ══════════════════════════════════════════════════════════════════════════════
 # SEO REDIRECT MANAGER
 # ══════════════════════════════════════════════════════════════════════════════
@@ -825,6 +866,43 @@ def cms_banners(request):
     return render(request, "cms/banners.html", {"banners": banners})
 
 
+def cms_banner_edit(request, pk):
+    guard = _require_cms(request)
+    if guard:
+        return guard
+    denied = _require_roles(request, MEDIA_MANAGER_ROLES)
+    if denied:
+        return denied
+
+    from apps.marketing.models import Banner
+    banner = get_object_or_404(Banner, pk=pk)
+
+    if request.method == "POST":
+        form = BannerForm(request.POST, request.FILES, instance=banner)
+        if form.is_valid():
+            banner = form.save()
+            log_action(
+                user=request.user,
+                action=AuditLog.Action.UPDATE,
+                description=f"Banner updated: {banner.name}",
+                obj=banner,
+                request=request,
+            )
+            messages.success(request, f"Banner '{banner.name}' updated.")
+            return redirect("cms:banners")
+    else:
+        form = BannerForm(instance=banner)
+
+    return render(request, "cms/content_form.html", {
+        "page_title": f"Edit banner: {banner.name}",
+        "page_description": "Update the banner copy, imagery, link and display schedule.",
+        "form": form,
+        "cancel_url": reverse("cms:banners"),
+        "submit_label": "Save banner",
+        "multipart": True,
+    })
+
+
 # ══════════════════════════════════════════════════════════════════════════════
 # FAQS
 # ══════════════════════════════════════════════════════════════════════════════
@@ -879,6 +957,42 @@ def cms_faqs(request):
         return redirect("cms:faqs")
 
     return render(request, "cms/faqs.html", {"categories": categories})
+
+
+def cms_faq_edit(request, pk):
+    guard = _require_cms(request)
+    if guard:
+        return guard
+    denied = _require_roles(request, PAGE_EDITOR_ROLES | PAGE_PUBLISHER_ROLES)
+    if denied:
+        return denied
+
+    from apps.faqs.models import FAQ
+    faq = get_object_or_404(FAQ, pk=pk)
+
+    if request.method == "POST":
+        form = FAQForm(request.POST, instance=faq)
+        if form.is_valid():
+            faq = form.save()
+            log_action(
+                user=request.user,
+                action=AuditLog.Action.UPDATE,
+                description=f"FAQ updated: {faq.question}",
+                obj=faq,
+                request=request,
+            )
+            messages.success(request, "FAQ updated.")
+            return redirect("cms:faqs")
+    else:
+        form = FAQForm(instance=faq)
+
+    return render(request, "cms/content_form.html", {
+        "page_title": "Edit FAQ",
+        "page_description": "Update the answer and its product/category placement.",
+        "form": form,
+        "cancel_url": reverse("cms:faqs"),
+        "submit_label": "Save FAQ",
+    })
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -960,6 +1074,63 @@ def cms_testimonials(request):
         return redirect("cms:testimonials")
 
     return render(request, "cms/testimonials.html", {"testimonials": testimonials})
+
+
+def cms_testimonial_edit(request, pk):
+    guard = _require_cms(request)
+    if guard:
+        return guard
+    denied = _require_roles(request, MEDIA_MANAGER_ROLES)
+    if denied:
+        return denied
+
+    from apps.marketing.models import Testimonial
+    testimonial = get_object_or_404(Testimonial, pk=pk)
+
+    if request.method == "POST":
+        form = TestimonialForm(
+            request.POST,
+            request.FILES,
+            instance=testimonial,
+        )
+        if form.is_valid():
+            consent_must_be_reconfirmed = testimonial.consent_confirmed and any(
+                field in form.changed_data
+                for field in ("name", "title", "content", "photo", "product")
+            )
+            testimonial = form.save(commit=False)
+            if consent_must_be_reconfirmed:
+                testimonial.consent_confirmed = False
+                testimonial.consent_confirmed_at = None
+                testimonial.is_active = False
+                testimonial.is_featured = False
+            testimonial.save()
+            log_action(
+                user=request.user,
+                action=AuditLog.Action.UPDATE,
+                description=f"Testimonial updated: {testimonial.name}",
+                obj=testimonial,
+                request=request,
+            )
+            if consent_must_be_reconfirmed:
+                messages.warning(
+                    request,
+                    "Testimonial content changed. It was unpublished and requires renewed written consent.",
+                )
+            else:
+                messages.success(request, "Testimonial updated.")
+            return redirect("cms:testimonials")
+    else:
+        form = TestimonialForm(instance=testimonial)
+
+    return render(request, "cms/content_form.html", {
+        "page_title": f"Edit testimonial: {testimonial.name}",
+        "page_description": "Update the testimonial. Changes to the customer's identity, quote or photo require renewed consent.",
+        "form": form,
+        "cancel_url": reverse("cms:testimonials"),
+        "submit_label": "Save testimonial",
+        "multipart": True,
+    })
 
 
 # ══════════════════════════════════════════════════════════════════════════════

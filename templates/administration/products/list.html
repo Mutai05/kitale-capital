@@ -10,6 +10,7 @@
     <p class="text-sm text-gray-500 mt-1">Financial terms move through Draft → Pending Review → Approved → Published.</p>
   </div>
   {% if can_edit %}
+  <a href="{% url 'administration:product_categories' %}" class="btn btn-secondary-kit btn-sm">Manage Categories</a>
   <a href="{% url 'administration:products_create' %}" class="btn btn-primary-kit btn-sm">
     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
     Add Product

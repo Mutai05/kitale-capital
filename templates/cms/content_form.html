@@ -1,0 +1,41 @@
+{% extends "cms/base.html" %}
+
+{% block title %}{{ page_title }}{% endblock %}
+{% block breadcrumb %}
+  <span class="text-gray-400 mx-1">/</span>
+  <a href="{{ cancel_url }}" class="hover:text-navy">Content</a>
+  <span class="text-gray-400 mx-1">/</span> {{ page_title }}
+{% endblock %}
+
+{% block cms_content %}
+<div class="page-header">
+  <div>
+    <p class="eyebrow">Content management</p>
+    <h1 class="page-title mt-1">{{ page_title }}</h1>
+    <p class="page-description">{{ page_description }}</p>
+  </div>
+</div>
+
+<section class="surface p-5 sm:p-7">
+  <form method="post" {% if multipart %}enctype="multipart/form-data"{% endif %} class="space-y-5">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+    <div class="alert-error" role="alert">{{ form.non_field_errors }}</div>
+    {% endif %}
+    <div class="grid gap-5 md:grid-cols-2">
+      {% for field in form %}
+      <div class="{% if field.field.widget.input_type == 'checkbox' or field.name == 'answer' or field.name == 'content' or field.name == 'subheading' %}md:col-span-2{% endif %}">
+        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="text-red-600" aria-hidden="true">*</span>{% endif %}</label>
+        {{ field }}
+        {% if field.help_text %}<p class="mt-1 text-xs text-muted">{{ field.help_text }}</p>{% endif %}
+        {% for error in field.errors %}<p id="{{ field.id_for_label }}-error" class="mt-1 text-xs font-medium text-red-700" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+    <div class="flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:justify-end">
+      <a href="{{ cancel_url }}" class="btn-quiet btn">Cancel</a>
+      <button type="submit" class="btn-primary-kit btn">{{ submit_label }}</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

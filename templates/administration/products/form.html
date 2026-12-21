@@ -177,33 +177,50 @@
   <div class="bg-white rounded-xl shadow-card p-5">
     <div class="flex items-center justify-between mb-4">
       <h2 class="font-semibold text-navy text-sm uppercase tracking-wider">Fees & Charges</h2>
-      {% if can_publish %}
-      <span class="text-xs text-gray-400">Removal restricted to publishing roles</span>
+      {% if product.status == 'published' %}
+      <span class="text-xs text-gray-400">Changes to published terms require publishing permission</span>
       {% endif %}
     </div>
     <ul class="divide-y divide-gray-100 mb-4">
-      {% for fee in fees %}
+      {% for fee, fee_edit_form in fee_forms %}
       <li class="py-2 flex items-center justify-between text-sm">
         <div>
           <span class="font-medium text-navy">{{ fee.name }}</span>
           <span class="text-gray-500 text-xs ml-2">
             {% if fee.fee_type == 'percentage' %}{{ fee.amount }}% of principal{% else %}KES {{ fee.amount }}{% endif %}
             · {{ fee.is_upfront|yesno:"upfront,amortised" }}
+            · {{ fee.is_active|yesno:"active,inactive" }}
           </span>
         </div>
-        {% if can_publish %}
-        <form method="post">{% csrf_token %}
+      </li>
+      {% if can_manage_terms %}
+      <li class="pb-3">
+        <form method="post" class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-end">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="save_fee" />
+          <input type="hidden" name="fee_id" value="{{ fee.pk }}" />
+          <div>{% render_field fee_edit_form.name %}</div>
+          <div>{% render_field fee_edit_form.fee_type %}</div>
+          <div>{% render_field fee_edit_form.amount %}</div>
+          <label class="flex items-center gap-2 text-xs">{% render_field fee_edit_form.is_upfront %} paid upfront</label>
+          <label class="flex items-center gap-2 text-xs">{% render_field fee_edit_form.is_active %} shown to customers</label>
+          <div class="sm:col-span-2 flex justify-end">
+            <button type="submit" class="btn btn-xs btn-secondary-kit">Save fee</button>
+          </div>
+        </form>
+        <form method="post" class="mt-2 flex justify-end" onsubmit="return confirm('Remove this fee from the product?')">
+          {% csrf_token %}
           <input type="hidden" name="action" value="delete_fee" />
           <input type="hidden" name="fee_id" value="{{ fee.pk }}" />
-          <button class="btn btn-xs btn-ghost text-red-600">Remove</button>
+          <button type="submit" class="btn btn-xs btn-ghost text-red-600">Remove</button>
         </form>
-        {% endif %}
       </li>
+      {% endif %}
       {% empty %}
       <li class="py-3 text-sm text-gray-400">No fees configured.</li>
       {% endfor %}
     </ul>
-    {% if can_edit %}
+    {% if can_manage_terms %}
     <form method="post" class="flex flex-wrap gap-2 items-end">
       {% csrf_token %}
       <input type="hidden" name="action" value="add_fee" />
@@ -212,6 +229,7 @@
       <div>{% render_field fee_form.amount placeholder="Value" %}
         {% if fee_form.amount.errors %}<p class="form-error">{{ fee_form.amount.errors.0 }}</p>{% endif %}</div>
       <label class="flex items-center gap-1 text-xs pb-2">{% render_field fee_form.is_upfront class+="checkbox checkbox-xs" %} paid upfront</label>
+      <label class="flex items-center gap-1 text-xs pb-2">{% render_field fee_form.is_active class+="checkbox checkbox-xs" %} customer-facing</label>
       <button class="btn btn-sm btn-primary-kit">Add Fee</button>
     </form>
     {% endif %}
@@ -221,23 +239,46 @@
   <div class="bg-white rounded-xl shadow-card p-5">
     <h2 class="font-semibold text-navy text-sm uppercase tracking-wider mb-4">Requirements</h2>
     <ul class="divide-y divide-gray-100 mb-4">
-      {% for req in requirements %}
+      {% for req, req_edit_form in requirement_forms %}
       <li class="py-2 text-sm flex items-center justify-between">
         <span><span class="badge badge-sm bg-navy/10 text-navy mr-2">{{ req.get_requirement_type_display }}</span>
           {{ req.description }}
           {% if not req.is_mandatory %}<span class="text-xs text-gray-400">(optional)</span>{% endif %}</span>
       </li>
+      {% if can_manage_terms %}
+      <li class="pb-3">
+        <form method="post" class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-end">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="save_requirement" />
+          <input type="hidden" name="requirement_id" value="{{ req.pk }}" />
+          <div>{% render_field req_edit_form.requirement_type %}</div>
+          <div>{% render_field req_edit_form.description %}</div>
+          <label class="flex items-center gap-2 text-xs">{% render_field req_edit_form.is_mandatory %} mandatory</label>
+          <div>{% render_field req_edit_form.display_order %}</div>
+          <div class="sm:col-span-2 flex justify-end">
+            <button type="submit" class="btn btn-xs btn-secondary-kit">Save requirement</button>
+          </div>
+        </form>
+        <form method="post" class="mt-2 flex justify-end" onsubmit="return confirm('Remove this product requirement?')">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="delete_requirement" />
+          <input type="hidden" name="requirement_id" value="{{ req.pk }}" />
+          <button type="submit" class="btn btn-xs btn-ghost text-red-600">Remove</button>
+        </form>
+      </li>
+      {% endif %}
       {% empty %}
       <li class="py-3 text-sm text-gray-400">No requirements configured.</li>
       {% endfor %}
     </ul>
-    {% if can_edit %}
+    {% if can_manage_terms %}
     <form method="post" class="flex flex-wrap gap-2 items-end">
       {% csrf_token %}
       <input type="hidden" name="action" value="add_requirement" />
       {% render_field requirement_form.requirement_type %}
       <div class="flex-1 min-w-48">{% render_field requirement_form.description placeholder="Requirement description" %}</div>
       <label class="flex items-center gap-1 text-xs pb-2">{% render_field requirement_form.is_mandatory class+="checkbox checkbox-xs" %} mandatory</label>
+      <div class="w-24">{% render_field requirement_form.display_order %}</div>
       <button class="btn btn-sm btn-primary-kit">Add</button>
     </form>
     {% endif %}

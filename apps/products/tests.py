@@ -70,6 +70,20 @@ class ProductModelTests(TestCase):
 
 
 class PublicProductListingTests(TestCase):
+    def test_empty_catalogue_has_a_truthful_contact_path(self):
+        response = self.client.get(reverse("products:list"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "No financing products are currently listed")
+        self.assertContains(response, reverse("contact:contact"))
+
+    def test_empty_search_results_offer_filter_reset(self):
+        response = self.client.get(reverse("products:list"), {"q": "not-listed"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "No products match these filters")
+        self.assertContains(response, "Clear filters")
+
     def test_filters_are_exposed_and_preserved_across_pagination(self):
         category = ProductCategory.objects.create(name="Business Financing")
         for index in range(13):
@@ -146,6 +160,7 @@ class PublicProductSeoTests(TestCase):
         response = self.client.get(f"{product.get_absolute_url()}?utm_source=newsletter")
 
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'class="home-hero-panel')
         self.assertContains(response, "<title>Growth Loan for Businesses | Kitale Capital</title>", html=True)
         self.assertContains(
             response,

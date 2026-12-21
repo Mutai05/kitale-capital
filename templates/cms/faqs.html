@@ -48,6 +48,7 @@
         </div>
       </div>
       <div class="flex gap-1 flex-shrink-0">
+        <a href="{% url 'cms:faq_edit' faq.pk %}" class="btn btn-xs btn-secondary-kit">Edit</a>
         <form method="post">{% csrf_token %}<input type="hidden" name="action" value="toggle" /><input type="hidden" name="pk" value="{{ faq.pk }}" />
           <button type="submit" class="btn btn-xs btn-ghost {% if faq.is_published %}text-orange-700{% else %}text-green-700{% endif %}">{{ faq.is_published|yesno:"Hide,Show" }}</button></form>
         <form method="post">{% csrf_token %}<input type="hidden" name="action" value="feature" /><input type="hidden" name="pk" value="{{ faq.pk }}" />

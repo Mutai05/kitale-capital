@@ -4,15 +4,18 @@ from unittest.mock import patch
 from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.accounts.models import User
 from apps.blog.models import Article, ArticleCategory
 from apps.marketing.models import (
+    Banner,
     NewsletterBroadcast,
     NewsletterBroadcastRecipient,
     NewsletterSubscriber,
     Testimonial,
 )
+from apps.faqs.models import FAQ, FAQCategory
 from apps.notifications.models import NotificationLog
 from apps.pages.models import Page
 from apps.core.models import NavigationItem, NavigationMenu
@@ -429,6 +432,169 @@ class CmsNavigationWorkflowTests(TestCase):
         )
 
         self.assertFalse(NavigationItem.objects.filter(menu=self.menu).exists())
+
+    def test_existing_menu_item_can_be_edited(self):
+        item = NavigationItem.objects.create(
+            menu=self.menu,
+            label="Old label",
+            url="/old/",
+        )
+
+        response = self.client.post(
+            reverse(
+                "cms:navigation_item_edit",
+                kwargs={"pk": self.menu.pk, "item_pk": item.pk},
+            ),
+            {
+                "label": "Updated label",
+                "url": "/updated/",
+                "display_order": "2",
+                "desktop_visible": "on",
+                "mobile_visible": "on",
+            },
+        )
+
+        self.assertRedirects(response, self.url)
+        item.refresh_from_db()
+        self.assertEqual(item.label, "Updated label")
+        self.assertEqual(item.url, "/updated/")
+        self.assertEqual(item.display_order, 2)
+
+    def test_existing_menu_item_rejects_unsafe_edit_url(self):
+        item = NavigationItem.objects.create(
+            menu=self.menu,
+            label="Safe label",
+            url="/safe/",
+        )
+
+        response = self.client.post(
+            reverse(
+                "cms:navigation_item_edit",
+                kwargs={"pk": self.menu.pk, "item_pk": item.pk},
+            ),
+            {
+                "label": "Unsafe link",
+                "url": "javascript:alert(1)",
+                "display_order": "0",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        item.refresh_from_db()
+        self.assertEqual(item.url, "/safe/")
+
+
+class CmsEditorialEditTests(TestCase):
+    def setUp(self):
+        manager = User.objects.create_user(
+            email="editorial-manager@example.com",
+            password="StrongPassword1!",
+            first_name="Editorial",
+            last_name="Manager",
+            role=User.Role.CMS_ADMIN,
+        )
+        self.client.force_login(manager)
+
+    def test_faq_content_can_be_edited_without_changing_publication_state(self):
+        category = FAQCategory.objects.create(name="Applications", slug="applications")
+        faq = FAQ.objects.create(
+            category=category,
+            question="Old question?",
+            answer="Old answer.",
+            is_published=False,
+        )
+
+        response = self.client.post(
+            reverse("cms:faq_edit", kwargs={"pk": faq.pk}),
+            {
+                "question": "Updated question?",
+                "answer": "Updated answer.",
+                "category": category.pk,
+                "display_order": "2",
+            },
+        )
+
+        self.assertRedirects(response, reverse("cms:faqs"))
+        faq.refresh_from_db()
+        self.assertEqual(faq.question, "Updated question?")
+        self.assertEqual(faq.answer, "Updated answer.")
+        self.assertEqual(faq.display_order, 2)
+        self.assertFalse(faq.is_published)
+
+    def test_banner_can_be_edited_and_rejects_unsafe_cta(self):
+        banner = Banner.objects.create(
+            name="Old banner",
+            heading="Old heading",
+            cta_url="/old/",
+        )
+        edit_url = reverse("cms:banner_edit", kwargs={"pk": banner.pk})
+
+        response = self.client.post(
+            edit_url,
+            {
+                "name": "Updated banner",
+                "heading": "Updated heading",
+                "subheading": "Supporting copy",
+                "cta_label": "Learn more",
+                "cta_url": "javascript:alert(1)",
+                "display_order": "1",
+                "start_date": "",
+                "end_date": "",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        banner.refresh_from_db()
+        self.assertEqual(banner.name, "Old banner")
+        self.assertEqual(banner.cta_url, "/old/")
+
+        response = self.client.post(
+            edit_url,
+            {
+                "name": "Updated banner",
+                "heading": "Updated heading",
+                "subheading": "Supporting copy",
+                "cta_label": "Learn more",
+                "cta_url": "/learn-more/",
+                "display_order": "1",
+                "start_date": "",
+                "end_date": "",
+            },
+        )
+
+        self.assertRedirects(response, reverse("cms:banners"))
+        banner.refresh_from_db()
+        self.assertEqual(banner.name, "Updated banner")
+        self.assertEqual(banner.cta_url, "/learn-more/")
+
+    def test_testimonial_content_edit_revokes_consent_and_unpublishes(self):
+        testimonial = Testimonial.objects.create(
+            name="Customer",
+            content="Approved original words.",
+            is_active=True,
+            is_featured=True,
+            consent_confirmed=True,
+            consent_confirmed_at=timezone.now(),
+        )
+
+        response = self.client.post(
+            reverse("cms:testimonial_edit", kwargs={"pk": testimonial.pk}),
+            {
+                "name": "Customer",
+                "title": "",
+                "content": "Changed words need renewed approval.",
+                "product": "",
+                "display_order": "0",
+            },
+        )
+
+        self.assertRedirects(response, reverse("cms:testimonials"))
+        testimonial.refresh_from_db()
+        self.assertEqual(testimonial.content, "Changed words need renewed approval.")
+        self.assertFalse(testimonial.consent_confirmed)
+        self.assertIsNone(testimonial.consent_confirmed_at)
+        self.assertFalse(testimonial.is_active)
+        self.assertFalse(testimonial.is_featured)
 
 
 class NewsletterDeliveryCommandTests(TestCase):

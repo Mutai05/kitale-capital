@@ -11,7 +11,7 @@ and writes audit entries for sensitive operations.
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.core.paginator import Paginator
 from django.core.files.storage import FileSystemStorage
 from django.http import FileResponse, Http404, HttpResponseForbidden
@@ -31,7 +31,7 @@ from apps.applications.forms import DocumentUploadForm, FollowUpForm
 from apps.applications.workflow import ALLOWED_TRANSITIONS, can_transition, DECISION_STATUSES
 from apps.customers.models import Customer, CustomerNote
 from apps.products.models import Product, ProductCategory, ProductFee, ProductRequirement
-from apps.products.forms import ProductForm, ProductFeeForm, ProductRequirementForm
+from apps.products.forms import CategoryForm, ProductForm, ProductFeeForm, ProductRequirementForm
 from apps.products.workflow import can_transition as product_can_transition
 from apps.branches.models import Branch
 from apps.support.models import SupportTicket, SupportMessage
@@ -556,6 +556,67 @@ PRODUCT_ACTION_LABELS = {
 }
 
 
+def product_categories(request):
+    guard = _require_admin(request)
+    if guard:
+        return guard
+    if not can_edit_products(request.user):
+        return _deny(request, "You may not manage product categories.")
+
+    category = None
+    if request.method == "POST":
+        category_id = request.POST.get("category_id")
+        if category_id:
+            category = get_object_or_404(ProductCategory, pk=category_id)
+        action = request.POST.get("action")
+        if (
+            action not in {"create", "save"}
+            or (action == "create" and category is not None)
+            or (action == "save" and category is None)
+        ):
+            messages.error(request, "Choose a valid category action.")
+            return redirect("administration:product_categories")
+
+        form = CategoryForm(request.POST, instance=category)
+        if form.is_valid():
+            if (
+                category
+                and not form.cleaned_data["is_active"]
+                and Product.objects.filter(
+                    category=category,
+                    status=Product.Status.PUBLISHED,
+                ).exists()
+            ):
+                form.add_error(
+                    "is_active",
+                    "Move or unpublish this category's live products before archiving it.",
+                )
+            else:
+                category = form.save()
+                log_action(
+                    user=request.user,
+                    action=AuditLog.Action.UPDATE if category_id else AuditLog.Action.CREATE,
+                    description=f"Product category saved: {category.name}",
+                    obj=category,
+                    request=request,
+                )
+                messages.success(request, f"Category '{category.name}' saved.")
+                return redirect("administration:product_categories")
+    else:
+        category_id = request.GET.get("edit")
+        if category_id:
+            category = get_object_or_404(ProductCategory, pk=category_id)
+        form = CategoryForm(instance=category)
+
+    return render(request, "administration/products/categories.html", {
+        "categories": ProductCategory.objects.annotate(
+            product_count=Count("products")
+        ).order_by("display_order", "name"),
+        "category": category,
+        "form": form,
+    })
+
+
 def products_list(request):
     guard = _require_admin(request)
     if guard:
@@ -583,6 +644,15 @@ def _product_guard(request, product=None):
 
     if action == "save":
         return "save", None
+    if action in {
+        "add_fee",
+        "save_fee",
+        "delete_fee",
+        "add_requirement",
+        "save_requirement",
+        "delete_requirement",
+    }:
+        return None, None
 
     if action not in PRODUCT_ACTION_LABELS:
         messages.error(request, "Unknown product action.")
@@ -679,7 +749,11 @@ def products_edit(request, pk):
                     )
                     if material and not can_publish_products(request.user):
                         messages.error(request, "Material term changes to a published product must be submitted for review.")
-                        return render(request, "administration/products/form.html", _product_ctx(product, form))
+                        return render(
+                            request,
+                            "administration/products/form.html",
+                            _product_ctx(product, form, user=request.user),
+                        )
                     form.save()
                     if material:
                         product.status = Product.Status.PENDING_REVIEW
@@ -692,7 +766,11 @@ def products_edit(request, pk):
                     messages.success(request, "Product saved.")
             else:
                 messages.error(request, "Please correct the highlighted fields.")
-            return render(request, "administration/products/form.html", _product_ctx(product, form))
+            return render(
+                request,
+                "administration/products/form.html",
+                _product_ctx(product, form, user=request.user),
+            )
 
         elif verb:
             _, target_status = PRODUCT_ACTION_LABELS[
@@ -713,24 +791,82 @@ def products_edit(request, pk):
             return redirect("administration:products_edit", pk=product.pk)
 
         elif request.POST.get("action") == "add_fee":
-            if not can_edit_products(request.user):
+            if not can_edit_products(request.user) or (
+                product.status == Product.Status.PUBLISHED
+                and not can_publish_products(request.user)
+            ):
                 return _deny(request, "You may not configure product fees.")
             fee_form = ProductFeeForm(request.POST)
             if fee_form.is_valid():
                 fee = fee_form.save(commit=False)
                 fee.product = product
                 fee.save()
+                log_action(
+                    user=request.user,
+                    action=AuditLog.Action.CREATE,
+                    description=f"Fee added to {product.name}: {fee.name}",
+                    obj=product,
+                    request=request,
+                )
                 messages.success(request, "Fee added.")
+            else:
+                context = _product_ctx(
+                    product,
+                    ProductForm(instance=product),
+                    user=request.user,
+                )
+                context["fee_form"] = fee_form
+                return render(request, "administration/products/form.html", context)
             return redirect("administration:products_edit", pk=product.pk)
 
+        elif request.POST.get("action") == "save_fee":
+            if not can_edit_products(request.user) or (
+                product.status == Product.Status.PUBLISHED
+                and not can_publish_products(request.user)
+            ):
+                return _deny(request, "You may not configure product fees.")
+            fee = get_object_or_404(
+                ProductFee,
+                pk=request.POST.get("fee_id"),
+                product=product,
+            )
+            fee_form = ProductFeeForm(request.POST, instance=fee)
+            if fee_form.is_valid():
+                fee = fee_form.save()
+                log_action(
+                    user=request.user,
+                    action=AuditLog.Action.UPDATE,
+                    description=f"Fee updated on {product.name}: {fee.name}",
+                    obj=product,
+                    request=request,
+                )
+                messages.success(request, f"Fee '{fee.name}' updated.")
+                return redirect("administration:products_edit", pk=product.pk)
+            context = _product_ctx(
+                product,
+                ProductForm(instance=product),
+                user=request.user,
+                fee_form_overrides={fee.pk: fee_form},
+            )
+            return render(request, "administration/products/form.html", context)
+
         elif request.POST.get("action") == "delete_fee":
-            if not can_publish_products(request.user):
+            if not can_edit_products(request.user) or (
+                product.status == Product.Status.PUBLISHED
+                and not can_publish_products(request.user)
+            ):
                 return _deny(request, "Only authorised administrators may remove product fees.")
-            ProductFee.objects.filter(pk=request.POST.get("fee_id"), product=product).delete()
+            fee = get_object_or_404(
+                ProductFee,
+                pk=request.POST.get("fee_id"),
+                product=product,
+            )
+            fee_name = fee.name
+            fee.delete()
             log_action(
                 user=request.user,
-                action=AuditLog.Action.UPDATE,
-                description=f"Fee removed from {product.name}",
+                action=AuditLog.Action.DELETE,
+                description=f"Fee removed from {product.name}: {fee_name}",
                 obj=product,
                 request=request,
             )
@@ -738,26 +874,133 @@ def products_edit(request, pk):
             return redirect("administration:products_edit", pk=product.pk)
 
         elif request.POST.get("action") == "add_requirement":
-            if not can_edit_products(request.user):
+            if not can_edit_products(request.user) or (
+                product.status == Product.Status.PUBLISHED
+                and not can_publish_products(request.user)
+            ):
                 return _deny(request, "You may not change product requirements.")
             req_form = ProductRequirementForm(request.POST)
             if req_form.is_valid():
                 req = req_form.save(commit=False)
                 req.product = product
                 req.save()
+                log_action(
+                    user=request.user,
+                    action=AuditLog.Action.CREATE,
+                    description=f"Requirement added to {product.name}: {req.description}",
+                    obj=product,
+                    request=request,
+                )
                 messages.success(request, "Requirement added.")
+            else:
+                context = _product_ctx(
+                    product,
+                    ProductForm(instance=product),
+                    user=request.user,
+                )
+                context["requirement_form"] = req_form
+                return render(request, "administration/products/form.html", context)
+            return redirect("administration:products_edit", pk=product.pk)
+
+        elif request.POST.get("action") == "save_requirement":
+            if not can_edit_products(request.user) or (
+                product.status == Product.Status.PUBLISHED
+                and not can_publish_products(request.user)
+            ):
+                return _deny(request, "You may not change product requirements.")
+            requirement = get_object_or_404(
+                ProductRequirement,
+                pk=request.POST.get("requirement_id"),
+                product=product,
+            )
+            req_form = ProductRequirementForm(request.POST, instance=requirement)
+            if req_form.is_valid():
+                requirement = req_form.save()
+                log_action(
+                    user=request.user,
+                    action=AuditLog.Action.UPDATE,
+                    description=f"Requirement updated on {product.name}: {requirement.description}",
+                    obj=product,
+                    request=request,
+                )
+                messages.success(request, "Requirement updated.")
+                return redirect("administration:products_edit", pk=product.pk)
+            context = _product_ctx(
+                product,
+                ProductForm(instance=product),
+                user=request.user,
+                requirement_form_overrides={requirement.pk: req_form},
+            )
+            return render(request, "administration/products/form.html", context)
+
+        elif request.POST.get("action") == "delete_requirement":
+            if not can_edit_products(request.user) or (
+                product.status == Product.Status.PUBLISHED
+                and not can_publish_products(request.user)
+            ):
+                return _deny(request, "You may not remove product requirements.")
+            requirement = get_object_or_404(
+                ProductRequirement,
+                pk=request.POST.get("requirement_id"),
+                product=product,
+            )
+            description = requirement.description
+            requirement.delete()
+            log_action(
+                user=request.user,
+                action=AuditLog.Action.DELETE,
+                description=f"Requirement removed from {product.name}: {description}",
+                obj=product,
+                request=request,
+            )
+            messages.success(request, "Requirement removed.")
             return redirect("administration:products_edit", pk=product.pk)
 
     form = ProductForm(instance=product)
-    return render(request, "administration/products/form.html", _product_ctx(product, form))
+    return render(
+        request,
+        "administration/products/form.html",
+        _product_ctx(product, form, user=request.user),
+    )
 
 
-def _product_ctx(product, form):
+def _product_ctx(
+    product,
+    form,
+    user,
+    fee_form_overrides=None,
+    requirement_form_overrides=None,
+):
+    fees = list(product.fees.all()) if product else []
+    requirements = list(product.product_requirements.all()) if product else []
     return {
         "form": form,
         "product": product,
-        "fees": product.fees.all() if product else [],
-        "requirements": product.product_requirements.all() if product else [],
+        "fees": fees,
+        "requirements": requirements,
+        "fee_forms": [
+            (fee, (fee_form_overrides or {}).get(fee.pk) or ProductFeeForm(instance=fee))
+            for fee in fees
+        ],
+        "requirement_forms": [
+            (
+                requirement,
+                (requirement_form_overrides or {}).get(requirement.pk)
+                or ProductRequirementForm(instance=requirement),
+            )
+            for requirement in requirements
+        ],
+        "can_edit": can_edit_products(user),
+        "can_review": can_review_products(user),
+        "can_publish": can_publish_products(user),
+        "can_manage_terms": bool(
+            product
+            and can_edit_products(user)
+            and (
+                product.status != Product.Status.PUBLISHED
+                or can_publish_products(user)
+            )
+        ),
         "fee_form": ProductFeeForm(),
         "requirement_form": ProductRequirementForm(),
     }
