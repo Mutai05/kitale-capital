@@ -36,7 +36,14 @@ class ProductListView(ListView):
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx["categories"] = ProductCategory.objects.filter(is_active=True).order_by("display_order")
+        ctx["categories"] = (
+            ProductCategory.objects.filter(
+                is_active=True,
+                products__status=Product.Status.PUBLISHED,
+            )
+            .distinct()
+            .order_by("display_order", "name")
+        )
         ctx["selected_category"] = self.request.GET.get("category", "")
         ctx["customer_types"] = [
             choice for choice in Product.CustomerType.choices

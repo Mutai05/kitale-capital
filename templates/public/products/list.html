@@ -10,9 +10,14 @@
   <div class="container-site">
   <div class="home-hero-panel grid items-center gap-7 p-5 sm:p-9 lg:grid-cols-[1fr_0.8fr] lg:gap-12 lg:p-12">
     <div>
+      <nav class="mb-5 text-xs font-medium text-muted" aria-label="Breadcrumb">
+        <a href="{% url 'core:home' %}" class="hover:text-emerald">Home</a>
+        <span class="mx-1.5" aria-hidden="true">/</span>
+        <span aria-current="page">Loan products</span>
+      </nav>
       <p class="eyebrow mb-3 text-emerald">Find a product that fits</p>
-      <h1 class="font-display text-4xl font-extrabold leading-tight tracking-tight text-navy sm:text-5xl">Financing for your next step.</h1>
-      <p class="mt-4 max-w-2xl text-base leading-relaxed text-body md:text-lg">Explore available options, review the requirements, and estimate repayments before you apply.</p>
+      <h1 class="font-display text-4xl font-extrabold leading-tight tracking-tight text-navy sm:text-5xl">Explore financing, clearly laid out.</h1>
+      <p class="mt-4 max-w-2xl text-base leading-relaxed text-body md:text-lg">Browse published options, compare their key details, and review the full requirements before deciding what to do next.</p>
       <a href="{% url 'calculators:calculator' %}" class="btn-secondary-kit btn mt-6 min-h-11">Estimate a repayment <span aria-hidden="true">→</span></a>
     </div>
     <figure class="relative overflow-hidden rounded-3xl border-[5px] border-white shadow-shell-lg">
@@ -22,13 +27,21 @@
   </div>
   </div>
 </section>
-<section class="section bg-[#f7f6f1]">
+<section id="product-results" class="section scroll-mt-24 bg-[#f7f6f1]">
   <div class="container-site">
+    <div class="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <p class="eyebrow text-emerald">Published options</p>
+        <h2 class="section-heading mt-1">Compare financing products</h2>
+        <p class="mt-2 max-w-2xl text-sm leading-relaxed text-body">Check the customer type, financing range, repayment term and interest method shown for each product. Full fees and requirements are on its details page.</p>
+      </div>
+      {% if paginator.count %}<span class="inline-flex w-fit rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-navy">{{ paginator.count }} option{{ paginator.count|pluralize }}</span>{% endif %}
+    </div>
     {% if categories %}
     <nav class="mb-5 flex flex-wrap gap-2" aria-label="Browse product categories">
-      <a href="{% url 'products:list' %}" class="rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-navy shadow-sm transition hover:border-emerald hover:text-emerald">All products</a>
+      <a href="{% url 'products:list' %}" {% if not selected_category %}aria-current="true"{% endif %} class="{% if not selected_category %}border-emerald bg-emerald text-white{% else %}border-line bg-white text-navy hover:border-emerald hover:text-emerald{% endif %} rounded-full border px-4 py-2 text-sm font-semibold shadow-sm transition">All products</a>
       {% for cat in categories %}
-      <a href="{% url 'products:list' %}?category={{ cat.slug }}" class="rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-navy shadow-sm transition hover:border-emerald hover:text-emerald">{{ cat.name }}</a>
+      <a href="{% url 'products:list' %}?category={{ cat.slug }}" {% if selected_category == cat.slug %}aria-current="true"{% endif %} class="{% if selected_category == cat.slug %}border-emerald bg-emerald text-white{% else %}border-line bg-white text-navy hover:border-emerald hover:text-emerald{% endif %} rounded-full border px-4 py-2 text-sm font-semibold shadow-sm transition">{{ cat.name }}</a>
       {% endfor %}
     </nav>
     {% endif %}
@@ -63,19 +76,19 @@
       </div>
     </form>
 
-    <p class="mb-5 text-sm text-muted" role="status">{{ paginator.count }} product{{ paginator.count|pluralize }} found.</p>
+    <p class="sr-only mb-5 text-sm text-muted" role="status" aria-live="polite">{{ paginator.count }} product{{ paginator.count|pluralize }} found.</p>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
       {% for product in products %}
-      <div class="product-card">
+      <article class="product-card">
         {% if product.featured_image %}
-        <img src="{{ product.featured_image.url }}" alt="{{ product.name }}" class="product-card-image" loading="lazy" />
+        <img src="{{ product.featured_image.url }}" alt="{{ product.name }}" class="product-card-image" loading="lazy" decoding="async" />
         {% elif "agri" in product.category.slug or "farm" in product.slug or "dairy" in product.slug %}
-        <img src="{% static 'images/kenyan-farm-enterprise.webp' %}" alt="Illustrative photo of a Kenyan agribusiness owner beside fresh crops and produce" class="product-card-image" loading="lazy" />
+        <img src="{% static 'images/kenyan-farm-enterprise.webp' %}" alt="Illustrative photo of a Kenyan agribusiness owner beside fresh crops and produce" class="product-card-image" loading="lazy" decoding="async" />
         {% elif "business" in product.category.slug or "sme" in product.slug %}
-        <img src="{% static 'images/kenyan-market-enterprise.webp' %}" alt="Illustrative photo of a Kenyan shop owner in a neighborhood business" class="product-card-image" loading="lazy" />
+        <img src="{% static 'images/kenyan-market-enterprise.webp' %}" alt="Illustrative photo of a Kenyan shop owner in a neighborhood business" class="product-card-image" loading="lazy" decoding="async" />
         {% elif "salary" in product.category.slug or "check-off" in product.slug %}
-        <img src="{% static 'images/kenyan-finance-advisory.webp' %}" alt="Illustrative photo of a Kenyan business owner and financial adviser reviewing records" class="product-card-image" loading="lazy" />
+        <img src="{% static 'images/kenyan-finance-advisory.webp' %}" alt="Illustrative photo of a Kenyan business owner and financial adviser reviewing records" class="product-card-image" loading="lazy" decoding="async" />
         {% else %}
         <div class="product-card-image flex items-center justify-center bg-gradient-to-br from-navy to-navy-700 text-white">
           <div class="text-center">
@@ -88,15 +101,32 @@
           <span class="badge-emerald badge-sm mb-2">{{ product.category.name }}</span>
           <h2 class="product-card-title">{{ product.name }}</h2>
           <p class="product-card-description">{{ product.short_description|truncatewords:20 }}</p>
-          {% if product.minimum_amount and product.maximum_amount %}
-          <p class="text-xs font-medium text-slate-500 mb-4">KES {{ product.minimum_amount|floatformat:0|intcomma }}–{{ product.maximum_amount|floatformat:0|intcomma }}</p>
-          {% endif %}
+          <dl class="my-4 grid grid-cols-2 gap-2 rounded-xl border border-line bg-brand-bg p-3 text-xs">
+            {% if product.minimum_amount and product.maximum_amount %}
+            <div class="col-span-2 border-b border-line pb-2">
+              <dt class="font-medium text-muted">Financing range</dt>
+              <dd class="mt-1 font-bold text-navy">KES {{ product.minimum_amount|floatformat:0|intcomma }} – {{ product.maximum_amount|floatformat:0|intcomma }}</dd>
+            </div>
+            {% endif %}
+            <div class="{% if product.minimum_amount and product.maximum_amount %}pt-1{% endif %}">
+              <dt class="font-medium text-muted">Repayment term</dt>
+              <dd class="mt-1 font-bold text-navy">{{ product.minimum_term }}-{{ product.maximum_term }} {{ product.get_term_unit_display|lower }}</dd>
+            </div>
+            <div class="{% if product.minimum_amount and product.maximum_amount %}pt-1{% endif %}">
+              <dt class="font-medium text-muted">Interest method</dt>
+              <dd class="mt-1 font-bold text-navy">{{ product.get_interest_type_display }}</dd>
+            </div>
+            <div class="col-span-2 border-t border-line pt-2">
+              <dt class="font-medium text-muted">Customer type</dt>
+              <dd class="mt-1 font-bold text-navy">{{ product.get_target_customer_display }}</dd>
+            </div>
+          </dl>
           <div class="product-card-actions">
             <a href="{{ product.get_absolute_url }}" class="btn-secondary-kit btn btn-sm flex-1">Learn More</a>
             <a href="{% url 'applications:start_with_product' product.slug %}" class="btn-primary-kit btn btn-sm flex-1">Apply</a>
           </div>
         </div>
-      </div>
+      </article>
       {% empty %}
       <div class="col-span-full empty-state surface">
         <div class="empty-state-icon"><svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0l-3.5-3.5a2 2 0 00-2.8 0L10 15m10-2l-3.5 3.5a2 2 0 01-2.8 0L10 15m0 0l-2.5 2.5a2 2 0 01-2.8 0L4 17"/></svg></div>

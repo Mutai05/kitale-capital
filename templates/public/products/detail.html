@@ -76,9 +76,11 @@
   <div class="container-site">
     <div class="product-facts-panel grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-5">
       <div class="product-fact">
-        <div class="product-fact-label">Loan Amount</div>
+        <div class="product-fact-label">Financing Range</div>
         <div class="product-fact-value">
+          {% if product.minimum_amount and product.maximum_amount %}
           KES {{ product.minimum_amount|floatformat:"-2"|intcomma }} – {{ product.maximum_amount|floatformat:"-2"|intcomma }}
+          {% else %}Contact for range{% endif %}
         </div>
       </div>
       <div class="product-fact">
@@ -93,7 +95,10 @@
       </div>
       <div class="product-fact">
         <div class="product-fact-label">Interest Rate</div>
-        <div class="product-fact-value">{{ product.interest_rate|floatformat:2 }}% per month</div>
+        <div class="product-fact-value">
+          {% if product.interest_rate %}{{ product.interest_rate|floatformat:2 }}% per month
+          {% else %}<a href="{% url 'contact:contact' %}" class="underline decoration-white/60 underline-offset-2 hover:text-emerald">Contact for current details</a>{% endif %}
+        </div>
       </div>
       <div class="product-fact last:col-span-2 md:last:col-span-1">
         <div class="product-fact-label">Target Customer</div>
@@ -155,9 +160,10 @@
         {% endif %}
 
         <!-- Required Documents -->
-        {% if requirements %}
+        {% if requirements or product.requirements %}
         <div class="product-detail-card border-t-2 border-emerald/60 p-6 md:p-8">
           <h2 class="text-xl font-bold text-navy mb-4">Required Documents</h2>
+          {% if requirements %}
           <ul class="space-y-3">
             {% for req in requirements %}
             <li class="flex items-start gap-3">
@@ -168,6 +174,7 @@
             </li>
             {% endfor %}
           </ul>
+          {% endif %}
           {% if product.requirements %}
           <div class="mt-4 prose max-w-none text-gray-700 text-sm">{{ product.requirements|linebreaks }}</div>
           {% endif %}
@@ -224,13 +231,15 @@
           <h3 class="font-semibold text-navy mb-3 text-sm uppercase tracking-wider">Fees & Charges</h3>
           <ul class="space-y-2">
             {% for fee in fees %}
-            <li class="flex justify-between items-center text-sm">
-              <span class="text-gray-600">{{ fee.name }}</span>
-              <span class="font-medium text-navy">
-                {% if fee.fee_type == 'percentage' %}{{ fee.amount|floatformat:"-2" }}% of principal{% else %}KES {{ fee.amount|floatformat:"-2"|intcomma }}{% endif %}
-              </span>
+            <li class="border-b border-line pb-2 last:border-0 last:pb-0">
+              <div class="flex items-start justify-between gap-3 text-sm">
+                <span class="font-medium text-body">{{ fee.name }}</span>
+                <span class="shrink-0 font-bold text-navy">
+                  {% if fee.fee_type == 'percentage' %}{{ fee.amount|floatformat:"-2" }}% of principal{% else %}KES {{ fee.amount|floatformat:"-2"|intcomma }}{% endif %}
+                </span>
+              </div>
+              <span class="mt-1 block text-xs text-muted">{% if fee.is_upfront %}Due upfront{% else %}Included in instalments{% endif %}</span>
             </li>
-            <li class="ml-1 text-xs text-gray-500">{% if fee.is_upfront %}Due upfront{% else %}Included in instalments{% endif %}</li>
             {% endfor %}
           </ul>
           <p class="text-xs text-gray-400 mt-3">Subject to change. Contact us for a confirmed quotation.</p>
@@ -238,7 +247,7 @@
         {% endif %}
 
         <!-- Mini calculator -->
-        {% if product.calculator_enabled and product.term_unit == "months" %}
+        {% if product.calculator_enabled and product.term_unit == "months" and product.minimum_amount > 0 and product.maximum_amount >= product.minimum_amount %}
         <div class="surface p-5">
           <h3 class="font-semibold text-navy mb-4 text-sm uppercase tracking-wider">Quick Estimate</h3>
           <form method="post"
@@ -275,12 +284,17 @@
           <div id="product-calc-result" class="mt-4" aria-live="polite" aria-atomic="true"></div>
           <p class="text-xs text-gray-400 mt-2">Estimates only. Not a loan offer.</p>
         </div>
-        {% elif product.calculator_enabled %}
+        {% elif product.calculator_enabled and product.term_unit != "months" %}
         <div class="surface p-5">
           <h3 class="font-semibold text-navy mb-2 text-sm uppercase tracking-wider">Repayment Estimate</h3>
           <p class="text-sm text-gray-600">This product's repayment period is measured in {{ product.get_term_unit_display|lower }}. Contact our team for an indicative quotation.</p>
           <a href="{% url 'contact:contact' %}" class="btn-secondary-kit btn btn-sm mt-4 w-full">Request a Quote</a>
         </div>
+        {% elif product.calculator_enabled %}
+        <div class="surface p-5">
+          <h3 class="font-semibold text-navy mb-2 text-sm uppercase tracking-wider">Repayment Estimate</h3>
+          <p class="text-sm text-gray-600">A calculator estimate is not available until this product has a published financing range. Contact our team for current details.</p>
+          <a href="{% url 'contact:contact' %}" class="btn-secondary-kit btn btn-sm mt-4 w-full">Request a Quote</a>
         {% endif %}
 
         <!-- Apply CTA box -->
@@ -313,13 +327,13 @@
       {% for rp in related_products %}
       <div class="product-card">
         {% if rp.featured_image %}
-        <img src="{{ rp.featured_image.url }}" alt="{{ rp.name }}" class="product-card-image" loading="lazy" />
+        <img src="{{ rp.featured_image.url }}" alt="{{ rp.name }}" class="product-card-image" loading="lazy" decoding="async" />
         {% elif "agri" in rp.category.slug or "farm" in rp.slug or "dairy" in rp.slug %}
-        <img src="{% static 'images/kenyan-farm-enterprise.webp' %}" alt="Illustrative photo of a Kenyan agribusiness" class="product-card-image" loading="lazy" />
+        <img src="{% static 'images/kenyan-farm-enterprise.webp' %}" alt="Illustrative photo of a Kenyan agribusiness" class="product-card-image" loading="lazy" decoding="async" />
         {% elif "business" in rp.category.slug or "sme" in rp.slug %}
-        <img src="{% static 'images/kenyan-market-enterprise.webp' %}" alt="Illustrative photo of a Kenyan small business" class="product-card-image" loading="lazy" />
+        <img src="{% static 'images/kenyan-market-enterprise.webp' %}" alt="Illustrative photo of a Kenyan small business" class="product-card-image" loading="lazy" decoding="async" />
         {% else %}
-        <img src="{% static 'images/kenyan-finance-advisory.webp' %}" alt="Illustrative photo of a financial guidance conversation" class="product-card-image" loading="lazy" />
+        <img src="{% static 'images/kenyan-finance-advisory.webp' %}" alt="Illustrative photo of a financial guidance conversation" class="product-card-image" loading="lazy" decoding="async" />
         {% endif %}
         <div class="product-card-body">
           <h3 class="product-card-title">{{ rp.name }}</h3>

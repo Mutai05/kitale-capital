@@ -47,6 +47,42 @@
     </div>
     {% endif %}
   </div>
+  {% with first_payment=result.schedule.0 final_payment=result.schedule|last %}
+  <section class="rounded-xl border border-white/15 bg-white/5 p-4" aria-labelledby="calc-payment-breakdown">
+    <h3 id="calc-payment-breakdown" class="font-semibold text-white">Instalment breakdown</h3>
+    <p class="mt-1 text-xs leading-relaxed text-navy-200">These components come from the estimate schedule. Fees due upfront are shown separately above.</p>
+    <div class="mt-3 grid gap-3 {% if result.num_instalments > 1 %}sm:grid-cols-2{% endif %}">
+      <div class="rounded-lg bg-white/5 p-3">
+        <h4 class="text-sm font-semibold text-white">First instalment</h4>
+        <dl class="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+          <dt class="text-navy-200">Principal</dt>
+          <dd class="text-right text-white">KES {{ first_payment.principal_payment|floatformat:2|intcomma }}</dd>
+          <dt class="text-navy-200">Interest</dt>
+          <dd class="text-right text-white">KES {{ first_payment.interest_payment|floatformat:2|intcomma }}</dd>
+          <dt class="text-navy-200">Fees</dt>
+          <dd class="text-right text-white">KES {{ first_payment.fee_payment|floatformat:2|intcomma }}</dd>
+          <dt class="border-t border-white/10 pt-2 font-semibold text-white">Total</dt>
+          <dd class="border-t border-white/10 pt-2 text-right font-semibold text-gold">KES {{ first_payment.total_payment|floatformat:2|intcomma }}</dd>
+        </dl>
+      </div>
+      {% if result.num_instalments > 1 %}
+      <div class="rounded-lg bg-white/5 p-3">
+        <h4 class="text-sm font-semibold text-white">Final instalment</h4>
+        <dl class="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+          <dt class="text-navy-200">Principal</dt>
+          <dd class="text-right text-white">KES {{ final_payment.principal_payment|floatformat:2|intcomma }}</dd>
+          <dt class="text-navy-200">Interest</dt>
+          <dd class="text-right text-white">KES {{ final_payment.interest_payment|floatformat:2|intcomma }}</dd>
+          <dt class="text-navy-200">Fees</dt>
+          <dd class="text-right text-white">KES {{ final_payment.fee_payment|floatformat:2|intcomma }}</dd>
+          <dt class="border-t border-white/10 pt-2 font-semibold text-white">Total</dt>
+          <dd class="border-t border-white/10 pt-2 text-right font-semibold text-gold">KES {{ final_payment.total_payment|floatformat:2|intcomma }}</dd>
+        </dl>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+  {% endwith %}
   {% if result.interest_type == "interest_only" or result.interest_type == "bullet" %}
   <div class="rounded-xl border border-white/15 p-4">
     <div class="calc-label">Final Instalment (includes principal)</div>

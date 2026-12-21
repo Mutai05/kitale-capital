@@ -108,14 +108,33 @@
   }
 
   .home-hero-section {
-    background: #f7f6f1;
-  }
-
-  .home-hero-panel {
-    @apply relative isolate overflow-hidden rounded-3xl;
     background:
       radial-gradient(ellipse at 92% 10%, rgb(8 120 95 / 10%), transparent 34%),
       linear-gradient(112deg, #eee8d9 0%, #f4f0e7 56%, #e8f2e7 100%);
+  }
+
+  .home-hero-panel {
+    @apply relative isolate overflow-hidden rounded-none;
+    margin-inline: -1rem;
+    background:
+      radial-gradient(ellipse at 92% 10%, rgb(8 120 95 / 10%), transparent 34%),
+      linear-gradient(112deg, #eee8d9 0%, #f4f0e7 56%, #e8f2e7 100%);
+  }
+
+  .home-hero-section .home-hero-panel {
+    background: transparent;
+  }
+
+  @screen sm {
+    .home-hero-panel {
+      margin-inline: -1.5rem;
+    }
+  }
+
+  @screen lg {
+    .home-hero-panel {
+      margin-inline: -2.5rem;
+    }
   }
 
   .home-hero-panel::before {
@@ -444,8 +463,8 @@
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    color: #233044;
-    background: #f7f6f1;
+    color: #fff;
+    background: #10243e;
   }
 
   .site-footer::before {
@@ -453,26 +472,26 @@
     position: absolute;
     z-index: -1;
     inset: 0;
-    background: radial-gradient(ellipse at 80% 0%, rgb(8 120 95 / 6%), transparent 48%);
+    background: radial-gradient(ellipse at 80% 0%, rgb(8 120 95 / 35%), transparent 48%);
     pointer-events: none;
   }
 
   .site-footer-card {
-    @apply overflow-hidden rounded-3xl border border-line bg-white shadow-sm;
+    @apply overflow-visible border-0 bg-transparent shadow-none;
   }
 
   .site-footer-bottom {
-    background: #105460;
+    background: #0b1c2f;
     color: #fff;
   }
 
-  .site-footer .text-white { color: #10243e; }
-  .site-footer .text-navy-200,
-  .site-footer .text-navy-300 { color: #5b6874; }
-  .site-footer .bg-navy-800 { background: #eef2ed; color: #10243e; }
+  .site-footer .text-white { color: #fff; }
+  .site-footer .text-navy-200 { color: rgb(255 255 255 / 72%); }
+  .site-footer .text-navy-300 { color: rgb(255 255 255 / 58%); }
+  .site-footer .bg-navy-800 { background: rgb(255 255 255 / 10%); color: #fff; }
   .site-footer .border-navy-700,
-  .site-footer .border-navy-800 { border-color: #e2e8e4; }
-  .site-footer a:hover { color: #075b49; }
+  .site-footer .border-navy-800 { border-color: rgb(255 255 255 / 16%); }
+  .site-footer a:hover { color: #e2b760; }
   .site-footer-bottom .text-white { color: #fff; }
   .site-footer-bottom .text-navy-300 { color: rgb(255 255 255 / 70%); }
 

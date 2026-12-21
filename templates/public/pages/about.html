@@ -44,8 +44,18 @@
     {% if page %}
     {% if page.content %}
     <article class="mx-auto mb-10 max-w-5xl rounded-3xl border border-line bg-white p-6 shadow-sm sm:p-9 lg:p-12">
+      <p class="eyebrow mb-4 text-emerald">Our story</p>
       <div class="prose prose-navy max-w-none">{{ page.content|linebreaks }}</div>
     </article>
+    {% else %}
+    <div class="mx-auto mb-10 flex max-w-5xl flex-col gap-5 rounded-3xl border border-line bg-white p-6 shadow-sm sm:p-9 md:flex-row md:items-center md:justify-between">
+      <div>
+        <p class="eyebrow text-emerald">Our story</p>
+        <h2 class="mt-2 font-display text-2xl font-bold text-navy">A little more about how we work</h2>
+        <p class="mt-2 max-w-2xl text-sm leading-relaxed text-body">Explore published product information, use the planning tools, or contact the team if you need help finding the right information.</p>
+      </div>
+      <a href="{% url 'contact:contact' %}" class="btn-secondary-kit btn min-h-11 shrink-0">Talk to our team</a>
+    </div>
     {% endif %}
     {% else %}
     <div class="mx-auto mb-10 grid max-w-7xl gap-4 lg:grid-cols-2">
@@ -89,6 +99,40 @@
     </div>
     {% endif %}
 
+    <section class="mx-auto mt-10 max-w-7xl" aria-labelledby="about-approach-heading">
+      <div class="mb-6 max-w-2xl">
+        <p class="eyebrow text-emerald">A practical way forward</p>
+        <h2 id="about-approach-heading" class="section-heading mt-2">Explore, understand, then decide.</h2>
+        <p class="mt-3 leading-relaxed text-body">Use the information and tools on this site to understand the options available to you. Take the time you need to review the details before making a decision.</p>
+      </div>
+      <div class="grid gap-4 md:grid-cols-3">
+        <a href="{% url 'products:list' %}" class="about-value-card group flex flex-col">
+          <span class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-emerald/10 text-emerald" aria-hidden="true">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6.5A2.5 2.5 0 016.5 4H20v14H6.5A2.5 2.5 0 014 15.5v-9zM4 15.5A2.5 2.5 0 016.5 13H20"/></svg>
+          </span>
+          <span class="font-bold text-navy">Understand available options</span>
+          <span class="mt-2 flex-1 text-sm leading-relaxed text-muted">Browse published products and read their requirements, terms, and fees.</span>
+          <span class="mt-4 text-sm font-bold text-emerald group-hover:text-emerald-dark">Explore products <span aria-hidden="true">→</span></span>
+        </a>
+        <a href="{% url 'calculators:calculator' %}" class="about-value-card group flex flex-col">
+          <span class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-gold/20 text-navy" aria-hidden="true">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 4h14v16H5zM8 8h8M8 12h2m4 0h2m-8 4h2m4 0h2"/></svg>
+          </span>
+          <span class="font-bold text-navy">Plan with an estimate</span>
+          <span class="mt-2 flex-1 text-sm leading-relaxed text-muted">Use the calculator for an indicative repayment estimate where an eligible product is available.</span>
+          <span class="mt-4 text-sm font-bold text-emerald group-hover:text-emerald-dark">Open calculator <span aria-hidden="true">→</span></span>
+        </a>
+        <a href="{% url 'support:support' %}" class="about-value-card group flex flex-col">
+          <span class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-navy/5 text-navy" aria-hidden="true">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 5h16v11H8l-4 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 9h8M8 12h5"/></svg>
+          </span>
+          <span class="font-bold text-navy">Get help with your next step</span>
+          <span class="mt-2 flex-1 text-sm leading-relaxed text-muted">Send a support request or contact the team if you need help understanding the information.</span>
+          <span class="mt-4 text-sm font-bold text-emerald group-hover:text-emerald-dark">Visit customer support <span aria-hidden="true">→</span></span>
+        </a>
+      </div>
+    </section>
+
     <section class="home-feature-band mx-auto mt-10 max-w-7xl rounded-3xl p-6 sm:p-9" aria-labelledby="about-next-step-heading">
       <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -96,7 +140,10 @@
           <h2 id="about-next-step-heading" class="mt-1 font-display text-2xl font-bold text-white">Explore the information that matters to you.</h2>
           <p class="mt-2 max-w-2xl text-sm text-white/75">Compare products, check their requirements, or speak with our team.</p>
         </div>
-        <a href="{% url 'products:list' %}" class="btn min-h-12 w-full border-gold bg-gold text-navy hover:bg-gold-light sm:w-auto">View products</a>
+        <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+          <a href="{% url 'products:list' %}" class="btn min-h-12 w-full border-gold bg-gold text-navy hover:bg-gold-light sm:w-auto">View products</a>
+          <a href="{% url 'core:how_to_apply' %}" class="btn min-h-12 w-full border-white/40 bg-white/10 text-white hover:bg-white/20 sm:w-auto">How to apply</a>
+        </div>
       </div>
     </section>
   </div>

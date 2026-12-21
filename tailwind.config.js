@@ -82,7 +82,7 @@ module.exports = {
       },
 
       maxWidth: {
-        site:    "1280px",
+        site:    "1440px",
         content: "1100px",
         prose:   "72ch",
       },

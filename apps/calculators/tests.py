@@ -212,6 +212,10 @@ class CalculatorEstimateViewTests(TestCase):
         self.assertContains(response, "2.00% per month")
         self.assertContains(response, "KES 1,900.00")
         self.assertContains(response, "KES 12,400.00")
+        self.assertContains(response, "Instalment breakdown")
+        self.assertContains(response, "First instalment")
+        self.assertContains(response, "Final instalment")
+        self.assertContains(response, "KES 1,666.67")
 
     def test_standard_post_returns_full_page_and_preserves_inputs(self):
         response = self.client.post(

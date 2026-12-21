@@ -122,8 +122,12 @@ class ApplicationTermUnitTests(TestCase):
 
         initial_form = ApplicationStep1Form(initial={"product": product.pk})
         self.assertIn(
-            "Weekly Loan (1-8 weeks)",
+            "Weekly Loan — KES 1,000.00–KES 10,000.00 · 1-8 weeks",
             [label for _, label in initial_form.fields["product"].choices],
+        )
+        self.assertIn(
+            "within the selected product's displayed KES range",
+            initial_form.fields["requested_amount"].help_text,
         )
         self.assertEqual(
             initial_form.fields["repayment_period"].label,

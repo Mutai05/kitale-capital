@@ -10,9 +10,16 @@ from apps.branches.models import Branch
 class ApplicationProductChoiceField(forms.ModelChoiceField):
     def label_from_instance(self, product):
         unit = product.get_term_unit_display().lower()
+        if product.minimum_amount > 0 and product.maximum_amount >= product.minimum_amount:
+            amount_range = (
+                f"KES {product.minimum_amount:,.2f}–"
+                f"KES {product.maximum_amount:,.2f}"
+            )
+        else:
+            amount_range = "amount range not published"
         return (
-            f"{product.name} "
-            f"({product.minimum_term}-{product.maximum_term} {unit})"
+            f"{product.name} — {amount_range} · "
+            f"{product.minimum_term}-{product.maximum_term} {unit}"
         )
 
 
@@ -25,10 +32,12 @@ class ApplicationStep1Form(AccessibleErrorMixin, forms.Form):
     )
     requested_amount = forms.DecimalField(
         max_digits=14, decimal_places=2, min_value=Decimal("1"),
+        help_text="Enter an amount within the selected product's displayed KES range.",
         widget=forms.NumberInput(attrs={"class": "kc-input w-full", "placeholder": "e.g. 100000"}),
     )
     repayment_period = forms.IntegerField(
         min_value=1,
+        help_text="Choose a period within the selected product's available term.",
         widget=forms.NumberInput(attrs={
             "class": "kc-input w-full",
             "placeholder": "Number of periods",

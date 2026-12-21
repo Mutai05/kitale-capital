@@ -70,6 +70,43 @@ class ProductModelTests(TestCase):
 
 
 class PublicProductListingTests(TestCase):
+    def test_listing_shows_published_product_facts_and_only_available_categories(self):
+        category = ProductCategory.objects.create(name="Business Finance")
+        ProductCategory.objects.create(name="Empty Category")
+        product = Product.objects.create(
+            name="Business Growth Finance",
+            code="LIST-GROWTH",
+            category=category,
+            target_customer=Product.CustomerType.BUSINESS_OWNER,
+            short_description="Financing information for eligible businesses.",
+            description="Review the published product terms.",
+            minimum_amount="10000",
+            maximum_amount="50000",
+            minimum_term=3,
+            maximum_term=12,
+            term_unit=Product.TermUnit.MONTHS,
+            interest_type=Product.InterestType.REDUCING,
+            status=Product.Status.PUBLISHED,
+        )
+
+        response = self.client.get(
+            reverse("products:list"),
+            {"category": category.slug},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, product.name)
+        self.assertEqual(
+            list(response.context["categories"].values_list("name", flat=True)),
+            [category.name],
+        )
+        self.assertContains(response, "KES 10,000 – 50,000")
+        self.assertContains(response, "3-12 months")
+        self.assertContains(response, "Reducing Balance")
+        self.assertContains(response, "Business Owner")
+        self.assertContains(response, 'aria-current="true"')
+        self.assertNotContains(response, "Empty Category")
+
     def test_empty_catalogue_has_a_truthful_contact_path(self):
         response = self.client.get(reverse("products:list"))
 
@@ -198,6 +235,47 @@ class PublicProductSeoTests(TestCase):
         self.assertContains(by_category, "Seasonal Plan")
 
 
+class PublicProductDetailContentTests(TestCase):
+    def setUp(self):
+        self.category = ProductCategory.objects.create(name="Business Finance")
+
+    def test_textual_document_requirements_render_without_structured_requirement_rows(self):
+        product = Product.objects.create(
+            name="Business Starter Finance",
+            code="DETAIL-REQ",
+            category=self.category,
+            short_description="Information for business owners.",
+            description="Review the product information.",
+            requirements="Proof of identity and a current business record.",
+            status=Product.Status.PUBLISHED,
+        )
+
+        response = self.client.get(product.get_absolute_url())
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Required Documents")
+        self.assertContains(response, "Proof of identity and a current business record.")
+
+    def test_missing_monthly_product_range_does_not_render_unusable_calculator(self):
+        product = Product.objects.create(
+            name="Business Finance",
+            code="DETAIL-RANGE",
+            category=self.category,
+            short_description="Information for businesses.",
+            description="Review the product information.",
+            calculator_enabled=True,
+            status=Product.Status.PUBLISHED,
+        )
+
+        response = self.client.get(product.get_absolute_url())
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Contact for range")
+        self.assertContains(response, "A calculator estimate is not available until this product has a published financing range.")
+        self.assertNotContains(response, 'name="amount"')
+        self.assertContains(response, "Request a Quote")
+
+
 class ProductPricingConfigurationTests(TestCase):
     def setUp(self):
         self.category = ProductCategory.objects.create(name="Short Term")
@@ -265,7 +343,8 @@ class ProductPricingConfigurationTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Request a Quote")
-        self.assertContains(response, "0.00% per month")
+        self.assertContains(response, "Contact for current details")
+        self.assertNotContains(response, "0.00% per month")
         self.assertContains(response, "Due upfront")
         self.assertContains(response, "Included in instalments")
         self.assertContains(response, "2% of principal")
