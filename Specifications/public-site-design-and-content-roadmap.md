@@ -2,18 +2,18 @@
 
 **Review date:** 21 December 2026
 **Scope:** Public website, CMS/content operations and staff dashboard presentation.
-**Status:** Audit and phased roadmap, with CMS improvements and a first visual pass delivered across Home, About, product discovery/detail, calculator, branches, resources, FAQs, application guidance, CSR, contact, support, complaints, campaigns and CMS information pages. Remaining work includes the application journey, approved production content, broader accessibility/responsive verification, CMS extensions and release validation.
+**Status:** Audit and phased roadmap, with CMS improvements, populated local-only CRUD fixtures, and a design pass delivered across Home, About, product discovery/detail, calculator, branches, resources, FAQs, application guidance, CSR, contact, support, complaints, campaigns and CMS information pages. Yehu.org-informed shared navigation, mobile drawer, and footer refinements are also delivered. Remaining work includes the application journey, approved production content, broader accessibility/responsive verification, CMS extensions and release validation.
 
 ## Executive summary
 
 The public site is not completely unstyled: the homepage has a branded split hero, prominent calls to action, editorial typography, subtle texture, and an established navy/emerald/gold palette. The current experience nevertheless reads as pale and under-filled beside the references. The main causes are:
 
-1. **The current local preview has no editorial or catalogue data.** Its isolated database contains zero products, product categories, branches, articles, FAQs, banners, testimonials, CMS pages, or homepage-section records. As a result, catalogue and editorial sections render their empty states or disappear. A useful, dark visual product fallback is now shown when there are no published products, and the homepage falls back to published products when none are explicitly featured. This is a confirmed cause of the visibly empty local preview, not evidence that production has no content.
+1. **The local preview originally had empty CRUD lists.** After the user authorized a local-only demo seed, its isolated SQLite database now contains 8 labelled demo product categories, 5 products, 10 sample fees, 10 sample requirements, 4 branches, 5 FAQ categories, 6 FAQs, 2 articles, 2 CMS pages, 11 homepage sections, 2 navigation menus with 23 items, 1 inactive banner, 1 draft campaign, and 1 inactive testimonial placeholder. Editorial records are explicitly draft, inactive, or marked as local demo content where appropriate. This explains the original empty CRUD state without implying that production has no content.
 2. **The design system has one light theme and repeats a small number of surface/card patterns.** Public sections predominantly alternate cream and white. Dark navy appears mostly as a card/CTA rather than as a deliberate full-width visual counterpoint. There is no user-selectable dark theme.
 3. **Content coverage is not yet a complete editorial system.** The page templates can display some dynamic content, but the CMS does not consistently support editing the objects that supply it. Several important financial-services trust and product-detail blocks are still dependent on editorial records and verified facts.
-4. **CRUD is incomplete for several CMS objects.** In particular, banners, FAQs, testimonials, and existing navigation items can be created or toggled/deleted but not edited in place. Product categories and requirements lack complete staff-facing management. Deletion also needs explicit retention rules; customer, application, complaint, and audit records should not receive casual hard-delete actions.
+4. **CRUD is improved but not yet a complete editorial workflow.** Edit flows now exist for FAQs, banners, testimonials, navigation items, product categories, fees, and requirements. FAQ-category/media management, preview, revision history, scheduling, complete archive/restore workflows, and claim ownership/evidence are still gaps. Customer, application, complaint, and audit records should not receive casual hard-delete actions.
 
-**Recommendation:** Use a confident, bright public default with more visual contrast, immersive dark-navy sections, rich but purposeful product imagery, and denser product evidence. Treat dark mode as an explicit product decision, not a blanket CSS inversion. First provision a representative local content set and complete CMS editing workflows; otherwise visual QA will continue to show empty states rather than the intended experience.
+**Recommendation:** Use a confident, bright public default with more visual contrast, immersive dark-navy sections, rich but purposeful product imagery, and denser product evidence. The public site now uses a 1440px desktop content maximum with full-width hero and footer surfaces. Treat dark mode as an explicit product decision, not a blanket CSS inversion. Use the labelled local demo set for visual/CRUD QA only; replace it with owner-approved information before publication and complete the remaining CMS editing workflows.
 
 **Confirmed direction:** use a light-first public site with substantial dark sections. The inaccessible ThemeForest preview is excluded unless an accessible link or screenshots are supplied. Do not populate regulated product/legal claims without approved source material.
 
@@ -97,6 +97,29 @@ The following route inventory records the observed page structures, not an endor
 
 Other journeys in the navigation leave the brochure site for sign-in, application, partner sandbox, third-party recruiting or external app stores. Those authenticated/external flows were not treated as public brochure page templates.
 
+### Yehu Impact public website
+
+Reviewed [yehu.org](https://yehu.org/) in the browser, including its global navigation, sitemap route families, representative pages and product detail, and mobile/desktop layout behavior. This is a structure and usability reference only: **do not copy Yehu's colors, wording, images, brand assets, or financial claims.** Kitale's existing navy, emerald, gold, coral and blue tokens remain the source of truth.
+
+**Global shell:** The header leads with contact/utility information and groups the broader site into company, products/services, resources and contact paths. Desktop navigation exposes nested choices; mobile replaces it with a hamburger and a vertically navigable menu. The footer is a dense, multi-column destination index with contact and office details. Kitale has adapted the structural ideas through its own About, Financing, Resources, Branches and Support groups, and a regrouped footer; it does not reuse Yehu's labels or visual identity.
+
+**Page families and observed content flow:** the site presents company pages (About, mission/vision/values, testimonials, board/management and partners); service and product pages (loan products, category archive, individual product details, mobile banking and capacity building); pricing and calculator information; editorial/news, CSR and gallery content; and contact, careers, downloads, FAQ and other utility routes. Representative pages showed a story/history and service-value layout on About, a mission/vision/values sequence, a category archive with WordPress-style sidebar modules, loan pricing grouped by product family, and a product detail with benefit statement and application form. Contact combines head-office details, business hours, office locations and an enquiry form. Homepage and product pages use repeated contact/apply prompts to keep the conversion route visible.
+
+| Inspected Yehu route | Observed structure |
+|---|---|
+| [About Us](https://yehu.org/about-us/) | Company history, achievements, summary, customer value proposition and differentiators. |
+| [Mission, Vision and Core Values](https://yehu.org/mission-vision-and-core-values/) | Mission, vision, values, community/service charter and closing CTA. |
+| [Capacity Building](https://yehu.org/capacity-building/) | Community-focused introduction and contact/enquiry prompt. |
+| [Loan Pricing](https://yehu.org/loan-pricing/) | Pricing grouped by financial product families. |
+| [Loan Products](https://yehu.org/loan-products/) | The rendered route exposed only its page heading during this review; deeper content could not be verified. |
+| [Loan Products category archive](https://yehu.org/yehu-products-category/loan-products/) | Archive-style title with recent-post, archive, category and popular-tag side modules. |
+| [Asset Loan](https://yehu.org/yehu-products/asset-loan/) | Product promise/benefits followed by an application form. |
+| [Contact Us](https://yehu.org/contact-us/) | Head-office contact, working hours, enquiry form and office locations. |
+
+**Responsive and quality notes:** the inspected public routes rendered without document-width overflow at a 1440px viewport; the earlier mobile check also found no horizontal overflow at 390px. The mobile utility/header content wraps and the site provides a hamburger menu. Content density and section composition vary by route. At least one public loan-products route exposed only its heading in the fetched/rendered content, and some dynamic profile/utility endpoints returned only the shared contact shell through the available text-fetch path. This is an evidence limitation, not proof those pages are intentionally empty. The page inventory and route families were reviewed, but deep visual review was not possible for every dynamic profile, archive, and individual product route.
+
+**Kitale adaptation:** use the header's clearer grouping, compact contact affordance, destination-rich footer, and long-page narrative as structural inspiration. Keep Kitale's existing responsive 1440px desktop content cap and full-bleed hero/footer surfaces. Improve each page with meaningful product/story modules and CMS-managed approved details, while preserving Kitale colors, original/licensed assets, its own copy, and its own conversion actions.
+
 ### Patterns worth adapting, not copying
 
 - **A high-contrast first fold:** dark or saturated hero field, strong headline, one clear primary action, and a visible product/UI/image story.
@@ -107,15 +130,18 @@ Other journeys in the navigation leave the brochure site for sign-in, applicatio
 - **Trust in the page flow:** regulator/deposit protection claims, contact availability, product disclosures and press/partner proof are visible near decisions—but Kitale must publish only verified claims.
 - **Strong information hierarchy:** small eyebrow, oversized headline, short explanatory copy, clear module title, visual evidence, CTA, and useful whitespace.
 - **Operational warning:** the reference's content is not flawless. Duplicated values, generic wording and changing claims show why publishing previews, scheduled expiry and editorial validation are part of the design system.
+- **Navigation and footer clarity:** group destinations around user goals and put useful contact and page links in a predictable full-width footer, without reproducing another site's brand treatment.
 
 ## Kitale Capital: evidence and design audit
 
 ### Evidence boundaries
 
-- The local website was opened in the IDE at [http://127.0.0.1:8011/](http://127.0.0.1:8011/), and its homepage rendered successfully.
-- That server uses a disposable, isolated SQLite database. Its product, category, branch, FAQ, article, banner, testimonial, CMS-page and homepage-section counts were all **zero** at review time. It contains a local superuser only.
-- Consequently, the observed lack of populated catalogue/editorial content is a **preview data issue**. It does not prove that the production database is empty. Do not copy test fixtures or demo claims into production.
-- The homepage is currently a warm, mostly light design with a two-column hero, illustrated photo, emerald CTA, and section modules. Its screenshot shows a large first-fold hero and, immediately below, an empty featured-products area because no products are available in the isolated database.
+- The current local website runs at [http://127.0.0.1:8020/](http://127.0.0.1:8020/), backed by the isolated SQLite file `/tmp/kitale-capital-runserver-20261221.sqlite3`.
+- The user authorized a local-only demo seed. The isolated database contains 8 product categories, 5 products, 10 sample fees, 10 sample requirements, 4 branches, 5 FAQ categories and 6 FAQs.
+- It also contains 2 article records (one published generic local-demo checklist and one draft), 2 CMS pages (a draft and a published local-only privacy-notice placeholder), 11 homepage sections, 2 navigation menus with 23 items, 1 inactive banner, 1 draft campaign, and 1 inactive/no-consent testimonial placeholder.
+- `scripts/seed_data.py` now requires an explicit opt-in, `DEBUG=True`, and SQLite. Its records are visibly labelled demo content, and the public preview displays a warning. Never copy those records into production or represent them as approved information.
+- The local preview database is isolated; its contents do not establish whether the production database has records.
+- The homepage now uses the seeded catalogue content for visual QA instead of an empty featured-products area. Its desktop content maximum is 1440px, with full-width hero and footer surfaces.
 
 ### Shared visual system
 
@@ -152,6 +178,27 @@ Other journeys in the navigation leave the brochure site for sign-in, applicatio
 | Public application wizard — `templates/public/applications/step*.html`, review and confirmation | Multi-step flow, progress, server-side forms, review and acknowledgement. It is task-oriented and noindex. | Preserve the focused form shell but add selected-product context, step summary, clear save/resume behavior only if implemented securely, document checklist before upload, progress recovery, field-level error focus and final review of fees/amount/term. Never show an approval promise. |
 | CMS-managed pages / policy URLs — `templates/public/pages/page.html` and page model | General CMS page layout plus footer links to legal pages. The isolated preview contains no policy CMS records; earlier preview smoke checks returned 404 for privacy, terms, cookies and credit-disclosure. Production status is unverified. | Verify each policy URL in production and publish approved legal text. Add a content completeness/expiry check before launch. Do not invent legal copy or assume that a footer link means a policy exists. |
 | Contact/support success, application confirmation/review, unsubscribe pages | Transaction/result pages use noindex and are not primary brand pages. | Keep minimal and focused, but use a clear success state, reference/next steps, safe follow-up links and appropriate privacy information. |
+
+### Page-by-page implementation sequence
+
+Update one route group at a time so its content model, design, responsive behavior and empty states can be reviewed before moving on. For each page, retain the established brand palette while giving its information architecture a distinct composition. Do not create metrics, testimonials, eligibility guarantees, response timelines, branch facts or legal terms without approved source material.
+
+| Sequence | Page or route group | Page-specific implementation and acceptance checks | Status |
+|---|---|---|---|
+| 1 | Homepage — `/` | Hero, goal-led navigation, current published products, fact-backed amount/term/interest summaries, learning and support paths; handle missing product, campaign, branch, FAQ and article records intentionally. Verify desktop and phone layouts and record-backed card content. | First refinement delivered: dynamic product spotlight and product fact summaries. Desktop and 390px mobile visual checks passed with isolated sample data; broader route/content QA remains. |
+| 2 | About — `/about/` | Present approved CMS story when published; preserve an intentional fallback when absent; connect the story to published product information, planning tools and support without adding unverified metrics or leadership claims. | CMS-story layout, empty-body recovery and practical next-step paths delivered. 10 core public-page tests passed; desktop and 390px mobile visual checks passed with isolated sample content. Approved company copy and image rights remain owner sign-off items. |
+| 3 | Product catalogue — `/loans/` | Clarify goal/category discovery, searchable filters, result counts, fact-backed product summaries and distinct empty/no-match states; ensure each card opens correct details. | Catalogue refinement delivered: cards show record-backed range, term, interest method and customer type; empty categories are removed from the filter and shared navigation. Product listing tests passed; desktop and 390px mobile visual checks passed with isolated sample data. |
+| 4 | Product detail — `/loans/<product-slug>/` | Organize who it may suit, published terms/fees, eligibility, requirements, process, calculator, FAQs and application actions; validate all displayed values against the product record. | Product-detail refinement delivered: suppresses zero/invalid amount and rate claims, only renders a monthly estimate when its range is valid, recovers textual requirements when structured rows are absent, and clarifies itemized fee presentation. Focused detail/pricing tests passed; desktop and 390px mobile visual checks passed with isolated sample data. |
+| 5 | Calculator — `/loan-calculator/` | Explain inputs, calculation method, assumptions, fees and estimate limitations; handle ineligible/no-product states and server validation errors. | Calculator result refinement delivered: displays the first and final scheduled instalment split into principal, interest, and included fees, while keeping upfront fees separate. Focused HTMX/standard-POST tests passed; desktop and 390px mobile result previews passed without horizontal overflow. |
+| 6 | Application journey — `/apply/`, `/apply/step/*`, `/apply/review/`, `/apply/received/<reference>/` | Refine one step at a time: selected-product context, document expectations, accessible field errors, review, confirmation/reference and safe session behavior. Test transitions, invalid inputs and refresh/back behavior. | Step 1 refinement delivered: product choices show their published KES range and term unit, amount/term fields explain valid bounds, and the side panel previews the enquiry stages without implying approval. Focused form/progress tests and desktop/mobile visual checks passed. Steps 2–6 still need page-specific refinement and end-to-end review. |
+| 7 | Branches — `/branches/`, `/branches/<branch-slug>/` | Improve directory discovery and detail hierarchy; only expose operational hours, location and contact data from maintained branch records; give empty and filter states a next action. | Existing design pass; queued. |
+| 8 | Resources and FAQs — `/resources/`, `/resources/<article-slug>/`, `/faqs/` | Provide editorial hierarchy, review dates when supported, accessible reading/search patterns, related links and useful no-content/no-match states. Editorial facts require approved source material. | Existing design pass; queued. |
+| 9 | How to apply and CSR — `/how-to-apply/`, `/corporate-responsibility/` | Clarify verified process and expectations; distinguish future commitments from completed impact; omit unsupported timing, impact, partner and outcome claims. | Existing design pass; queued. |
+| 10 | Contact, support and complaints — `/contact/`, `/support/`, `/support/complaint/` | Distinguish enquiry types, preserve field-level accessibility and privacy notices, explain confirmation/reference use and escalation without promising unapproved response times. | Existing design pass; queued for route-level QA. |
+| 11 | Campaigns and CMS policy pages — `/campaigns/`, `/privacy-policy/`, `/terms-and-conditions/`, `/cookie-policy/`, `/credit-disclosure/` | Present only active reviewed campaigns with dates and approved terms; verify every legal page exists and uses owner-approved current copy before launch. | Campaign presentation pass delivered; legal page content and live URL checks blocked on authorized copy. |
+| 12 | Shared shell and transaction states | Check navigation, footer, newsletter feedback, success/confirmation pages, metadata, keyboard use and 320–1920 CSS px across representative routes. | Cross-route verification remains. |
+
+**Per-page sign-off checklist:** (1) record which facts are CMS/product/branch-backed and who approves them; (2) define the page hierarchy and a useful no-data state; (3) ensure all links and forms work; (4) verify metadata and accessible labels/heading order; (5) check narrow and wide layouts; (6) add focused regression tests; (7) record any unresolved source-content or policy dependency before marking the route complete.
 
 ### CMS and dashboard presentation
 
@@ -202,12 +249,12 @@ The first implementation slice is complete; the remaining work is staged below.
 ### Phase 0 — Confirm the reference and establish a truthful baseline
 
 - Obtain an accessible ThemeForest demo or screenshots/page inventory for the blocked reference.
-- **Complete:** confirmed a light-first site with dark sections; the inaccessible ThemeForest preview is excluded for now.
-- Inventory production public content and approved product/legal sources; compare it with the empty local preview without copying production data into development.
-- Establish representative, clearly fictional local demo fixtures and seeded CMS section records. Provide an explicit command to reset demo content.
+- **Complete:** confirmed a light-first site with dark sections; the inaccessible ThemeForest preview is excluded for now. Reviewed Yehu's sitemap/page families and representative layouts; the limits of dynamic-page inspection are documented above.
+- Inventory production public content and approved product/legal sources; compare them with the isolated local preview without copying production data into development.
+- **Complete for the local preview:** establish clearly labelled, guarded, idempotent demo fixtures and seeded CMS section records. Provide an explicit command to opt into seeding; never use these fixtures as production copy.
 - Capture baseline screenshots for all local routes at desktop, tablet and phone sizes; record empty/dynamic state behavior.
 
-**Exit:** the visual direction is approved and the ThemeForest access gap is explicitly excluded. Representative local fixtures and full-route baselines remain outstanding.
+**Exit:** visual direction and safe local demo-data boundaries are documented. ThemeForest access remains unavailable; production content approval and complete per-route screenshot baselines remain outstanding.
 
 ### Phase 1 — Brand visual system and reusable page composition
 
@@ -218,13 +265,13 @@ The first implementation slice is complete; the remaining work is staged below.
 - Keep accessible contrast, visible focus, reduced motion and forced-colors behavior in the token contract.
 - Use original or licensed Kenya-relevant imagery and product UI illustration; remove repetitious generic fallback art where possible.
 
-**Progress:** warm framed heroes, local illustrative photography, pastel navigation cards, paired mission/value panels and dark teal feature/CTA treatments are now shared across Home, About, product listing/detail, calculator, branch, resource, FAQ, application-guidance, CSR, contact, support, complaint, campaign and CMS information pages. The shared footer has a light editorial surface with a dark teal close.
+**Progress:** site content containers cap at 1440px; shared public hero panels bleed to the page edges with responsive internal padding; the homepage hero has a full-width gradient; and the footer is a full-width dark navy surface. The shared header now has grouped destination menus and a mobile drawer outside the sticky header, fixing its prior 72px clipping/containing-block issue. The drawer is scrollable, locks background scrolling and receives initial focus; footer links are grouped and unconfigured legal links are not rendered. Targeted responsive checks at 390, 768, 1024, 1440 and 1920px found no horizontal overflow. Existing route-specific typography, imagery, feature sections and CTA patterns remain in place.
 
 **Exit:** still open. Remaining routes, responsive visual review, accessibility/contrast verification and any approved dark-theme variant have not been completed.
 
 ### Phase 2 — Content records and CMS authoring completeness
 
-- **Initial slice complete:** edit workflows added for FAQs, banners, testimonials and navigation items; category and nested fee/requirement create/edit/archive/remove workflows were added. Key consent and published-term authorization checks have regression coverage.
+- **Initial slice complete:** edit workflows added for FAQs, banners, testimonials and navigation items; category and nested fee/requirement create/edit/archive/remove workflows were added. Key consent and published-term authorization checks have regression coverage. The local-only preview now has labelled content in catalogue and editorial CRUD lists, including intentionally draft/inactive examples for unfinished content.
 - Add safe archive/restore rather than indiscriminate hard deletion; add page/article lifecycle restore where product policy requires it.
 - Remaining: FAQ-category and media-library management, schedule/expiry automation, page preview, revision history, completeness checks and broader change audit.
 - Add required owner/review/claim-evidence fields and preview-safe validation for rates, costs, privacy/legal records and consent.
@@ -235,6 +282,8 @@ The first implementation slice is complete; the remaining work is staged below.
 ### Phase 3 — Public homepage and catalogue redesign
 
 - **Initial design slice delivered:** Home now has a warm framed hero, four working product/calculator/branch/contact shortcuts, image-led company introduction, rounded dark-teal calculator feature and a high-contrast closing CTA. About uses the same shell and a fact-preserving story/value layout. Product listing/detail now share the framed hero; listing also exposes category shortcuts and truthful zero-result messaging.
+- **Homepage refinement delivered:** the hero can spotlight a published product and product cards surface record-backed amount range, repayment term and interest method, with a clear prompt to review full fees and requirements before applying. Desktop/mobile visual checks were performed using isolated preview content.
+- **Product catalogue refinement delivered:** the page now explains the comparison facts, indicates the result count, highlights the active category, and shows record-backed range, term, customer type and interest method. Shared category navigation no longer links to categories without published products.
 - Continue redesigning home around product choice, verified trust, how it works, customer stories only with consent and useful financial education.
 - Add product-category/goal landing groupings and a visually informative comparison path.
 - Build card content density around approved range, term, audience, rate method and fees; provide category-specific art.
@@ -258,6 +307,7 @@ The first implementation slice is complete; the remaining work is staged below.
 - **Information-route slice delivered:** resources, article detail, FAQs, how-to-apply, CSR and contact now use the shared warm hero treatment. FAQ search with no results and an empty FAQ catalogue show an explicit recovery/contact path.
 - **Support, complaints and campaigns slice delivered:** these routes use the shared framed hero, clear form entry points and tailored campaign cards with accessible offer dates; the campaign empty state links to products and FAQs.
 - **CMS information pages delivered:** published pages use the shared warm hero, readable article surface and a contact recovery state when no body content is present.
+- **About page refinement delivered:** a published company story now sits alongside clear product, calculator and support paths; a published page with an empty body gets an intentional recovery panel instead of a content gap.
 - Continue with remaining route-specific checklists, verified proof and approved imagery. Legal copy and publication dates still require authorized content owners. The supplied reference images cover only selected light-theme screens, so they do not establish a dark-theme variant.
 - Populate editorial guides and FAQ answers only from approved sources; establish publication/review/expiry ownership.
 - Complete policy-page publication and live URL checks with authorized legal content.
@@ -298,4 +348,4 @@ The first implementation slice is complete; the remaining work is staged below.
 1. Supplied screenshots resolve the ThemeForest visual comparison for light-theme Home and About only. Provide an accessible preview or approved screenshots if dark-theme, additional pages or responsive behavior should be reviewed.
 2. **Confirmed:** light-first public pages with substantial dark sections; no site-wide Light/Dark/Auto toggle is planned in this slice.
 3. Approved product, rate/fee/eligibility and legal sources remain required before regulated copy is populated. Build content structures only in the meantime.
-4. No demo customer stories or financial claims are to be invented. The current local preview database is isolated and empty except for a local development administrator; do not treat it as production content.
+4. No demo customer stories or financial claims are to be invented. The isolated local preview contains only clearly labelled demo product, fee, requirement, branch, and FAQ records in addition to the local development administrator. They exist for local visual/CRUD testing only and must not be copied to production or presented as real offers or verified branch information.
