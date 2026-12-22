@@ -1,115 +1,131 @@
-# Kitale Capital — Deployment Guide (cPanel)
+# Kitale Capital — cPanel Deployment
+
+## Application and asset architecture
+
+- Django uses `config.settings.development` locally and
+  `config.settings.production` on cPanel. The root `passenger_wsgi.py` is the
+  Phusion Passenger entry point.
+- Production uses MySQL, WhiteNoise, and Django staticfiles. `collectstatic`
+  gathers files from `static/src/` and `static/dist/` into `staticfiles/`.
+- Tailwind CSS, HTMX, and Alpine.js are build-time npm assets. Run the Node build
+  locally; cPanel only needs Python. The deployable files are
+  `static/dist/main.css` and `static/dist/js/{htmx.min.js,alpine.min.js}`.
+- `node_modules/` is excluded by Git and must not be included in uploaded
+  archives. Keep the compiled files in Git so cPanel receives them with the
+  application source.
 
 ## Prerequisites
 
-- cPanel shared hosting with Python Application support (Phusion Passenger)
-- MySQL 8.0+ database created in cPanel
-- SSL certificate active on the domain
-- SSH access to the cPanel server
+- cPanel Python Application support (Phusion Passenger), SSH/Terminal access
+- A Python version supported by the Django range declared in `requirements.txt`
+- A MySQL database and user created in cPanel
+- An active SSL certificate for the deployed hostname
+- Locally: Node.js/npm and the project Python virtualenv
 
-## Local preparation
+## First-time cPanel setup
 
-Before every deployment:
+1. Clone the repository using cPanel Git Version Control into the application
+   root (for example `~/kitale-capital`).
+2. In **cPanel → Setup Python App**, create the application:
+   - Application root: the repository directory
+   - Application URL: the desired domain
+   - Startup file: `passenger_wsgi.py`
+   - Entry point: `application`
+   - Python version: one supported by the Django version in `requirements.txt`
+   - `DJANGO_SETTINGS_MODULE=config.settings.production`
+3. Use **Update** in the Python App panel to generate its Passenger directives in
+   `.htaccess`. Deployment scripts read `PassengerPython` from this file and do
+   not rewrite cPanel-managed paths.
+4. Create a private `.env.production` file in the application root with
+   production values (or use `.env` if that is your established convention):
+
+   ```dotenv
+   DJANGO_SECRET_KEY=<unique-long-random-secret>
+   DJANGO_ALLOWED_HOSTS=kitalecapital.softwaretechub.com
+   SITE_URL=https://kitalecapital.softwaretechub.com
+   DB_NAME=<cpanel_mysql_database>
+   DB_USER=<cpanel_mysql_user>
+   DB_PASSWORD=<strong-database-password>
+   DB_HOST=localhost
+   DB_PORT=3306
+   EMAIL_HOST=<smtp-server>
+   EMAIL_PORT=465
+   EMAIL_USE_SSL=True
+   EMAIL_USE_TLS=False
+   EMAIL_HOST_USER=<smtp-user>
+   EMAIL_HOST_PASSWORD=<smtp-password>
+   DEFAULT_FROM_EMAIL=Kitale Capital <sender-email>
+   INTERNAL_NOTIFICATION_EMAILS=<staff-email>
+   ```
+
+   Keep the file out of Git and run `chmod 600 .env.production`. Production
+   settings load `.env.production` before `.env`; cPanel's process environment
+   still takes precedence. The same values are used by Passenger and deployment
+   commands. Production settings reject the unsafe default secret and missing
+   database credentials.
+5. Before the first deployment, review the database backup/restore plan and
+   ensure the cPanel app can write to `logs/`, `tmp/`, `media/`,
+   `private_storage/`, and `staticfiles/`.
+
+## Build and deploy (every release)
+
+### On the local development machine
 
 ```bash
-# 1. Build Tailwind CSS (minified)
-./scripts/build_assets.sh
-
-# 2. Run the full deploy script (checks git, Django, migrations, CSS)
-./scripts/deploy_production.sh
+npm ci
+npm run build
 ```
 
-## cPanel first-time setup
+This compiles Tailwind CSS and copies the pinned HTMX and Alpine.js browser
+builds into `static/dist/`. Review and commit the generated assets with the
+application changes; `scripts/deploy_production.sh` does not create commits.
 
-### 1. Create the Python Application
-
-In cPanel → Python App:
-- Python version: 3.11 (or latest available)
-- Application root: `kitale-capital/`
-- Application URL: `kitalecapital.co.ke`
-- Application startup file: `passenger_wsgi.py`
-- Set `DJANGO_SETTINGS_MODULE` = `config.settings.production`
-
-### 2. Create `passenger_wsgi.py`
-
-```python
-import sys
-import os
-sys.path.insert(0, os.path.dirname(__file__))
-os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.production")
-from config.wsgi import application
+```bash
+git add static/dist/main.css static/dist/js/
+git commit -m "build: update production static assets"
+git push origin main
 ```
 
-### 3. Set environment variables
+Do not run `npm install`, `npm run build`, or upload `node_modules/` on cPanel.
+For ZIP uploads, include the compiled files and exclude `node_modules/`.
 
-In cPanel → Python App → Environment Variables (or `.env.production`):
+### On cPanel
 
-```
-DJANGO_SECRET_KEY=<strong unique key>
-DJANGO_ALLOWED_HOSTS=kitalecapital.co.ke,www.kitalecapital.co.ke
-SITE_URL=https://kitalecapital.co.ke
-DB_NAME=<mysql database name>
-DB_USER=<mysql user>
-DB_PASSWORD=<mysql password>
-DB_HOST=localhost
-DB_PORT=3306
-EMAIL_HOST=<smtp server>
-EMAIL_HOST_USER=<smtp email>
-EMAIL_HOST_PASSWORD=<smtp password>
-INTERNAL_NOTIFICATION_EMAILS=admin@kitalecapital.co.ke
-```
+Update the checkout with cPanel Git Version Control or `git pull`, then run:
 
-### 4. Install dependencies
-
-In cPanel Terminal:
 ```bash
 cd ~/kitale-capital
-source venv/bin/activate
-pip install -r requirements.txt
-pip install mysqlclient  # requires libmysqlclient-dev
+bash scripts/deploy_cpanel.sh
+bash scripts/validate_cpanel.sh
 ```
 
-## Post-deployment steps (every deploy)
+`deploy_cpanel.sh` resolves the Python interpreter configured by Passenger,
+installs `requirements.txt` (including PyMySQL for cPanel MySQL), runs the
+production system check, applies migrations, collects static files, and touches
+`tmp/restart.txt`. It never invokes Node/npm. Use `--skip-migrate` or
+`--skip-static` only when intentionally skipping that step.
+
+WhiteNoise serves collected static files, not user-uploaded media. If the site
+uses public CMS images, configure the domain's document root or Apache mapping to
+serve `media/` at `/media/`. Do not expose `private_storage/`; application
+documents there must remain behind authenticated download views.
+
+Run an external HTTP smoke test after deployment:
 
 ```bash
-cd ~/kitale-capital
-source venv/bin/activate
-
-# Apply migrations
-DJANGO_SETTINGS_MODULE=config.settings.production python manage.py migrate --noinput
-
-# Collect static files
-DJANGO_SETTINGS_MODULE=config.settings.production python manage.py collectstatic --noinput
-
-# Restart Passenger
-touch tmp/restart.txt
-
-# Validate
-bash scripts/validate_deployment.sh https://www.kitalecapital.co.ke
+bash scripts/validate_deployment.sh https://kitalecapital.softwaretechub.com
 ```
 
-## Backup before every migration
+It checks public routes and verifies that the CSS, application JavaScript, HTMX,
+and Alpine.js files are served.
+
+## Backups
+
+Take a database backup before schema changes:
 
 ```bash
 bash scripts/backup_database.sh
 ```
 
-## Automated backups (cPanel cron)
-
-Schedule a daily backup via cPanel → Cron Jobs. Set it to run at 02:00 every day:
-
-```
-0 2 * * * cd ~/kitale-capital && bash scripts/backup_database.sh >> ~/kitale-capital/logs/backup.log 2>&1
-```
-
-The script keeps 30 days of compressed backups in `backups/db/` and removes older files automatically.
-
-## Directory permissions
-
-```bash
-chmod 755 ~/kitale-capital/
-chmod -R 644 ~/kitale-capital/static/
-chmod 700 ~/kitale-capital/private_storage/
-chmod 700 ~/kitale-capital/logs/
-mkdir -p ~/kitale-capital/logs ~/kitale-capital/tmp
-```
+For scheduled backups, configure the existing backup script in **cPanel → Cron
+Jobs** and ensure its output path is writable and monitored.

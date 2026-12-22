@@ -5,13 +5,20 @@ Shared across all environments. Do not add environment-specific values here.
 
 import os
 from pathlib import Path
+
+import pymysql
 from dotenv import load_dotenv
 
 # ─── Paths ───────────────────────────────────────────────────────────────────
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
+if os.environ.get("DJANGO_SETTINGS_MODULE") == "config.settings.production":
+    load_dotenv(BASE_DIR / ".env.production")
+
 load_dotenv(BASE_DIR / ".env")
+
+pymysql.install_as_MySQLdb()
 
 # ─── Cache ───────────────────────────────────────────────────────────────────
 

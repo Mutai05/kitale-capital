@@ -17,8 +17,10 @@ db.sqlite3
 *.sqlite3
 media/
 staticfiles/
+tmp/
 # Note: static/dist/main.css IS committed — it is pre-compiled locally and deployed.
-# Never delete it from version control.
+# Compiled vendor JS in static/dist/js/ is committed for the same reason.
+# Never delete compiled deployment assets from version control.
 private_storage/
 
 # Environment

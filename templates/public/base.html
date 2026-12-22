@@ -155,10 +155,10 @@
   </nav>
 
   <!-- Alpine.js -->
-  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.0/dist/cdn.min.js"></script>
+  <script defer src="{% static 'js/alpine.min.js' %}"></script>
 
   <!-- HTMX -->
-  <script defer src="https://unpkg.com/htmx.org@1.9.12/dist/htmx.min.js"></script>
+  <script defer src="{% static 'js/htmx.min.js' %}"></script>
 
   <!-- CSRF meta tag for HTMX -->
   {% csrf_token %}

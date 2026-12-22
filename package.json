@@ -7,7 +7,9 @@
     "doc": "docs"
   },
   "scripts": {
-    "build": "tailwindcss -i static/src/css/input.css -o static/dist/main.css --minify",
+    "build:css": "tailwindcss -i static/src/css/input.css -o static/dist/main.css --minify",
+    "build:vendor": "node scripts/copy_vendor_assets.cjs",
+    "build": "npm run build:css && npm run build:vendor",
     "watch": "tailwindcss -i static/src/css/input.css -o static/dist/main.css --watch",
     "dev": "tailwindcss -i static/src/css/input.css -o static/dist/main.css --watch"
   },
@@ -16,9 +18,14 @@
   "license": "ISC",
   "devDependencies": {
     "@tailwindcss/typography": "^0.5.20",
+    "alpinejs": "3.14.0",
     "autoprefixer": "^10.7.1",
     "daisyui": "^4.12.24",
+    "htmx.org": "1.9.12",
     "postcss": "^8.5.35",
     "tailwindcss": "^3.4.19"
+  },
+  "overrides": {
+    "postcss-selector-parser": "^6.1.6"
   }
 }

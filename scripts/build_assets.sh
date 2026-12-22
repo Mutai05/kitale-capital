@@ -28,7 +28,7 @@ WATCH_MODE=false
 [[ "${1:-}" == "--watch" ]] && WATCH_MODE=true
 
 if [[ ! -f "node_modules/.bin/tailwindcss" ]]; then
-    echo -e "${RED}Tailwind CLI not found. Run: npm install${RESET}"
+    echo -e "${RED}Node dependencies not found. Run: npm ci${RESET}"
     exit 1
 fi
 
@@ -39,15 +39,13 @@ if $WATCH_MODE; then
         -o static/dist/main.css \
         --watch
 else
-    echo -e "${YELLOW}Building CSS (minified)...${RESET}"
-    node_modules/.bin/tailwindcss \
-        -i static/src/css/input.css \
-        -o static/dist/main.css \
-        --minify
+    echo -e "${YELLOW}Building production static assets...${RESET}"
+    npm run build
 
     CSS_SIZE=$(du -sh static/dist/main.css | cut -f1)
     echo -e "${GREEN}✓ Built: static/dist/main.css (${CSS_SIZE})${RESET}"
+    echo -e "${GREEN}✓ Built local HTMX and Alpine.js assets in static/dist/js/${RESET}"
     echo ""
     echo "  Next steps:"
-    echo "    git add static/dist/main.css && git commit -m 'build: update CSS'"
+    echo "    Review and commit the generated files before deploying."
 fi

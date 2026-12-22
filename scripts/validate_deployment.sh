@@ -142,6 +142,8 @@ title "2. Static Assets"
 
 check_url "Main CSS"       "${BASE_URL}/static/main.css"   200 ""
 check_url "Main JS"        "${BASE_URL}/static/js/main.js" 200 ""
+check_url "HTMX"           "${BASE_URL}/static/js/htmx.min.js" 200 ""
+check_url "Alpine.js"      "${BASE_URL}/static/js/alpine.min.js" 200 ""
 
 # Verify CSS contains expected Tailwind/DaisyUI classes
 CSS_CHECK=$(curl -s --max-time 10 "${BASE_URL}/static/main.css" 2>/dev/null | grep -c "btn" || echo "0")
