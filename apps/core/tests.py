@@ -159,7 +159,9 @@ class PublicInformationPageTests(TestCase):
         response = self.client.get(reverse("core:home"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'class="home-hero-panel"')
+        self.assertContains(response, 'class="home-hero-panel home-hero-panel--home"')
+        self.assertContains(response, 'class="home-hero-benefits')
+        self.assertContains(response, 'class="home-hero-feature-card')
         self.assertContains(response, "Useful tools for your next step")
         self.assertContains(response, reverse("products:list"))
         self.assertContains(response, reverse("branches:list"))
@@ -222,7 +224,10 @@ class PublicInformationPageTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Our story")
+        self.assertContains(response, "about-story-layout")
         self.assertContains(response, "Our company story, reviewed and approved for publication.")
+        self.assertContains(response, "Finance should make progress more possible.")
+        self.assertContains(response, "Businesses and entrepreneurs")
         self.assertContains(response, "Explore, understand, then decide.")
         self.assertContains(response, reverse("products:list"))
         self.assertContains(response, reverse("calculators:calculator"))

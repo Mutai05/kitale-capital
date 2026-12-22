@@ -1,7 +1,7 @@
 /**
  * Kitale Capital — Main JavaScript
  *
- * HTMX and Alpine.js are loaded via CDN in the base template.
+ * HTMX and Alpine.js are served from the compiled local static assets.
  * This file handles any additional JS that doesn't belong in a component.
  */
 

@@ -39,24 +39,41 @@
   </div>
 </section>
 
-<section class="section bg-[#f7f6f1]">
+<section class="about-content-section bg-[#f7f6f1]">
   <div class="container-site">
     {% if page %}
-    {% if page.content %}
-    <article class="mx-auto mb-10 max-w-5xl rounded-3xl border border-line bg-white p-6 shadow-sm sm:p-9 lg:p-12">
-      <p class="eyebrow mb-4 text-emerald">Our story</p>
-      <div class="prose prose-navy max-w-none">{{ page.content|linebreaks }}</div>
-    </article>
-    {% else %}
-    <div class="mx-auto mb-10 flex max-w-5xl flex-col gap-5 rounded-3xl border border-line bg-white p-6 shadow-sm sm:p-9 md:flex-row md:items-center md:justify-between">
-      <div>
-        <p class="eyebrow text-emerald">Our story</p>
-        <h2 class="mt-2 font-display text-2xl font-bold text-navy">A little more about how we work</h2>
-        <p class="mt-2 max-w-2xl text-sm leading-relaxed text-body">Explore published product information, use the planning tools, or contact the team if you need help finding the right information.</p>
-      </div>
-      <a href="{% url 'contact:contact' %}" class="btn-secondary-kit btn min-h-11 shrink-0">Talk to our team</a>
+    <div class="about-story-layout">
+      <article class="about-story-article" aria-labelledby="about-story-title">
+        <div class="about-story-heading">
+          <div>
+            <p class="eyebrow text-emerald">Our story</p>
+            <h2 id="about-story-title" class="mt-2 font-display text-2xl font-bold text-navy sm:text-3xl">
+              {% if page.content %}Who we are and what guides us{% else %}A little more about how we work{% endif %}
+            </h2>
+          </div>
+          <span class="about-story-index" aria-hidden="true">01</span>
+        </div>
+        {% if page.content %}
+        <div class="about-story-copy prose prose-navy max-w-none">{{ page.content|linebreaks }}</div>
+        {% else %}
+        <p class="mt-5 max-w-2xl text-sm leading-relaxed text-body">Explore published product information, use the planning tools, or contact the team if you need help finding the right information.</p>
+        <a href="{% url 'contact:contact' %}" class="btn-secondary-kit btn mt-6 min-h-11">Talk to our team</a>
+        {% endif %}
+      </article>
+      <aside class="about-purpose-card" aria-labelledby="about-purpose-heading">
+        <div class="about-purpose-mark" aria-hidden="true">
+          <svg class="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M12 3v18m9-9H3m15.36-6.36-12.72 12.72m12.72 0L5.64 5.64"/></svg>
+        </div>
+        <p class="eyebrow text-gold-light">Our purpose</p>
+        <h2 id="about-purpose-heading" class="mt-3 font-display text-2xl font-bold leading-tight text-white sm:text-3xl">Finance should make progress more possible.</h2>
+        <p class="mt-4 text-sm leading-relaxed text-white/75">Practical financing for people, businesses, and entrepreneurs working toward their next goal.</p>
+        <ul class="about-purpose-list" aria-label="Who we support">
+          <li><span>01</span>Individuals and employees</li>
+          <li><span>02</span>Businesses and entrepreneurs</li>
+          <li><span>03</span>Asset and agricultural goals</li>
+        </ul>
+      </aside>
     </div>
-    {% endif %}
     {% else %}
     <div class="mx-auto mb-10 grid max-w-7xl gap-4 lg:grid-cols-2">
       <div class="about-statement-card">
@@ -99,7 +116,7 @@
     </div>
     {% endif %}
 
-    <section class="mx-auto mt-10 max-w-7xl" aria-labelledby="about-approach-heading">
+    <section class="mx-auto mt-9 max-w-7xl" aria-labelledby="about-approach-heading">
       <div class="mb-6 max-w-2xl">
         <p class="eyebrow text-emerald">A practical way forward</p>
         <h2 id="about-approach-heading" class="section-heading mt-2">Explore, understand, then decide.</h2>
