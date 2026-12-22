@@ -4,13 +4,20 @@ Project-created brand assets:
 - kitale-capital-mark.svg
 - kitale-capital-mark-reverse.svg
 
-Stock photography downloaded from Unsplash and optimized locally as WebP:
+Original project-authored SVG illustrations:
+- microfinance-advisory.svg: a Kenyan small-business owner and adviser reviewing a business plan
+- microfinance-farm.svg: a farmer planning a harvest beside cultivated crops
+- microfinance-market.svg: a neighborhood market trader serving a customer
+
+The SVG illustrations are editorial artwork, not photographs or depictions of Kitale Capital customers or staff.
+
+Legacy stock photography downloaded from Unsplash and optimized locally as WebP (retained but no longer used by public templates):
 - financial-consultation.webp: photo-1551836022-d5d88e9218df
 - small-business-retail.webp: photo-1441986300917-64674bd600d8
 
 Unsplash license: https://unsplash.com/license
 
-Illustrative synthetic images generated with Pollinations.ai. They do not depict Kitale Capital customers or staff. Keep their illustrative labels and watermark; verify provider terms before redistribution:
+Legacy synthetic images generated with Pollinations.ai (retained for historical attribution but no longer used in public templates):
 - kenyan-finance-advisory.webp: financial advisory conversation
 - kenyan-market-enterprise.webp: neighborhood market enterprise
 - kenyan-farm-enterprise.webp: Kenyan agribusiness setting

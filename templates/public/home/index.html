@@ -17,16 +17,16 @@
 <section class="home-hero-section">
   <div class="container-site">
     <div class="home-hero-panel">
-      <div class="grid min-w-0 grid-cols-1 items-center gap-8 p-5 sm:gap-10 sm:p-9 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:p-14">
+      <div class="grid min-w-0 grid-cols-1 items-center gap-5 p-4 sm:gap-10 sm:p-9 md:grid-cols-[1.05fr_0.95fr] md:gap-8 md:p-7 lg:gap-14 lg:p-14">
       <div class="min-w-0">
-        <p class="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald/15 bg-white/80 px-3.5 py-2 text-xs font-bold uppercase tracking-[0.14em] text-emerald shadow-sm">
+        <p class="mb-3 inline-flex items-center gap-2 rounded-full border border-emerald/15 bg-white/80 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-emerald shadow-sm sm:mb-5 sm:px-3.5 sm:py-2 sm:text-xs">
           <span class="h-2 w-2 rounded-full bg-emerald"></span>
           Finance for the plans you are building
         </p>
-        <h1 class="max-w-2xl font-display text-[2.65rem] font-extrabold leading-[1.03] tracking-[-0.045em] text-navy sm:text-5xl lg:text-[3.5rem] xl:text-[4.25rem]">
+        <h1 class="max-w-2xl font-display text-[2.15rem] font-extrabold leading-[1.03] tracking-[-0.045em] text-navy sm:text-5xl md:text-4xl lg:text-[3.5rem] xl:text-[4.25rem]">
           {% if h and h.heading %}{{ h.heading }}{% else %}Move your plans <span class="font-serif font-medium italic text-emerald-dark">forward.</span>{% endif %}
         </h1>
-        <p class="mb-8 mt-6 max-w-xl text-base leading-relaxed text-body sm:text-lg">
+        <p class="mb-5 mt-3 max-w-xl text-sm leading-relaxed text-body sm:mb-8 sm:mt-6 sm:text-lg">
           {% if h and h.subheading %}{{ h.subheading }}{% else %}Explore financing options for personal and business needs, review the details, and choose a next step that works for you.{% endif %}
         </p>
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -37,7 +37,7 @@
           </a>
           <a href="{% url 'products:list' %}" class="btn-secondary-kit btn h-12 rounded-xl px-6">Explore products</a>
         </div>
-        <div class="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium text-body">
+        <div class="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-xs font-medium text-body sm:mt-8 sm:gap-x-6 sm:gap-y-3 sm:text-sm">
           <div class="inline-flex items-center gap-2"><span class="flex h-6 w-6 items-center justify-center rounded-full bg-emerald/10 text-emerald"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m5 12 4 4L19 6"/></svg></span>Clear product information</div>
           <div class="inline-flex items-center gap-2"><span class="flex h-6 w-6 items-center justify-center rounded-full bg-gold/25 text-navy"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m5 12 4 4L19 6"/></svg></span>Local customer support</div>
         </div>
@@ -45,18 +45,18 @@
       <div class="relative min-w-0 pt-3 sm:pt-0">
         <div class="absolute -left-4 -top-4 z-10 hidden h-20 w-20 rounded-3xl border-[10px] border-white/70 bg-gold/30 sm:block"></div>
         <figure class="relative overflow-hidden rounded-[1.75rem] border-[6px] border-white shadow-shell-lg">
-          <img src="{% static 'images/kenyan-finance-advisory.webp' %}"
-               alt="Illustrative photo of a Kenyan business owner and financial adviser reviewing business records together"
-               class="aspect-[16/11] w-full object-cover object-center sm:aspect-[16/10] lg:aspect-[4/3]"
+          <img src="{% static 'images/microfinance-advisory.svg' %}"
+               alt="Illustration of a Kenyan business owner and financial adviser reviewing a business plan together"
+               class="aspect-[16/8] w-full object-cover object-center sm:aspect-[16/10] lg:aspect-[4/3]"
                width="1200" height="800" fetchpriority="high" decoding="async" />
           <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/90 via-navy/45 to-transparent px-5 pb-5 pt-20 text-sm font-semibold text-white sm:px-7 sm:pb-7">
-            <span class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-white/75">Illustrative photograph</span>
+            <span class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-white/75">Illustration</span>
             Built around the people and businesses that keep Kenya moving.
           </figcaption>
         </figure>
         {% with spotlight=featured_products.0 %}
         {% if spotlight %}
-        <div class="relative mx-3 mt-4 overflow-hidden rounded-2xl bg-navy p-4 text-white shadow-shell sm:mx-0 sm:ml-auto sm:mt-5 sm:max-w-[20rem] sm:p-5">
+        <div class="relative mx-2 mt-3 overflow-hidden rounded-2xl bg-navy p-3.5 text-white shadow-shell sm:mx-0 sm:ml-auto sm:mt-5 sm:max-w-[20rem] sm:p-5">
           <div class="absolute -right-7 -top-8 h-24 w-24 rounded-full border-[14px] border-gold/15" aria-hidden="true"></div>
           <p class="relative text-[10px] font-bold uppercase tracking-[0.16em] text-gold-light">Explore a published option</p>
           <p class="relative mt-2 text-xs font-medium text-white/65">{{ spotlight.category.name }}</p>
@@ -70,7 +70,7 @@
           </div>
         </div>
         {% else %}
-        <div class="relative mx-3 mt-4 rounded-2xl border border-white bg-white p-4 shadow-card sm:mx-0 sm:ml-auto sm:mt-5 sm:max-w-[19rem] sm:p-5">
+        <div class="relative mx-2 mt-3 rounded-2xl border border-white bg-white p-3.5 shadow-card sm:mx-0 sm:ml-auto sm:mt-5 sm:max-w-[19rem] sm:p-5">
           <p class="text-xs font-bold uppercase tracking-[0.14em] text-emerald">A good place to start</p>
           <p class="mt-1 text-sm leading-relaxed text-body">Explore financing by goal, then compare the details before you apply.</p>
           <a href="{% url 'calculators:calculator' %}" class="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-emerald hover:text-emerald-dark">
@@ -117,14 +117,14 @@
 
 <section class="bg-[#f7f6f1] pb-10 pt-5 sm:pb-14" aria-labelledby="homepage-shortcuts-heading">
   <div class="container-site">
-    <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+    <div class="mb-4 flex flex-wrap items-end justify-between gap-2 sm:mb-5 sm:gap-3">
       <div>
         <p class="eyebrow text-emerald">Start here</p>
         <h2 id="homepage-shortcuts-heading" class="mt-1 font-display text-2xl font-bold text-navy sm:text-3xl">Useful tools for your next step</h2>
       </div>
       <p class="max-w-xl text-sm leading-relaxed text-muted">Compare available information, explore an estimate, or speak with our team.</p>
     </div>
-    <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="mobile-snap-rail sm:grid sm:grid-cols-2 sm:gap-3 xl:grid-cols-4">
       <a href="{% url 'products:list' %}" class="home-path-card group">
         <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-white/75 text-emerald" aria-hidden="true">
           <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6.5A2.5 2.5 0 016.5 4H20v14H6.5A2.5 2.5 0 014 15.5v-9zM4 15.5A2.5 2.5 0 016.5 13H20"/></svg>
@@ -168,7 +168,7 @@
       <p class="section-subheading max-w-2xl mx-auto">{% if h and h.subheading %}{{ h.subheading }}{% else %}Choose from a range of accessible financing solutions.{% endif %}</p>
     </div>
     {% if product_categories %}
-    <nav class="mb-8 flex flex-wrap justify-center gap-2" aria-label="Browse product categories">
+    <nav class="mobile-snap-rail mobile-snap-rail--chips mb-5 sm:mb-8 sm:flex sm:flex-wrap sm:justify-center sm:gap-2" aria-label="Browse product categories">
       {% for category in product_categories %}
       <a href="{% url 'products:list' %}?category={{ category.slug }}" class="rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-navy shadow-sm transition hover:border-emerald hover:text-emerald">
         {{ category.name }} <span class="ml-1 text-muted" aria-hidden="true">→</span>
@@ -177,16 +177,16 @@
     </nav>
     {% endif %}
     {% if featured_products %}
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div class="mobile-snap-rail sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:gap-6">
       {% for product in featured_products %}
       <article class="product-card group">
         {% if product.featured_image %}<img src="{{ product.featured_image.url }}" alt="{{ product.name }}" class="product-card-image" loading="lazy" decoding="async" />
         {% elif "agri" in product.category.slug or "farm" in product.slug or "dairy" in product.slug %}
-        <img src="{% static 'images/kenyan-farm-enterprise.webp' %}" alt="Illustrative photo of a Kenyan agribusiness owner beside fresh crops and produce" class="product-card-image" loading="lazy" decoding="async" />
+        <img src="{% static 'images/microfinance-farm.svg' %}" alt="Illustration of a Kenyan farmer planning a harvest beside cultivated crops" class="product-card-image" loading="lazy" decoding="async" />
         {% elif "business" in product.category.slug or "sme" in product.slug %}
-        <img src="{% static 'images/kenyan-market-enterprise.webp' %}" alt="Illustrative photo of a Kenyan shop owner in a neighborhood business" class="product-card-image" loading="lazy" decoding="async" />
+        <img src="{% static 'images/microfinance-market.svg' %}" alt="Illustration of a Kenyan market trader serving a customer at a produce stall" class="product-card-image" loading="lazy" decoding="async" />
         {% elif "salary" in product.category.slug or "check-off" in product.slug %}
-        <img src="{% static 'images/kenyan-finance-advisory.webp' %}" alt="Illustrative photo of a Kenyan business owner and financial adviser reviewing records" class="product-card-image" loading="lazy" decoding="async" />
+        <img src="{% static 'images/microfinance-advisory.svg' %}" alt="Illustration of a Kenyan business owner and adviser reviewing a business plan" class="product-card-image" loading="lazy" decoding="async" />
         {% else %}
         <div class="product-card-image flex items-center justify-center bg-gradient-to-br from-navy to-navy-700">
           <div class="text-center text-white">
@@ -253,13 +253,13 @@
 {% if not hs.about or hs.about.is_enabled %}
 {% with h=hs.about %}
 <section class="section bg-white">
-  <div class="container-site grid items-center gap-9 lg:grid-cols-[1fr_1fr] lg:gap-14">
-    <div class="grid grid-cols-2 items-end gap-3 sm:gap-4">
+  <div class="container-site grid items-center gap-6 md:grid-cols-[1fr_1fr] md:gap-8 lg:gap-14">
+    <div class="grid grid-cols-2 items-end gap-2 sm:gap-4">
       <figure class="overflow-hidden rounded-2xl shadow-card">
-        <img src="{% static 'images/kenyan-market-enterprise.webp' %}" alt="Illustrative image of a Kenyan small business owner at work" class="aspect-[4/5] w-full object-cover" loading="lazy" />
+        <img src="{% static 'images/microfinance-market.svg' %}" alt="Illustration of a Kenyan small-business owner at a neighborhood market" class="aspect-[4/3] w-full object-cover sm:aspect-[4/5]" loading="lazy" />
       </figure>
-      <figure class="mb-8 overflow-hidden rounded-2xl shadow-card sm:mb-12">
-        <img src="{% static 'images/kenyan-finance-advisory.webp' %}" alt="Illustrative image of a financial advisory conversation in Kenya" class="aspect-[4/5] w-full object-cover" loading="lazy" />
+      <figure class="mb-0 overflow-hidden rounded-2xl shadow-card sm:mb-12">
+        <img src="{% static 'images/microfinance-advisory.svg' %}" alt="Illustration of a Kenyan business owner discussing a plan with an adviser" class="aspect-[4/3] w-full object-cover sm:aspect-[4/5]" loading="lazy" />
       </figure>
     </div>
     <div class="max-w-2xl">
@@ -287,7 +287,7 @@
     {% if h and h.body %}
     <div class="mx-auto max-w-3xl text-center leading-relaxed text-body">{{ h.body|linebreaksbr }}</div>
     {% else %}
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="mobile-snap-rail sm:grid sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
       <a href="{% url 'products:list' %}" class="home-path-card"><span class="text-xs font-bold uppercase tracking-[0.14em] text-emerald">01</span><span><span class="block font-bold text-navy">Understand your options</span><span class="mt-2 block text-sm leading-relaxed text-body">Compare available product details and requirements.</span></span><span class="text-sm font-bold text-emerald">Browse options →</span></a>
       <a href="{% url 'calculators:calculator' %}" class="home-path-card"><span class="text-xs font-bold uppercase tracking-[0.14em] text-emerald">02</span><span><span class="block font-bold text-navy">Plan with clarity</span><span class="mt-2 block text-sm leading-relaxed text-body">Explore an indicative estimate with the calculator.</span></span><span class="text-sm font-bold text-emerald">Estimate →</span></a>
       <a href="{% url 'faqs:list' %}" class="home-path-card"><span class="text-xs font-bold uppercase tracking-[0.14em] text-emerald">03</span><span><span class="block font-bold text-navy">Get answers</span><span class="mt-2 block text-sm leading-relaxed text-body">Review common questions and product information.</span></span><span class="text-sm font-bold text-emerald">Read FAQs →</span></a>
@@ -302,44 +302,16 @@
 {% endwith %}
 {% endif %}
 
-{% if campaigns %}
-<section class="section bg-white">
-  <div class="container-site">
-    <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
-      <div>
-        <p class="eyebrow text-brand-blue">Available now</p>
-        <h2 class="section-heading mt-2">Current Campaigns</h2>
-        <p class="section-subheading">Time-limited updates and initiatives from Kitale Capital.</p>
-      </div>
-      <a href="{% url 'marketing:campaigns' %}" class="btn-secondary-kit btn">All Campaigns</a>
-    </div>
-    <div class="grid gap-5 md:grid-cols-3">
-      {% for campaign in campaigns %}
-      <article class="rounded-xl border border-line bg-brand-bg overflow-hidden">
-        {% if campaign.image %}<img src="{{ campaign.image.url }}" alt="" class="h-44 w-full object-cover" loading="lazy" />{% endif %}
-        <div class="p-5">
-          {% if campaign.product %}<p class="text-xs font-semibold uppercase tracking-wide text-brand-blue">{{ campaign.product.name }}</p>{% endif %}
-          <h3 class="mt-1 text-lg font-bold text-navy">{{ campaign.name }}</h3>
-          <p class="mt-2 text-sm text-slate-600">{{ campaign.promotional_copy|truncatewords:28 }}</p>
-          <a href="{{ campaign.landing_page }}" class="btn-primary-kit btn btn-sm mt-4">{{ campaign.cta_label }}</a>
-        </div>
-      </article>
-      {% endfor %}
-    </div>
-  </div>
-</section>
-{% endif %}
-
 <!-- ══ HOW IT WORKS ════════════════════════════════════════════════════════ -->
 {% if not hs.how_it_works or hs.how_it_works.is_enabled %}
 {% with h=hs.how_it_works %}
 <section class="section bg-white">
   <div class="container-site">
-    <div class="text-center mb-12">
+    <div class="text-center mb-6 sm:mb-12">
       <h2 class="section-heading">{% if h and h.heading %}{{ h.heading }}{% else %}How It Works{% endif %}</h2>
       <p class="section-subheading">{% if h and h.subheading %}{{ h.subheading }}{% else %}Four simple steps to your financing solution.{% endif %}</p>
     </div>
-    <div class="home-steps-grid grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+    <div class="home-steps-grid mobile-snap-rail sm:grid sm:grid-cols-2 sm:gap-4 lg:grid-cols-4 lg:gap-5">
       <article class="home-step-card group">
         <div class="home-step-number">1</div>
         <h3 class="font-semibold text-navy mb-2">Explore Products</h3>
@@ -377,14 +349,14 @@
 <section class="section bg-brand-bg">
   <div class="container-site">
     <div class="home-feature-band p-6 shadow-shell-lg sm:p-10 lg:p-14">
-    <div class="relative z-10 grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-14">
+    <div class="relative z-10 grid grid-cols-1 items-center gap-6 sm:gap-10 lg:grid-cols-2 lg:gap-14">
       <div class="text-white">
         <h2 class="text-3xl md:text-4xl font-bold mb-4 text-white">{% if h and h.heading %}{{ h.heading }}{% else %}Estimate Your Repayment{% endif %}</h2>
         <p class="text-navy-200 text-lg mb-6">{% if h and h.subheading %}{{ h.subheading }}{% else %}Use our calculator to get an indicative estimate before you apply. No commitment required.{% endif %}</p>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="rounded-lg border border-white/10 bg-white/[0.06] px-4 py-4"><div class="font-semibold text-white text-sm">Clear requirements</div><div class="text-xs text-slate-300 mt-1">Know what to prepare before you apply.</div></div>
-          <div class="rounded-lg border border-white/10 bg-white/[0.06] px-4 py-4"><div class="font-semibold text-white text-sm">Online enquiry</div><div class="text-xs text-slate-300 mt-1">Start your application from anywhere.</div></div>
-          <div class="rounded-lg border border-white/10 bg-white/[0.06] px-4 py-4"><div class="font-semibold text-white text-sm">Local support</div><div class="text-xs text-slate-300 mt-1">Our team can help you with the next steps.</div></div>
+        <div class="mobile-snap-rail mobile-snap-rail--inset sm:grid sm:grid-cols-3 sm:gap-3">
+          <div class="rounded-lg border border-white/10 bg-white/[0.06] px-3 py-3 sm:px-4 sm:py-4"><div class="font-semibold text-white text-xs sm:text-sm">Clear requirements</div><div class="mt-1 text-[11px] text-slate-300 sm:text-xs">Know what to prepare before you apply.</div></div>
+          <div class="rounded-lg border border-white/10 bg-white/[0.06] px-3 py-3 sm:px-4 sm:py-4"><div class="font-semibold text-white text-xs sm:text-sm">Online enquiry</div><div class="mt-1 text-[11px] text-slate-300 sm:text-xs">Start your application from anywhere.</div></div>
+          <div class="rounded-lg border border-white/10 bg-white/[0.06] px-3 py-3 sm:px-4 sm:py-4"><div class="font-semibold text-white text-xs sm:text-sm">Local support</div><div class="mt-1 text-[11px] text-slate-300 sm:text-xs">Our team can help you with the next steps.</div></div>
         </div>
       </div>
       <div class="rounded-2xl border border-white/60 bg-white p-6 text-navy shadow-2xl sm:p-8">
@@ -416,7 +388,7 @@
         {% if h and h.cta_label %}{{ h.cta_label }}{% else %}View All Branches{% endif %}
       </a>
     </div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+    <div class="mobile-snap-rail sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-5">
       {% for branch in featured_branches %}
       <div class="branch-card">
         <div class="branch-card-name">{{ branch.name }}</div>
@@ -445,7 +417,7 @@
       </div>
       <a href="{% url 'blog:list' %}" class="btn-secondary-kit btn btn-sm hidden sm:inline-flex">Browse All Articles</a>
     </div>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="mobile-snap-rail sm:grid sm:grid-cols-1 sm:gap-6 md:grid-cols-3">
       {% for article in latest_articles %}
       <article class="bg-white rounded-xl shadow-card overflow-hidden hover:shadow-card-hover transition-shadow group">
         {% if article.featured_image %}<img src="{{ article.featured_image.url }}" alt="{{ article.title }}" class="w-full h-40 object-cover" loading="lazy" />
@@ -473,7 +445,7 @@
       <h2 class="section-heading">{% if h and h.heading %}{{ h.heading }}{% else %}Stories from our customers{% endif %}</h2>
       {% if h and h.subheading %}<p class="section-subheading">{{ h.subheading }}</p>{% endif %}
     </div>
-    <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+    <div class="mobile-snap-rail sm:grid sm:grid-cols-1 sm:gap-5 md:grid-cols-2 lg:grid-cols-3">
       {% for testimonial in featured_testimonials %}
       <figure class="flex h-full flex-col rounded-2xl border border-line bg-white p-6 shadow-card">
         <blockquote class="flex-1 text-sm leading-relaxed text-body">“{{ testimonial.content|linebreaksbr }}”</blockquote>
@@ -488,6 +460,9 @@
         </figcaption>
       </figure>
       {% endfor %}
+    </div>
+    <div class="mt-6 text-center">
+      <a href="{% url 'marketing:testimonials' %}" class="btn-secondary-kit btn">Read more customer stories <span aria-hidden="true">→</span></a>
     </div>
   </div>
 </section>
@@ -533,7 +508,7 @@
 {% with h=hs.final_cta %}
 <section class="section bg-[#f7f6f1]">
   <div class="container-site">
-  <div class="home-feature-band rounded-3xl px-6 py-12 text-center shadow-shell-lg sm:px-10 sm:py-16">
+  <div class="home-feature-band rounded-3xl px-5 py-8 text-center shadow-shell-lg sm:px-10 sm:py-16">
     <p class="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-gold-light">Kitale Capital</p>
     <h2 class="mx-auto max-w-3xl font-display text-3xl font-extrabold text-white sm:text-4xl">{% if h and h.heading %}{{ h.heading }}{% else %}Take a thoughtful next step with your finances.{% endif %}</h2>
     <p class="mx-auto mb-8 mt-4 max-w-xl text-base leading-relaxed text-white/80">{% if h and h.subheading %}{{ h.subheading }}{% else %}Explore available options, review the details, or get in touch with our team.{% endif %}</p>

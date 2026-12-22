@@ -128,7 +128,7 @@ class PublicInformationPageTests(TestCase):
         )
         self.assertContains(
             response,
-            "http://localhost:8000/static/images/kenyan-finance-advisory.webp",
+            "http://localhost:8000/static/images/microfinance-advisory.svg",
         )
 
     def test_canonical_metadata_uses_configured_site_url_not_request_host(self):
@@ -143,7 +143,7 @@ class PublicInformationPageTests(TestCase):
         )
         self.assertContains(
             response,
-            "https://www.kitalecapital.co.ke/static/images/kenyan-finance-advisory.webp",
+            "https://www.kitalecapital.co.ke/static/images/microfinance-advisory.svg",
         )
 
     def test_homepage_describes_calculator_as_a_link_to_an_estimate(self):
@@ -166,13 +166,43 @@ class PublicInformationPageTests(TestCase):
         self.assertContains(response, 'class="home-feature-band')
         self.assertContains(response, 'class="site-footer-card')
 
-    def test_about_page_renders_local_illustrative_photography(self):
+    def test_homepage_uses_horizontal_rails_for_dense_mobile_content(self):
+        response = self.client.get(reverse("core:home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            'class="mobile-snap-rail sm:grid sm:grid-cols-2 sm:gap-3 xl:grid-cols-4"',
+        )
+        self.assertContains(
+            response,
+            'class="home-steps-grid mobile-snap-rail sm:grid sm:grid-cols-2 sm:gap-4 lg:grid-cols-4 lg:gap-5"',
+        )
+        self.assertContains(response, "mobile-snap-rail--inset")
+        self.assertContains(response, "md:grid-cols-[1.05fr_0.95fr]")
+        for label in (
+            "Understand your options",
+            "Plan with clarity",
+            "Get answers",
+            "Talk to our team",
+            "Explore Products",
+            "Check Eligibility",
+            "Submit Enquiry",
+            "Get Follow-up",
+        ):
+            with self.subTest(label=label):
+                self.assertContains(response, label)
+
+    def test_about_page_renders_local_illustration(self):
         response = self.client.get(reverse("core:about"))
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "About Kitale Capital")
         self.assertContains(response, "Illustrative image")
-        self.assertContains(response, "financial advisory conversation in Kenya")
+        self.assertContains(
+            response,
+            "Illustration of a Kenyan small-business owner reviewing a plan with a financial adviser",
+        )
         self.assertContains(response, "Our vision, mission and values")
         self.assertContains(response, 'class="about-statement-card')
         self.assertContains(response, "Explore, understand, then decide.")
@@ -212,14 +242,16 @@ class PublicInformationPageTests(TestCase):
         self.assertContains(response, reverse("contact:contact"))
         self.assertContains(response, "Explore, understand, then decide.")
 
-    def test_corporate_responsibility_page_renders_focus_areas(self):
-        response = self.client.get(reverse("core:csr"))
+    def test_corporate_responsibility_page_is_hidden_even_if_cms_content_exists(self):
+        Page.objects.create(
+            title="Corporate responsibility",
+            slug="corporate-responsibility",
+            status=Page.Status.PUBLISHED,
+        )
 
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "home-hero-panel")
-        self.assertContains(response, "Corporate responsibility")
-        self.assertContains(response, "Financial literacy")
-        self.assertContains(response, "Illustrative image")
+        response = self.client.get("/corporate-responsibility/")
+
+        self.assertEqual(response.status_code, 404)
 
     def test_how_to_apply_page_renders_steps_and_working_actions(self):
         response = self.client.get(reverse("core:how_to_apply"))
@@ -228,6 +260,7 @@ class PublicInformationPageTests(TestCase):
         self.assertContains(response, "home-hero-panel")
         self.assertContains(response, "Your application, step by step")
         self.assertContains(response, reverse("calculators:calculator"))
+        self.assertContains(response, reverse("products:pricing"))
         self.assertContains(response, reverse("contact:contact"))
 
 
@@ -322,6 +355,41 @@ class HomepageCmsPublishingTests(TestCase):
 
 
 class PublicNavigationTests(TestCase):
+    def test_mobile_app_navigation_exposes_core_public_destinations(self):
+        response = self.client.get(reverse("core:home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'aria-label="Mobile app navigation"')
+        self.assertContains(response, reverse("products:list"))
+        self.assertContains(response, reverse("calculators:calculator"))
+        self.assertContains(response, reverse("branches:list"))
+        self.assertContains(response, reverse("support:support"))
+
+    def test_public_header_keeps_help_and_apply_actions_available(self):
+        response = self.client.get(reverse("core:home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'class="site-topbar')
+        self.assertContains(response, 'aria-label="Main navigation"')
+        self.assertContains(response, 'aria-label="Open navigation"')
+        self.assertContains(response, 'id="mobile-navigation"')
+        self.assertContains(response, "Get help")
+        self.assertContains(response, reverse("applications:start"))
+        self.assertContains(response, 'class="public-bottom-nav lg:hidden"')
+
+    def test_footer_groups_actions_contacts_and_newsletter(self):
+        response = self.client.get(reverse("core:home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "footer-cta-heading")
+        self.assertContains(response, "Stay informed")
+        self.assertContains(response, "Plan &amp; apply")
+        self.assertContains(response, "Contact &amp; support")
+        self.assertContains(response, reverse("calculators:calculator"))
+        self.assertContains(response, reverse("contact:contact"))
+        self.assertContains(response, reverse("support:support"))
+        self.assertContains(response, reverse("core:newsletter_subscribe"))
+
     def test_default_navigation_groups_routes_and_omits_unpublished_legal_links(self):
         response = self.client.get(reverse("core:home"))
 
@@ -332,10 +400,39 @@ class PublicNavigationTests(TestCase):
         )
         self.assertEqual(
             [child["url"] for child in response.context["nav_items"][2]["children"]],
-            ["/loans/", "/loan-calculator/", "/how-to-apply/"],
+            ["/loans/", "/loans/pricing/", "/loan-calculator/", "/how-to-apply/"],
         )
         self.assertNotContains(response, 'href="/privacy-policy/"')
         self.assertNotContains(response, 'href="/terms-and-conditions/"')
+        self.assertContains(response, 'href="/testimonials/"')
+
+    def test_configured_navigation_hides_removed_public_page_links(self):
+        menu = NavigationMenu.objects.create(
+            name="Main",
+            location=NavigationMenu.Location.MAIN,
+        )
+        NavigationItem.objects.create(
+            menu=menu,
+            label="Campaigns",
+            url="/campaigns/",
+        )
+        about = NavigationItem.objects.create(
+            menu=menu,
+            label="About",
+            url="/about/",
+        )
+        NavigationItem.objects.create(
+            menu=menu,
+            parent=about,
+            label="Corporate responsibility",
+            url="/corporate-responsibility/",
+        )
+
+        response = self.client.get(reverse("core:home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, 'href="/campaigns/"')
+        self.assertNotContains(response, 'href="/corporate-responsibility/"')
 
     def test_navigation_prefetches_children_without_per_item_queries(self):
         menu = NavigationMenu.objects.create(

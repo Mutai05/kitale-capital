@@ -208,6 +208,13 @@ class BranchManagerScopeTests(TestCase):
             [app.pk for app in dashboard.context["recent_applications"]],
             [self.local_application.pk],
         )
+        self.assertContains(dashboard, 'aria-label="Primary navigation"')
+        self.assertContains(dashboard, "mobile-snap-rail--compact")
+        self.assertContains(dashboard, self.local_application.phone, count=2)
+        self.assertContains(
+            dashboard,
+            f'<span class="text-right">{self.branch.town}</span>',
+        )
 
     def test_staff_cannot_open_another_branch_customer_or_application(self):
         customer_response = self.client.get(

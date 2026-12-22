@@ -144,6 +144,14 @@ class PortalSupportWorkflowTests(TestCase):
         session["kc_portal_account"] = self.account.pk
         session.save()
 
+    def test_dashboard_uses_compact_mobile_navigation_and_metrics(self):
+        response = self.client.get(reverse("portal:dashboard"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, reverse("portal:applications"))
+        self.assertContains(response, reverse("portal:tickets"))
+        self.assertContains(response, "mobile-snap-rail--compact")
+
     def test_customer_ticket_is_linked_and_acknowledged(self):
         response = self.client.post(
             reverse("portal:ticket_submit"),

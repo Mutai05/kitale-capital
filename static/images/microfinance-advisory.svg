@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-labelledby="title description">
+  <title id="title">Financial planning conversation</title>
+  <desc id="description">Illustration of a Kenyan small-business owner and financial adviser reviewing a simple business plan together.</desc>
+  <defs>
+    <linearGradient id="advisory-wall" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#F8F1E5"/>
+      <stop offset="1" stop-color="#E7F0E7"/>
+    </linearGradient>
+    <linearGradient id="advisory-shirt" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#16816A"/>
+      <stop offset="1" stop-color="#0B574A"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" rx="42" fill="url(#advisory-wall)"/>
+  <rect x="70" y="76" width="336" height="256" rx="20" fill="#DDEBE3"/>
+  <path d="M238 76v256M70 203h336" stroke="#FAF9F4" stroke-width="12"/>
+  <path d="m72 277 87-61 65 42 75-71 105 85v60H72Z" fill="#9FC5B0"/>
+  <circle cx="335" cy="126" r="33" fill="#E9B861"/>
+  <rect x="474" y="112" width="247" height="159" rx="18" fill="#FFFFFF" opacity=".78"/>
+  <path d="M505 226h182M505 195h126m-126-31h158" stroke="#CAD7CF" stroke-width="10" stroke-linecap="round"/>
+  <rect x="759" y="107" width="264" height="173" rx="18" fill="#FDFBF6" stroke="#DDD3C4" stroke-width="5"/>
+  <path d="M794 239h190M811 221v-27m38 27v-57m38 57v-42m38 42v-79m38 79v-101" stroke="#0B6B57" stroke-width="16" stroke-linecap="round"/>
+  <path d="m797 185 50-31 39 8 40-45 57-22" fill="none" stroke="#D7A94D" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M0 592h1200v208H0Z" fill="#D9C3A6"/>
+  <path d="M126 584h946l-41 47H163Z" fill="#B77D4B"/>
+  <path d="M181 631v136m824-136v136" stroke="#95613E" stroke-width="24" stroke-linecap="round"/>
+  <path d="M364 248c12-48 53-73 98-59 37 12 57 45 52 91l-30-21-56 6-40 23Z" fill="#222A27"/>
+  <ellipse cx="462" cy="277" rx="47" ry="56" fill="#90553D"/>
+  <path d="M416 266c6-35 42-59 78-42 20 9 32 26 35 46l-35-16-48 12-32 27Z" fill="#222A27"/>
+  <path d="M440 276h9m34 0h9" stroke="#33241F" stroke-width="4" stroke-linecap="round"/>
+  <path d="M452 302c8 6 16 6 24 0" fill="none" stroke="#63382C" stroke-width="3" stroke-linecap="round"/>
+  <path d="M382 341c17-24 45-37 79-37s62 13 80 39l44 151H338Z" fill="#D58B59"/>
+  <path d="M413 351c10 31 28 48 54 48 27 0 44-17 56-49" fill="none" stroke="#F1C987" stroke-width="13"/>
+  <path d="M420 375c-40 31-63 66-76 108l38 15c24-39 48-53 85-64" fill="none" stroke="#90553D" stroke-width="23" stroke-linecap="round"/>
+  <path d="M527 376c23 22 42 47 55 76l-31 17-71-54" fill="none" stroke="#90553D" stroke-width="23" stroke-linecap="round"/>
+  <path d="M699 252c10-47 49-72 91-59 37 12 55 42 51 88l-24-16-55 1-37 24Z" fill="#182B28"/>
+  <ellipse cx="779" cy="278" rx="45" ry="54" fill="#70422F"/>
+  <path d="M735 267c5-33 38-54 72-40 17 7 31 21 38 42l-32-14-41 10-33 26Z" fill="#182B28"/>
+  <path d="M756 277h9m31 0h9" stroke="#2B211D" stroke-width="4" stroke-linecap="round"/>
+  <path d="M768 302c8 6 15 6 23 0" fill="none" stroke="#4B2C23" stroke-width="3" stroke-linecap="round"/>
+  <path d="M705 340c18-25 44-37 77-37s58 13 75 39l36 154H667Z" fill="url(#advisory-shirt)"/>
+  <path d="m759 345 22 27 23-27 31 105h-99Z" fill="#F4F0E6"/>
+  <path d="M720 376c-21 21-40 48-57 79l-31-12 34-89" fill="none" stroke="#70422F" stroke-width="21" stroke-linecap="round"/>
+  <path d="M840 378c-1 31-9 56-28 78l-30-15 12-81" fill="none" stroke="#70422F" stroke-width="21" stroke-linecap="round"/>
+  <rect x="547" y="507" width="177" height="29" rx="10" fill="#17344B"/>
+  <path d="M565 508v-89h140v89" fill="#E9F0EA" stroke="#17344B" stroke-width="9"/>
+  <path d="M582 477h31l19-24 16 13 29-34" fill="none" stroke="#0B6B57" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="253" y="507" width="165" height="36" rx="7" fill="#FFFDF8" stroke="#D8CDBD" stroke-width="4"/>
+  <path d="M275 520h54m-54 10h111" stroke="#C9D7CD" stroke-width="5" stroke-linecap="round"/>
+  <path d="M874 524h99" stroke="#E8D4B4" stroke-width="9" stroke-linecap="round"/>
+  <rect x="929" y="483" width="63" height="41" rx="8" fill="#E6B95E"/>
+  <path d="M943 496h35m-35 11h20" stroke="#9A6B33" stroke-width="4" stroke-linecap="round"/>
+  <path d="M1013 479c22-38 42-48 61-31m-47 43c22-19 42-22 64-7m-57-9c-9-26-2-44 20-57" fill="none" stroke="#4F8151" stroke-width="9" stroke-linecap="round"/>
+  <path d="M114 714h122m718 1h129" stroke="#F8F2E8" stroke-width="7" stroke-linecap="round" opacity=".7"/>
+</svg>

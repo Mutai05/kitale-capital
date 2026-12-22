@@ -10,24 +10,34 @@
 {% block content %}
 <section class="section-sm bg-[#f7f6f1]">
   <div class="container-site">
-    <div class="home-hero-panel mb-8 p-5 sm:p-8 lg:p-10">
+    <div class="home-hero-panel mb-6 overflow-hidden p-5 sm:p-8 lg:mb-8 lg:p-10">
       <div class="grid items-center gap-6 md:grid-cols-[1.2fr_0.8fr] md:gap-10">
         <div>
           <p class="eyebrow mb-3 text-emerald">Plan before you apply</p>
           <h1 class="section-heading">Loan Repayment Calculator</h1>
-          <p class="section-subheading max-w-2xl">Get an indicative estimate of your monthly repayments. Results are illustrative only.</p>
+          <p class="section-subheading max-w-2xl">Explore an indicative monthly repayment using a published financing product, amount and term. Adjust your figures before you decide on a next step.</p>
         </div>
-        <div class="rounded-2xl border border-white bg-white/75 p-5 shadow-sm">
-          <h2 class="font-display text-lg font-bold text-navy">What you'll need</h2>
-          <p class="mt-2 text-sm leading-relaxed text-body">Choose an eligible monthly product, then enter an amount and repayment period within its published limits.</p>
-          <p class="mt-3 border-t border-line pt-3 text-xs leading-relaxed text-muted">The estimate is not a quotation, approval or offer of credit.</p>
+        <div class="rounded-2xl border border-white/80 bg-white/75 p-5 shadow-sm sm:p-6">
+          <div class="flex items-center gap-3">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald/10 text-emerald" aria-hidden="true">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2ZM8 7h8M8 11h8"/></svg>
+            </span>
+            <div>
+              <p class="eyebrow text-emerald">A clear starting point</p>
+              <h2 class="font-display text-lg font-bold text-navy">Estimate, then compare</h2>
+            </div>
+          </div>
+          <p class="mt-3 text-sm leading-relaxed text-body">The estimate uses the selected product's published rate and active fees. Check the product details and pricing before applying.</p>
+          <a href="{% url 'products:list' %}" class="mt-4 inline-flex items-center gap-2 text-sm font-bold text-emerald hover:text-emerald-dark">
+            Browse financing products <span aria-hidden="true">→</span>
+          </a>
         </div>
       </div>
     </div>
 
     {% if products %}
       <div id="calculator"
-           class="grid grid-cols-1 lg:grid-cols-5 gap-8 scroll-mt-24"
+           class="grid grid-cols-1 items-start gap-5 scroll-mt-24 lg:grid-cols-[minmax(0,1.05fr)_minmax(20rem,0.95fr)] lg:gap-6"
            x-data="{ updateLimits() {
              const product = this.$refs.product.selectedOptions[0];
              this.$refs.amount.min = product.dataset.minimumAmount || '0.01';
@@ -36,26 +46,33 @@
              this.$refs.months.max = product.dataset.maximumTerm || '';
              this.$refs.amountHint.textContent = product.value
                ? 'Allowed amount: KES ' + Number(product.dataset.minimumAmount).toLocaleString() + ' – KES ' + Number(product.dataset.maximumAmount).toLocaleString()
-               : 'Choose a product; its amount and term limits are listed in the product option.';
+               : 'Select a published product to see its amount limit.';
              this.$refs.termHint.textContent = product.value
                ? 'Allowed term: ' + product.dataset.minimumTerm + ' – ' + product.dataset.maximumTerm + ' months'
-               : 'Repayment periods are monthly.';
+               : 'Select a product to see its available repayment term.';
            } }"
            x-init="updateLimits()">
 
-        <!-- Calculator form -->
-        <div class="lg:col-span-3 form-section">
+        <section class="form-section">
+          <div class="mb-5 flex items-start justify-between gap-3 border-b border-line pb-4">
+            <div>
+              <p class="eyebrow text-emerald">Step 1 · Your details</p>
+              <h2 class="mt-1 font-display text-xl font-bold text-navy">Set up your estimate</h2>
+              <p class="mt-1 text-sm leading-relaxed text-muted">Use the limits shown for your selected product.</p>
+            </div>
+            <span class="shrink-0 rounded-full bg-emerald/10 px-3 py-1 text-xs font-bold text-emerald">3 inputs</span>
+          </div>
           <form method="post"
                 action="{% url 'calculators:estimate' %}"
                 hx-post="{% url 'calculators:estimate' %}"
                 hx-target="#calc-result"
                 hx-swap="innerHTML"
                 hx-indicator="#calc-loading"
-                class="space-y-5">
+                class="space-y-4">
             {% csrf_token %}
 
             <div>
-              <label class="form-label" for="id_product_id">Loan Product</label>
+              <label class="form-label" for="id_product_id">Financing product</label>
               <select name="product_id" id="id_product_id" class="select select-bordered w-full" required
                       x-ref="product" @change="updateLimits()">
                 <option value="">Select a product</option>
@@ -72,50 +89,67 @@
               </select>
             </div>
 
-            <div>
-              <label class="form-label" for="id_amount">Loan Amount (KES)</label>
-              <input type="number" name="amount" id="id_amount" min="0.01" step="0.01"
-                     class="input input-bordered w-full" placeholder="e.g. 100000"
-                     value="{{ amount_input|default_if_none:'' }}"
-                     x-ref="amount" required />
-              <p class="form-hint" aria-live="polite" x-ref="amountHint">Choose a product; its amount and term limits are listed in the product option.</p>
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label class="form-label" for="id_amount">Amount requested <span class="font-normal text-muted">(KES)</span></label>
+                <input type="number" name="amount" id="id_amount" min="0.01" step="0.01"
+                       class="input input-bordered w-full" placeholder="e.g. 100000"
+                       value="{{ amount_input|default_if_none:'' }}"
+                       x-ref="amount" required />
+                <p class="form-hint" aria-live="polite" x-ref="amountHint">Choose a product to see its allowed amount.</p>
+              </div>
+
+              <div>
+                <label class="form-label" for="id_months">Repayment term <span class="font-normal text-muted">(months)</span></label>
+                <input type="number" name="months" id="id_months" min="1"
+                       class="input input-bordered w-full" placeholder="e.g. 12"
+                       value="{{ months_input|default_if_none:'' }}"
+                       x-ref="months" required />
+                <p class="form-hint" aria-live="polite" x-ref="termHint">Choose a product to see its available term.</p>
+              </div>
             </div>
 
-            <div>
-              <label class="form-label" for="id_months">Repayment Period (Months)</label>
-              <input type="number" name="months" id="id_months" min="1"
-                     class="input input-bordered w-full" placeholder="e.g. 12"
-                     value="{{ months_input|default_if_none:'' }}"
-                     x-ref="months" required />
-              <p class="form-hint" aria-live="polite" x-ref="termHint">Repayment periods are monthly; see the selected product's limits above.</p>
-            </div>
-
-            <button type="submit" class="btn-primary-kit btn w-full">
+            <button type="submit" class="btn-primary-kit btn min-h-12 w-full">
               <span id="calc-loading" class="htmx-indicator loading loading-spinner loading-sm mr-2"></span>
-              Calculate Repayment
+              Calculate my estimate
             </button>
+            <p class="flex items-start gap-2 border-t border-line pt-4 text-xs leading-relaxed text-muted">
+              <svg class="mt-0.5 h-4 w-4 shrink-0 text-emerald" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3 4.5 6v5.5c0 4.6 3.2 7.8 7.5 9.5 4.3-1.7 7.5-4.9 7.5-9.5V6L12 3Zm-3 9 2 2 4-4"/></svg>
+              Your estimate is for planning only. It is not a loan approval, quotation or offer of credit.
+            </p>
           </form>
-        </div>
+        </section>
 
-        <!-- Result panel -->
-        <div class="lg:col-span-2" id="calc-result" aria-live="polite" aria-atomic="true">
+        <div id="calc-result" class="scroll-mt-24" aria-live="polite" aria-atomic="true">
           {% if errors or result %}
           {% include "public/calculators/_result.html" %}
           {% else %}
-          <div class="calc-result-card h-full flex min-h-64 flex-col items-center justify-center text-center">
-            <svg class="w-12 h-12 text-navy-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <section class="calc-result-card flex min-h-[25rem] flex-col" aria-labelledby="calc-preview-heading">
+            <div class="flex items-center justify-between gap-3">
+              <p class="calc-label">Step 2 · Review your result</p>
+              <span class="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold text-navy-100">Indicative only</span>
+            </div>
+            <div class="my-auto py-8 text-center">
+              <span class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 text-gold" aria-hidden="true">
+                <svg class="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 11h.01M12 11h.01M15 11h.01M4 19h16a2 2 0 002-2V7a2 2 0 00-2-2H4a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-            </svg>
-            <h2 class="font-display text-lg font-bold text-white">Your estimate will appear here</h2>
-            <p class="mt-2 max-w-xs text-sm leading-relaxed text-navy-200">Select a product, enter an amount and repayment period, then calculate.</p>
-          </div>
+                </svg>
+              </span>
+              <h2 id="calc-preview-heading" class="font-display text-xl font-bold text-white">Your estimate will appear here</h2>
+              <p class="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-navy-200">Enter a product, amount and term to see an indicative monthly repayment, estimated total cost and any upfront fees.</p>
+            </div>
+            <ol class="grid grid-cols-3 gap-2 border-t border-white/10 pt-4 text-center text-xs text-navy-200">
+              <li><span class="mb-1 block font-bold text-gold">01</span>Choose</li>
+              <li><span class="mb-1 block font-bold text-gold">02</span>Enter details</li>
+              <li><span class="mb-1 block font-bold text-gold">03</span>Review</li>
+            </ol>
+          </section>
           {% endif %}
         </div>
       </div>
 
-      <!-- Disclaimer -->
-      <div class="alert-info mt-6 text-xs">
-        <strong>Important:</strong> Calculator results are estimates for illustrative purposes only. Actual loan terms, interest rates, fees, eligibility, and repayment amounts are subject to assessment and the final loan agreement. Contact us or visit a branch for a confirmed quotation.
+      <div class="alert-info mt-5 text-xs leading-relaxed">
+        <strong>Important:</strong> Actual terms, fees, eligibility and repayment amounts are subject to assessment and the final loan agreement. For a confirmed quotation, <a href="{% url 'contact:contact' %}" class="font-bold underline underline-offset-2">contact our team</a>.
       </div>
     {% else %}
       {% if errors %}

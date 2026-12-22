@@ -189,6 +189,8 @@ class CalculatorEstimateViewTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "home-hero-panel")
+        self.assertContains(response, "Set up your estimate")
+        self.assertContains(response, "Calculate my estimate")
         self.assertContains(response, "Your estimate will appear here")
 
     def test_upfront_fees_do_not_inflate_monthly_instalment(self):

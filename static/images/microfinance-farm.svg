@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-labelledby="title description">
+  <title id="title">Smallholder farm enterprise</title>
+  <desc id="description">Illustration of a Kenyan farmer checking a crop plan beside cultivated rows and a harvest basket.</desc>
+  <defs>
+    <linearGradient id="farm-sky" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#EAF3E7"/>
+      <stop offset="1" stop-color="#F8E8C9"/>
+    </linearGradient>
+    <linearGradient id="farm-field" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#93B96A"/>
+      <stop offset="1" stop-color="#477B4C"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" rx="42" fill="url(#farm-sky)"/>
+  <circle cx="1018" cy="133" r="76" fill="#E6B55D" opacity=".75"/>
+  <path d="m0 366 138-130 103 85 191-179 167 178 140-119 189 158 103-91 169 105v240H0Z" fill="#AFC9A3"/>
+  <path d="m0 438 180-115 164 93 170-96 187 97 175-84 169 99 155-73v210H0Z" fill="#81A77B"/>
+  <path d="M0 495c217-61 396-23 579 36 216 70 405 44 621-8v277H0Z" fill="url(#farm-field)"/>
+  <path d="M0 617c191-90 394-100 604-37 195 59 391 51 596-15v235H0Z" fill="#B67A4A"/>
+  <path d="M0 666c232-96 425-82 620-20 196 63 383 39 580-26" fill="none" stroke="#D79B5D" stroke-width="24" opacity=".8"/>
+  <path d="M52 535c165-65 334-61 490 0m-474 48c157-53 315-44 456 10m-424 52c140-38 280-30 410 14m320-110c151 34 284 35 418-3m-385 58c143 31 272 27 401-12m-365 62c124 22 241 19 354-10" fill="none" stroke="#D9E5BB" stroke-width="6" stroke-linecap="round" opacity=".72"/>
+  <g fill="#4F8151">
+    <path d="M100 559c-18-31-13-57 12-72 25 18 28 43 10 73-3-31-4-48-10-66-5 18-7 39-12 65Zm153-24c-18-31-12-57 13-72 24 18 28 43 9 73-3-31-4-48-9-66-6 18-8 39-13 65Zm249 26c-18-31-12-57 13-72 24 18 28 43 9 73-3-31-4-48-9-66-6 18-8 39-13 65Zm498-15c-18-31-12-57 13-72 24 18 28 43 9 73-3-31-4-48-9-66-6 18-8 39-13 65Z"/>
+  </g>
+  <path d="M206 310h206" stroke="#A5653B" stroke-width="16" stroke-linecap="round"/>
+  <path d="m244 310 36-79 45 79" fill="none" stroke="#A5653B" stroke-width="11" stroke-linejoin="round"/>
+  <path d="M256 284h67" stroke="#F1CF86" stroke-width="9"/>
+  <path d="M535 292c18-49 61-74 105-58 38 13 54 48 47 95l-32-24-63 2-36 25Z" fill="#282C27"/>
+  <ellipse cx="603" cy="317" rx="48" ry="57" fill="#8E533B"/>
+  <path d="M552 303c12-36 47-54 88-37 18 7 31 22 38 42l-25-10-59 13-36 23Z" fill="#262A25"/>
+  <path d="M578 316h9m36 0h9" stroke="#35251F" stroke-width="4" stroke-linecap="round"/>
+  <path d="M589 342c8 6 16 6 24 0" fill="none" stroke="#5B3026" stroke-width="3" stroke-linecap="round"/>
+  <path d="M522 377c21-25 49-37 82-37 35 0 63 13 82 40l49 152H470Z" fill="#0B6B57"/>
+  <path d="M571 377h62l29 97H542Z" fill="#E1B65B"/>
+  <path d="M561 382h81v22h-81z" fill="#D09A4E"/>
+  <path d="M528 410c-42 30-68 69-81 116l41 14c24-39 49-56 85-65" fill="none" stroke="#8E533B" stroke-width="24" stroke-linecap="round"/>
+  <path d="M660 411c20 22 38 45 56 74l-28 17-75-55" fill="none" stroke="#8E533B" stroke-width="23" stroke-linecap="round"/>
+  <rect x="705" y="451" width="88" height="98" rx="10" fill="#8A593B"/>
+  <path d="M711 474h76m-75 23h75m-73 23h70" stroke="#D8A66A" stroke-width="8" stroke-linecap="round"/>
+  <path d="M723 455c8-30 27-36 35-7 9-27 25-26 31 3" fill="none" stroke="#5E964D" stroke-width="11" stroke-linecap="round"/>
+  <path d="M703 443c8-38 36-44 47-9 12-35 36-34 46-1" fill="none" stroke="#77A957" stroke-width="11" stroke-linecap="round"/>
+  <rect x="775" y="361" width="88" height="72" rx="8" fill="#FBF8EF" stroke="#D4C7AF" stroke-width="4"/>
+  <path d="m793 412 15-21 13 12 23-28" fill="none" stroke="#0B6B57" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M792 421h53" stroke="#D8B66C" stroke-width="4" stroke-linecap="round"/>
+  <path d="M872 393c15-30 32-37 48-30m-21 26c8-20 22-31 40-33m-42 42c17-5 33-1 47 13" fill="none" stroke="#3F7448" stroke-width="7" stroke-linecap="round"/>
+  <path d="M974 498c23-21 41-18 53 6m-42-10c-4-27 6-43 31-48m-15 50c13-23 32-32 58-26" fill="none" stroke="#4F8151" stroke-width="8" stroke-linecap="round"/>
+  <path d="M84 220c36-24 79-24 119 0m13-42c24-14 54-14 80 0" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" opacity=".65"/>
+</svg>

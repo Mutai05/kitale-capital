@@ -16,7 +16,7 @@
 </div>
 
 <!-- KPI cards -->
-<div class="mb-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+<div class="mobile-snap-rail mobile-snap-rail--compact mb-4 sm:mb-6 sm:grid sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
   <div class="kpi-card rounded-2xl"><div class="mb-4 inline-flex rounded-xl bg-emerald/10 p-2 text-emerald"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 5h14M5 9h14M5 13h8m-8 4h6m7-3v6m-3-3h6"/></svg></div><div class="kpi-value text-emerald">{{ published_pages }}</div><div class="kpi-label">Published pages</div></div>
   <div class="kpi-card rounded-2xl"><div class="mb-4 inline-flex rounded-xl bg-gold/25 p-2 text-navy"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L8 18l-4 1 1-4 11.5-11.5z"/></svg></div><div class="kpi-value text-amber-700">{{ draft_pages }}</div><div class="kpi-label">Draft pages</div></div>
   <div class="kpi-card rounded-2xl"><div class="mb-4 inline-flex rounded-xl bg-blue-50 p-2 text-brand-blue"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 19.5A2.5 2.5 0 016.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></div><div class="kpi-value text-brand-blue">{{ published_articles }}</div><div class="kpi-label">Published articles</div></div>
@@ -37,7 +37,7 @@
       {% for page_obj in recent_pages %}
       <li class="px-5 py-3 flex items-center justify-between hover:bg-gray-50">
         <div class="min-w-0">
-          <div class="text-sm font-medium text-navy truncate">{{ page_obj.title }}</div>
+          <div class="break-words text-sm font-medium text-navy">{{ page_obj.title }}</div>
           <div class="text-xs text-gray-400">/{{ page_obj.slug }}/ · updated {{ page_obj.updated_at|date:"d M Y" }}</div>
         </div>
         {% if page_obj.status == 'published' %}<span class="status-active">Published</span>
@@ -59,7 +59,7 @@
       {% for article in recent_articles %}
       <li class="px-5 py-3 flex items-center justify-between hover:bg-gray-50">
         <div class="min-w-0">
-          <div class="text-sm font-medium text-navy truncate">{{ article.title }}</div>
+          <div class="break-words text-sm font-medium text-navy">{{ article.title }}</div>
           <div class="text-xs text-gray-400">{{ article.category.name }} · updated {{ article.updated_at|date:"d M Y" }}</div>
         </div>
         {% if article.status == 'published' %}<span class="status-active">Published</span>

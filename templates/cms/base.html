@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
 </head>
-<body class="bg-brand-bg font-sans" x-data="{ sidebarOpen: false }"
+<body class="cms-workspace bg-brand-bg font-sans" x-data="{ sidebarOpen: false }"
       x-effect="document.body.classList.toggle('overflow-hidden', sidebarOpen)"
       @keydown.escape.window="sidebarOpen = false">
   {% csrf_token %}
@@ -17,10 +17,10 @@
 
     <!-- Sidebar -->
     <button type="button" x-show="sidebarOpen" x-cloak @click="sidebarOpen=false"
-            class="fixed inset-0 z-40 bg-slate-950/40 md:hidden" aria-label="Close sidebar"></button>
-    <aside id="cms-sidebar" class="workspace-sidebar cms-sidebar w-64 flex-shrink-0 fixed inset-y-0 left-0 z-50 md:relative md:flex md:flex-col"
-           :class="sidebarOpen ? 'flex flex-col' : 'hidden md:flex'">
-      <button type="button" @click="sidebarOpen=false" class="absolute top-4 right-4 h-9 w-9 rounded-md text-slate-300 md:hidden" aria-label="Close sidebar">
+            class="fixed inset-0 z-40 bg-slate-950/40 lg:hidden" aria-label="Close sidebar"></button>
+    <aside id="cms-sidebar" class="workspace-sidebar cms-sidebar w-64 flex-shrink-0 fixed inset-y-0 left-0 z-50 lg:relative lg:flex lg:flex-col"
+           :class="sidebarOpen ? 'flex flex-col' : 'hidden lg:flex'">
+      <button type="button" @click="sidebarOpen=false" class="absolute top-4 right-4 h-9 w-9 rounded-md text-slate-300 lg:hidden" aria-label="Close sidebar">
         <svg class="w-5 h-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
       </button>
       <div class="flex items-center gap-3 px-5 py-5 border-b border-navy-800">
@@ -102,7 +102,7 @@
     <div class="flex-1 flex flex-col min-w-0">
       <header class="bg-white border-b-2 border-gold h-14 flex items-center justify-between px-4 md:px-6 flex-shrink-0">
         <div class="flex items-center gap-3">
-          <button type="button" @click="sidebarOpen=true" class="p-2 rounded-md text-slate-500 hover:bg-slate-100 md:hidden" aria-label="Open sidebar"
+          <button type="button" @click="sidebarOpen=true" class="p-2 rounded-md text-slate-500 hover:bg-slate-100 lg:hidden" aria-label="Open sidebar"
                   aria-controls="cms-sidebar" :aria-expanded="sidebarOpen">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
           </button>
@@ -117,7 +117,7 @@
         </div>
       </header>
 
-      <main class="flex-1 min-w-0 p-4 md:p-6">
+      <main class="flex-1 min-w-0 p-3 pb-24 md:p-5 md:pb-24 lg:p-6 lg:pb-6">
         {% if messages %}
         <div class="mb-4 space-y-2">
           {% for message in messages %}
@@ -131,6 +131,25 @@
       </main>
     </div>
   </div>
+
+  <nav class="cms-bottom-nav lg:hidden" aria-label="CMS mobile navigation">
+    <a href="{% url 'cms:dashboard' %}" class="cms-bottom-nav-item" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>
+      <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 12l9-9 9 9M5 10v10h14V10m-9 10v-6h4v6"/></svg><span>Overview</span>
+    </a>
+    {% if cms_nav.pages %}
+    <a href="{% url 'cms:pages' %}" class="cms-bottom-nav-item" {% if request.resolver_match.url_name == 'pages' or request.resolver_match.url_name == 'page_edit' %}aria-current="page"{% endif %}>
+      <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 3h7l4 4v14H7a2 2 0 01-2-2V5a2 2 0 012-2zm7 0v5h5m-9 4h5m-5 4h5"/></svg><span>Pages</span>
+    </a>
+    {% endif %}
+    {% if cms_nav.articles %}
+    <a href="{% url 'cms:articles' %}" class="cms-bottom-nav-item" {% if request.resolver_match.url_name == 'articles' or request.resolver_match.url_name == 'article_edit' %}aria-current="page"{% endif %}>
+      <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 4h12a2 2 0 012 2v14H7a2 2 0 01-2-2V4zm3 4h7m-7 4h7m-7 4h5"/></svg><span>Articles</span>
+    </a>
+    {% endif %}
+    <button type="button" class="cms-bottom-nav-item" @click="sidebarOpen=true" aria-controls="cms-sidebar" :aria-expanded="sidebarOpen">
+      <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h16"/></svg><span>More</span>
+    </button>
+  </nav>
 
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.0/dist/cdn.min.js"></script>
   <script src="https://unpkg.com/htmx.org@1.9.12/dist/htmx.min.js"></script>

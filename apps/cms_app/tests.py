@@ -346,6 +346,10 @@ class CmsNavigationAccessTests(TestCase):
         response = self.client.get(reverse("cms:dashboard"))
 
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'aria-label="CMS mobile navigation"')
+        self.assertContains(response, 'class="cms-bottom-nav lg:hidden"')
+        self.assertContains(response, "hidden lg:flex")
+        self.assertContains(response, "mobile-snap-rail--compact")
         self.assertContains(response, reverse("cms:pages"))
         self.assertContains(response, reverse("cms:articles"))
         self.assertNotContains(response, reverse("cms:homepage"))

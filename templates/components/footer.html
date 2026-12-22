@@ -1,134 +1,144 @@
 {% load static %}
 <footer class="site-footer mt-auto" :inert="mobileOpen">
-  <div class="container-site py-10 sm:py-14">
+  <div class="container-site py-8 sm:py-12">
     <div class="site-footer-card">
-    <div class="grid min-w-0 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-x-8 gap-y-10">
-
-      <!-- Brand -->
-      <div class="min-w-0">
-        <img src="{% static 'images/kitale-capital-logo.svg' %}" alt="{{ site.site_name }}" class="h-10 w-auto mb-4" />
-        <p class="text-navy-200 text-sm leading-relaxed mb-5">
-          Your financial growth partner. Accessible financing solutions for individuals, businesses, and entrepreneurs.
-        </p>
-        <!-- Social -->
-        <div class="flex gap-3">
-          {% if site.facebook_url %}<a href="{{ site.facebook_url }}" target="_blank" rel="noopener" class="w-8 h-8 rounded-full bg-navy-800 hover:bg-gold hover:text-navy flex items-center justify-center transition-colors" aria-label="Facebook"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></a>{% endif %}
-          {% if site.twitter_url %}<a href="{{ site.twitter_url }}" target="_blank" rel="noopener" class="w-8 h-8 rounded-full bg-navy-800 hover:bg-gold hover:text-navy flex items-center justify-center transition-colors" aria-label="Twitter"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>{% endif %}
-          {% if site.linkedin_url %}<a href="{{ site.linkedin_url }}" target="_blank" rel="noopener" class="w-8 h-8 rounded-full bg-navy-800 hover:bg-gold hover:text-navy flex items-center justify-center transition-colors" aria-label="LinkedIn"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>{% endif %}
+      <section class="site-footer-cta mb-6 flex flex-col gap-4 rounded-2xl border border-white/10 bg-white/5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6" aria-labelledby="footer-cta-heading">
+        <div class="max-w-2xl">
+          <p class="mb-1 text-xs font-bold uppercase tracking-[.16em] text-gold">Your next step</p>
+          <h2 id="footer-cta-heading" class="text-xl font-bold text-white sm:text-2xl">Ready to move your plans forward?</h2>
+          <p class="mt-1 text-sm leading-relaxed text-navy-200">Explore financing options or estimate repayments before you apply.</p>
         </div>
-      </div>
+        <div class="flex shrink-0 flex-col gap-2 sm:flex-row">
+          <a href="{% url 'applications:start' %}" class="btn-primary-kit btn min-h-11 w-full sm:w-auto">Apply for financing</a>
+          <a href="{% url 'calculators:calculator' %}" class="btn btn-ghost min-h-11 w-full border border-white/20 text-white hover:bg-white/10 sm:w-auto">Estimate repayments</a>
+        </div>
+      </section>
 
-      <!-- Managed navigation links -->
-      <div class="min-w-0">
-        <h3 class="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Explore</h3>
-        <ul class="space-y-2 text-sm">
-          {% for item in footer_items %}
-          <li>
-            <a href="{{ item.url }}" class="text-navy-200 hover:text-gold transition-colors"
-               {% if item.open_in_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.label }}</a>
-            {% if item.children %}
-            <ul class="mt-2 ml-3 space-y-2 border-l border-navy-700 pl-3">
-              {% for child in item.children %}
-              <li><a href="{{ child.url }}" class="text-navy-300 hover:text-gold transition-colors"
-                     {% if child.open_in_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ child.label }}</a></li>
-              {% endfor %}
-            </ul>
-            {% endif %}
-          </li>
-          {% endfor %}
-        </ul>
-        {% if footer_secondary_items %}
-        <h3 class="font-semibold text-white mt-6 mb-4 text-sm uppercase tracking-wider">More</h3>
-        <ul class="space-y-2 text-sm">
-          {% for item in footer_secondary_items %}
-          <li>
-            <a href="{{ item.url }}" class="text-navy-200 hover:text-gold transition-colors"
-               {% if item.open_in_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.label }}</a>
-            {% if item.children %}
-            <ul class="mt-2 ml-3 space-y-2 border-l border-navy-700 pl-3">
-              {% for child in item.children %}
-              <li><a href="{{ child.url }}" class="text-navy-300 hover:text-gold transition-colors"
-                     {% if child.open_in_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ child.label }}</a></li>
-              {% endfor %}
-            </ul>
-            {% endif %}
-          </li>
-          {% endfor %}
-        </ul>
-        {% endif %}
-      </div>
-
-      <!-- Company -->
-      <div class="min-w-0">
-        <h3 class="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Company</h3>
-        <ul class="space-y-2 text-sm">
-          <li><a href="/about/" class="text-navy-200 hover:text-gold transition-colors">About Us</a></li>
-          <li><a href="/how-to-apply/" class="text-navy-200 hover:text-gold transition-colors">How to Apply</a></li>
-          <li><a href="/corporate-responsibility/" class="text-navy-200 hover:text-gold transition-colors">CSR</a></li>
-        </ul>
-      </div>
-
-      <!-- Contact + Legal -->
-      <div class="min-w-0">
-        <h3 class="font-semibold text-white mb-4 text-sm uppercase tracking-wider">Support</h3>
-        <ul class="space-y-2 text-sm mb-5">
-          <li><a href="{% url 'contact:contact' %}" class="text-navy-200 hover:text-gold transition-colors">Contact Us</a></li>
-          <li><a href="{% url 'support:support' %}" class="text-navy-200 hover:text-gold transition-colors">Customer Support</a></li>
-          <li><a href="{% url 'support:complaint' %}" class="text-navy-200 hover:text-gold transition-colors">Formal Complaint</a></li>
-          {% if site.support_phone %}
-          <li><a href="tel:{{ site.support_phone }}" class="text-navy-200 hover:text-gold transition-colors">{{ site.support_phone }}</a></li>
-          {% endif %}
-          {% if site.whatsapp_number %}
-          <li><a href="https://wa.me/{{ site.whatsapp_number|cut:'+' }}" target="_blank" rel="noopener" class="text-navy-200 hover:text-gold transition-colors flex items-center gap-1">
-            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-            WhatsApp
-          </a></li>
-          {% endif %}
-          {% if site.support_email %}
-          <li class="break-words"><a href="mailto:{{ site.support_email }}" class="text-navy-200 hover:text-gold transition-colors break-all">{{ site.support_email }}</a></li>
-          {% endif %}
-        </ul>
-        {% if footer_secondary_items %}
-        <h3 class="font-semibold text-white mb-3 text-sm uppercase tracking-wider">Legal</h3>
-        <ul class="space-y-2 text-sm">
-          {% for item in footer_secondary_items %}
-          <li><a href="{{ item.url }}" class="text-navy-200 hover:text-gold transition-colors"
-                 {% if item.open_in_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.label }}</a></li>
-          {% endfor %}
-        </ul>
-        {% elif development_preview %}
-        <p class="text-xs leading-relaxed text-navy-300">Legal pages are intentionally omitted from this preview until approved copy is available.</p>
-        {% endif %}
-      </div>
-    </div>
-    </div>
-  </div>
-
-  <!-- Bottom bar -->
-  <div class="site-footer-bottom">
-    <div class="container-site py-6">
-      <!-- Newsletter -->
-      <div id="newsletter" class="flex flex-col sm:flex-row items-center justify-between gap-4 mb-5">
-        <div>
-          <div class="text-white font-semibold text-sm">Stay Informed</div>
-          <div class="text-navy-300 text-xs mt-0.5">Financial tips and product updates from Kitale Capital.</div>
+      <section id="newsletter" class="site-footer-newsletter mb-8 flex flex-col gap-4 rounded-2xl border border-white/10 bg-white/[.04] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6" aria-labelledby="newsletter-heading">
+        <div class="max-w-xl">
+          <h2 id="newsletter-heading" class="text-base font-bold text-white sm:text-lg">Stay informed</h2>
+          <p class="mt-1 text-sm leading-relaxed text-navy-200">Get practical financial tips and occasional product updates from Kitale Capital.</p>
         </div>
         <form method="post" action="{% url 'core:newsletter_subscribe' %}"
-              class="flex min-w-0 gap-2 w-full sm:w-auto"
+              class="flex min-w-0 gap-2 sm:w-[min(100%,26rem)]"
               hx-post="{% url 'core:newsletter_subscribe' %}"
               hx-target="#newsletter-response"
               hx-swap="innerHTML">
           {% csrf_token %}
           <label for="newsletter-email" class="sr-only">Newsletter email address</label>
           <input id="newsletter-email" type="email" name="email" autocomplete="email" required placeholder="Your email address"
-                 class="input input-bordered input-sm min-w-0 border-white/40 bg-white text-navy placeholder-slate-500 flex-1 sm:w-56" />
-          <button type="submit" class="btn btn-sm bg-gold text-navy border-gold hover:bg-gold-dark font-semibold">Subscribe</button>
+                 class="input input-bordered input-sm min-w-0 flex-1 border-white/40 bg-white text-navy placeholder-slate-500" />
+          <button type="submit" class="btn btn-sm border-gold bg-gold font-semibold text-navy hover:bg-gold-dark">Subscribe</button>
         </form>
+      </section>
+
+      <div class="site-footer-grid grid min-w-0 grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 xl:grid-cols-4">
+        <section class="min-w-0" aria-labelledby="footer-brand-heading">
+          <h2 id="footer-brand-heading" class="sr-only">{{ site.site_name }}</h2>
+          <a href="{% url 'core:home' %}" class="mb-4 inline-flex" aria-label="{{ site.site_name }} home">
+            {% if site.logo %}
+            <img src="{{ site.logo.url }}" alt="{{ site.site_name }}" class="h-10 w-auto" />
+            {% else %}
+            <img src="{% static 'images/kitale-capital-logo.svg' %}" alt="{{ site.site_name }}" class="h-10 w-auto" />
+            {% endif %}
+          </a>
+          <p class="max-w-sm text-sm leading-relaxed text-navy-200">
+            Your financial growth partner. Accessible financing and practical support for individuals, businesses, and entrepreneurs.
+          </p>
+          <nav class="mt-5" aria-label="Social media">
+            <ul class="flex flex-wrap gap-2">
+              {% if site.facebook_url %}<li><a href="{{ site.facebook_url }}" target="_blank" rel="noopener noreferrer" class="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-gold hover:text-navy" aria-label="Facebook"><svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></a></li>{% endif %}
+              {% if site.twitter_url %}<li><a href="{{ site.twitter_url }}" target="_blank" rel="noopener noreferrer" class="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-gold hover:text-navy" aria-label="X"><svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.735-7.487L10.19 12.5 4.85 2.25H1.5l7.2 11.11L1.5 21.75h3.31l6.03-7.02 5.35 7.02h3.35l-7.5-11.58z"/></svg></a></li>{% endif %}
+              {% if site.linkedin_url %}<li><a href="{{ site.linkedin_url }}" target="_blank" rel="noopener noreferrer" class="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-gold hover:text-navy" aria-label="LinkedIn"><svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.125 2.062 2.062 0 0 1 0 4.125zM7.119 20.452H3.555V9h3.564zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a></li>{% endif %}
+            </ul>
+          </nav>
+        </section>
+
+        <nav class="min-w-0" aria-label="Explore Kitale Capital">
+          <h2 class="mb-4 text-xs font-bold uppercase tracking-[.16em] text-white">Explore</h2>
+          <ul class="space-y-2.5 text-sm">
+            {% for item in footer_items %}
+            <li>
+              <a href="{{ item.url }}" class="footer-link inline-flex items-center gap-1"
+                 {% if item.open_in_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.label }}</a>
+              {% if item.children %}
+              <ul class="mt-2 space-y-2 border-l border-white/15 pl-3">
+                {% for child in item.children %}
+                <li><a href="{{ child.url }}" class="footer-link inline-flex items-center gap-1 text-navy-300"
+                       {% if child.open_in_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ child.label }}</a></li>
+                {% endfor %}
+              </ul>
+              {% endif %}
+            </li>
+            {% endfor %}
+          </ul>
+        </nav>
+
+        <nav class="min-w-0" aria-label="Financing and account links">
+          <h2 class="mb-4 text-xs font-bold uppercase tracking-[.16em] text-white">Plan &amp; apply</h2>
+          <ul class="space-y-2.5 text-sm">
+            <li><a href="{% url 'products:list' %}" class="footer-link">Loan products</a></li>
+            <li><a href="{% url 'products:pricing' %}" class="footer-link">Pricing &amp; fees</a></li>
+            <li><a href="{% url 'calculators:calculator' %}" class="footer-link">Repayment calculator</a></li>
+            <li><a href="{% url 'core:how_to_apply' %}" class="footer-link">How to apply</a></li>
+            <li><a href="{% url 'applications:start' %}" class="footer-link">Start an application</a></li>
+            <li><a href="{% url 'portal:login' %}" class="footer-link">Customer account</a></li>
+            <li><a href="{% url 'branches:list' %}" class="footer-link">Find a branch</a></li>
+          </ul>
+        </nav>
+
+        <section class="min-w-0" aria-labelledby="footer-contact-heading">
+          <h2 id="footer-contact-heading" class="mb-4 text-xs font-bold uppercase tracking-[.16em] text-white">Contact &amp; support</h2>
+          <address class="space-y-3 text-sm not-italic">
+            {% if site.head_office_address %}
+            <p class="leading-relaxed text-navy-200">{{ site.head_office_address }}</p>
+            {% endif %}
+            {% if site.support_phone %}
+            <p><a href="tel:{{ site.support_phone }}" class="footer-link font-semibold">{{ site.support_phone }}</a></p>
+            {% endif %}
+            {% if site.support_email %}
+            <p class="break-words"><a href="mailto:{{ site.support_email }}" class="footer-link break-all">{{ site.support_email }}</a></p>
+            {% endif %}
+            {% if site.whatsapp_number %}
+            <p><a href="https://wa.me/{{ site.whatsapp_number|cut:'+' }}" target="_blank" rel="noopener noreferrer" class="footer-link">Message us on WhatsApp</a></p>
+            {% endif %}
+            {% if site.working_hours %}
+            <p class="border-t border-white/10 pt-3 leading-relaxed text-navy-300"><span class="mb-1 block font-semibold text-navy-200">Working hours</span>{{ site.working_hours }}</p>
+            {% endif %}
+          </address>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <a href="{% url 'contact:contact' %}" class="btn btn-sm min-h-10 border-white/20 bg-white/5 text-white hover:bg-white/10">Contact us</a>
+            <a href="{% url 'support:support' %}" class="btn btn-sm min-h-10 border-white/20 bg-white/5 text-white hover:bg-white/10">Get support</a>
+          </div>
+        </section>
       </div>
-      <div id="newsletter-response" class="mb-3" role="status" aria-live="polite" aria-atomic="true"></div>
-      <div class="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-navy-300">
+    </div>
+  </div>
+
+  <div class="site-footer-bottom border-t border-white/10">
+    <div class="container-site py-4 sm:py-5">
+      <div id="newsletter-response" class="mb-2" role="status" aria-live="polite" aria-atomic="true"></div>
+      <div class="flex flex-col gap-3 text-xs text-navy-300 sm:flex-row sm:items-center sm:justify-between">
         <p>&copy; {% now "Y" %} {{ site.site_name }}. All rights reserved.</p>
-        <p>Your Financial Growth Partner.</p>
+        {% if footer_secondary_items %}
+        <nav aria-label="Legal">
+          <ul class="flex flex-wrap gap-x-4 gap-y-2">
+            {% for item in footer_secondary_items %}
+            <li>
+              <a href="{{ item.url }}" class="footer-link"
+                 {% if item.open_in_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.label }}</a>
+              {% for child in item.children %}
+              <a href="{{ child.url }}" class="footer-link ml-3"
+                 {% if child.open_in_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ child.label }}</a>
+              {% endfor %}
+            </li>
+            {% endfor %}
+          </ul>
+        </nav>
+        {% elif development_preview %}
+        <p class="leading-relaxed">Legal pages are intentionally omitted from this preview until approved copy is available.</p>
+        {% endif %}
+        <p class="sm:text-right">Your Financial Growth Partner.</p>
       </div>
     </div>
   </div>
