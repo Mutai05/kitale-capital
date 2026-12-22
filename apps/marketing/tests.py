@@ -8,7 +8,7 @@ from django.utils import timezone
 from apps.accounts.models import User
 from apps.notifications.models import NotificationLog
 
-from .models import Campaign, NewsletterSubscriber
+from .models import Campaign, NewsletterSubscriber, Testimonial
 
 
 class CampaignApprovalWorkflowTests(TestCase):
@@ -70,18 +70,14 @@ class CampaignApprovalWorkflowTests(TestCase):
         self.assertRedirects(response, detail_url)
         campaign.refresh_from_db()
         self.assertEqual(campaign.status, Campaign.Status.PUBLISHED)
-        public_response = self.client.get(reverse("marketing:campaigns"))
-        self.assertContains(public_response, campaign.name)
-        self.assertContains(public_response, "home-hero-panel")
-        self.assertContains(public_response, "<time")
+        public_response = self.client.get(reverse("core:home"))
+        self.assertNotContains(public_response, campaign.name)
+        self.assertEqual(self.client.get("/campaigns/").status_code, 404)
 
-    def test_campaign_page_has_helpful_empty_state_without_active_campaigns(self):
-        response = self.client.get(reverse("marketing:campaigns"))
+    def test_campaign_landing_page_is_removed(self):
+        response = self.client.get("/campaigns/")
 
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "No current campaigns")
-        self.assertContains(response, reverse("products:list"))
-        self.assertContains(response, reverse("faqs:list"))
+        self.assertEqual(response.status_code, 404)
 
     def test_campaign_rejects_invalid_date_range_and_unsafe_landing_page(self):
         self.client.force_login(self.marketing_manager)
@@ -100,6 +96,43 @@ class CampaignApprovalWorkflowTests(TestCase):
         self.assertEqual(Campaign.objects.count(), 0)
         self.assertContains(response, "end date must be after")
         self.assertContains(response, "safe site path")
+
+
+class TestimonialDirectoryTests(TestCase):
+    def test_directory_shows_only_active_stories_with_confirmed_consent(self):
+        Testimonial.objects.create(
+            name="Approved customer",
+            content="The published story.",
+            is_active=True,
+            consent_confirmed=True,
+        )
+        Testimonial.objects.create(
+            name="Unconfirmed customer",
+            content="This story is not approved for public display.",
+            is_active=True,
+            consent_confirmed=False,
+        )
+        Testimonial.objects.create(
+            name="Inactive customer",
+            content="This story is no longer active.",
+            is_active=False,
+            consent_confirmed=True,
+        )
+
+        response = self.client.get(reverse("marketing:testimonials"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Approved customer")
+        self.assertContains(response, "The published story.")
+        self.assertNotContains(response, "Unconfirmed customer")
+        self.assertNotContains(response, "Inactive customer")
+
+    def test_directory_has_a_helpful_state_when_no_stories_are_approved(self):
+        response = self.client.get(reverse("marketing:testimonials"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "No customer stories are published yet.")
+        self.assertContains(response, reverse("products:pricing"))
 
 
 class NewsletterSuppressionTests(TestCase):

@@ -5,5 +5,5 @@ from . import views
 app_name = "marketing"
 
 urlpatterns = [
-    path("", views.public_campaigns, name="campaigns"),
+    path("", views.TestimonialListView.as_view(), name="testimonials"),
 ]

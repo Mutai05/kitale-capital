@@ -4,6 +4,9 @@ from django.db import models
 from django.utils.text import slugify
 
 
+HIDDEN_PUBLIC_PAGE_SLUGS = ("campaigns", "corporate-responsibility")
+
+
 class Page(models.Model):
     class Status(models.TextChoices):
         DRAFT = "draft", "Draft"

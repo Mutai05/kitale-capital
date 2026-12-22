@@ -9,7 +9,7 @@ from apps.products.models import Product
 from apps.branches.models import Branch
 from apps.blog.models import Article
 from apps.faqs.models import FAQ, FAQCategory
-from apps.pages.models import Page
+from apps.pages.models import HIDDEN_PUBLIC_PAGE_SLUGS, Page
 
 
 class StaticViewSitemap(Sitemap):
@@ -21,15 +21,16 @@ class StaticViewSitemap(Sitemap):
         return [
             "core:home",
             "core:about",
-            "core:csr",
             "core:how_to_apply",
             "products:list",
+            "products:pricing",
             "calculators:calculator",
             "branches:list",
             "contact:contact",
             "support:support",
             "faqs:list",
             "blog:list",
+            "marketing:testimonials",
         ]
 
     def location(self, item):
@@ -82,7 +83,9 @@ class PageSitemap(Sitemap):
     changefreq = "monthly"
 
     def items(self):
-        return Page.objects.filter(status=Page.Status.PUBLISHED)
+        return Page.objects.filter(status=Page.Status.PUBLISHED).exclude(
+            slug__in=HIDDEN_PUBLIC_PAGE_SLUGS
+        )
 
     def lastmod(self, obj):
         return obj.updated_at

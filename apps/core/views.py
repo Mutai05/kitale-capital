@@ -14,7 +14,7 @@ from apps.products.models import Product, ProductCategory
 from apps.branches.models import Branch
 from apps.blog.models import Article
 from apps.faqs.models import FAQ
-from apps.marketing.models import Banner, Campaign, Testimonial
+from apps.marketing.models import Banner, Testimonial
 from apps.pages.models import Page
 
 
@@ -56,11 +56,6 @@ class HomepageView(TemplateView):
             is_featured=True,
             consent_confirmed=True,
         ).select_related("product").order_by("display_order")[:3]
-        ctx["campaigns"] = Campaign.objects.filter(
-            status=Campaign.Status.PUBLISHED,
-            start_at__lte=now,
-            end_at__gt=now,
-        ).select_related("product").order_by("end_at")[:3]
         return ctx
 
 
@@ -70,19 +65,6 @@ class AboutView(TemplateView):
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         ctx["page"] = Page.objects.filter(slug="about", status=Page.Status.PUBLISHED).first()
-        return ctx
-
-
-class CSRView(TemplateView):
-    template_name = "public/pages/csr.html"
-
-    def get_context_data(self, **kwargs):
-        ctx = super().get_context_data(**kwargs)
-        ctx["page"] = Page.objects.filter(slug="corporate-responsibility", status=Page.Status.PUBLISHED).first()
-        ctx["articles"] = Article.objects.filter(
-            status=Article.Status.PUBLISHED,
-            category__slug="company-announcements"
-        ).order_by("-published_at")[:6]
         return ctx
 
 

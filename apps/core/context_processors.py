@@ -11,6 +11,8 @@ from django.db.models import Prefetch
 
 from .models import NavigationItem, NavigationMenu, SiteSettings
 
+REMOVED_PUBLIC_PATHS = {"/corporate-responsibility/", "/campaigns/"}
+
 DEFAULT_MAIN_NAV = [
     {"label": "Home", "url": "/"},
     {
@@ -18,7 +20,7 @@ DEFAULT_MAIN_NAV = [
         "url": "/about/",
         "children": [
             {"label": "Our story", "url": "/about/"},
-            {"label": "Corporate responsibility", "url": "/corporate-responsibility/"},
+            {"label": "Customer stories", "url": "/testimonials/"},
         ],
     },
     {
@@ -26,6 +28,7 @@ DEFAULT_MAIN_NAV = [
         "url": "/loans/",
         "children": [
             {"label": "Loan products", "url": "/loans/"},
+            {"label": "Pricing and fees", "url": "/loans/pricing/"},
             {"label": "Repayment calculator", "url": "/loan-calculator/"},
             {"label": "How to apply", "url": "/how-to-apply/"},
         ],
@@ -36,7 +39,6 @@ DEFAULT_MAIN_NAV = [
         "children": [
             {"label": "Financial guides", "url": "/resources/"},
             {"label": "Frequently asked questions", "url": "/faqs/"},
-            {"label": "Current campaigns", "url": "/campaigns/"},
         ],
     },
     {"label": "Branches", "url": "/branches/"},
@@ -56,8 +58,8 @@ DEFAULT_FOOTER_NAV = [
     {"label": "Repayment Calculator", "url": "/loan-calculator/"},
     {"label": "Branches", "url": "/branches/"},
     {"label": "Financial Resources", "url": "/resources/"},
+    {"label": "Customer Stories", "url": "/testimonials/"},
     {"label": "FAQs", "url": "/faqs/"},
-    {"label": "Campaigns", "url": "/campaigns/"},
 ]
 
 
@@ -95,6 +97,8 @@ def _menu_items(menu, visibility="desktop_visible"):
     ).order_by("display_order").prefetch_related(
         Prefetch("children", queryset=child_queryset, to_attr="visible_children")
     ):
+        if (item.url or "/") in REMOVED_PUBLIC_PATHS:
+            continue
         entry = {
             "label": item.label,
             "url": item.url or "/",
@@ -107,6 +111,7 @@ def _menu_items(menu, visibility="desktop_visible"):
                 "open_in_new_tab": child.open_in_new_tab,
             }
             for child in item.visible_children
+            if (child.url or "/") not in REMOVED_PUBLIC_PATHS
         ]
         if child_items:
             entry["children"] = child_items

@@ -1,10 +1,29 @@
 """products/views.py"""
 
-from django.db.models import Q
+from django.db.models import Prefetch, Q
 from django.shortcuts import get_object_or_404, render
 from django.views.generic import ListView, DetailView
 
-from .models import Product, ProductCategory
+from .models import Product, ProductCategory, ProductFee
+
+
+class ProductPricingView(ListView):
+    template_name = "public/products/pricing.html"
+    context_object_name = "products"
+
+    def get_queryset(self):
+        return (
+            Product.objects.filter(status=Product.Status.PUBLISHED)
+            .select_related("category")
+            .prefetch_related(
+                Prefetch(
+                    "fees",
+                    queryset=ProductFee.objects.filter(is_active=True),
+                    to_attr="active_fees",
+                )
+            )
+            .order_by("display_order", "name")
+        )
 
 
 class ProductListView(ListView):

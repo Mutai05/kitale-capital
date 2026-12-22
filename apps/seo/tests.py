@@ -36,6 +36,9 @@ class PublicSitemapTests(TestCase):
 
         self.assertIn("core:about", urls)
         self.assertIn("core:how_to_apply", urls)
+        self.assertIn("products:pricing", urls)
+        self.assertIn("marketing:testimonials", urls)
+        self.assertNotIn("core:csr", urls)
         self.assertNotIn("applications:start", urls)
 
     def test_sitemap_is_rendered(self):

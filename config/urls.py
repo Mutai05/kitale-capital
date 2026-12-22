@@ -37,7 +37,7 @@ urlpatterns = [
 
     # Customer Portal
     path("portal/", include("apps.portal.urls", namespace="portal")),
-    path("campaigns/", include("apps.marketing.urls", namespace="marketing")),
+    path("testimonials/", include("apps.marketing.urls", namespace="marketing")),
 
     # CMS-managed pages (catch-all — must be last)
     path("", include("apps.pages.urls", namespace="pages")),

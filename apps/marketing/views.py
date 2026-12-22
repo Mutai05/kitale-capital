@@ -1,23 +1,21 @@
 from django.http import HttpResponseNotAllowed
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
+from django.views.generic import ListView
 
-from .models import Campaign, NewsletterSubscriber
+from .models import NewsletterSubscriber, Testimonial
 
 
-def public_campaigns(request):
-    Campaign.objects.filter(
-        status=Campaign.Status.PUBLISHED,
-        end_at__lte=timezone.now(),
-    ).update(status=Campaign.Status.ENDED, updated_at=timezone.now())
-    campaigns = Campaign.objects.filter(
-        status=Campaign.Status.PUBLISHED,
-        start_at__lte=timezone.now(),
-        end_at__gt=timezone.now(),
-    ).select_related("product")
-    return render(request, "public/marketing/campaigns.html", {
-        "campaigns": campaigns,
-    })
+class TestimonialListView(ListView):
+    template_name = "public/marketing/testimonials.html"
+    context_object_name = "testimonials"
+    paginate_by = 9
+
+    def get_queryset(self):
+        return Testimonial.objects.filter(
+            is_active=True,
+            consent_confirmed=True,
+        ).select_related("product").order_by("display_order", "-created_at")
 
 
 def newsletter_unsubscribe(request, token):

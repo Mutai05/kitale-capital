@@ -1,0 +1,133 @@
+{% extends "public/base.html" %}
+{% load humanize %}
+
+{% block title %}Loan Pricing &amp; Fees{% endblock %}
+{% block meta_description %}Review published Kitale Capital loan rates, methods, repayment terms and product fees before applying.{% endblock %}
+{% block social_meta %}
+{% include "components/seo_meta.html" with seo_title="Loan Pricing & Fees | Kitale Capital" seo_description="Review published Kitale Capital loan rates, methods, repayment terms and product fees before applying." %}
+{% endblock %}
+
+{% block content %}
+<section class="home-hero-section py-3 sm:py-8 lg:py-10">
+  <div class="container-site">
+    <div class="home-hero-panel grid items-center gap-5 p-5 sm:gap-8 sm:p-9 lg:grid-cols-[1fr_0.8fr] lg:p-12">
+      <div>
+        <nav class="mb-4 text-xs font-medium text-muted" aria-label="Breadcrumb">
+          <a href="{% url 'core:home' %}" class="hover:text-emerald">Home</a>
+          <span class="mx-1.5" aria-hidden="true">/</span>
+          <a href="{% url 'products:list' %}" class="hover:text-emerald">Loan products</a>
+          <span class="mx-1.5" aria-hidden="true">/</span>
+          <span aria-current="page">Pricing &amp; fees</span>
+        </nav>
+        <p class="eyebrow mb-2 text-emerald">Clear information before you decide</p>
+        <h1 class="font-display text-3xl font-extrabold leading-tight text-navy sm:text-5xl">Understand product pricing.</h1>
+        <p class="mt-4 max-w-2xl text-sm leading-relaxed text-body sm:text-lg">
+          Compare the published interest method, monthly rate, repayment term and configured fees for each available product. If a figure is not published, contact us to confirm the current terms.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-2">
+          <a href="{% url 'products:list' %}" class="btn-primary-kit btn min-h-11">Browse products</a>
+          <a href="{% url 'calculators:calculator' %}" class="btn-secondary-kit btn min-h-11">Estimate a repayment</a>
+        </div>
+      </div>
+      <div class="rounded-2xl border border-white/70 bg-white/80 p-5 shadow-sm sm:p-6">
+        <p class="eyebrow text-emerald">How to read this page</p>
+        <h2 class="mt-2 text-xl font-bold text-navy">Published product data, not a personalized offer</h2>
+        <ul class="mt-4 space-y-3 text-sm leading-relaxed text-body">
+          <li><strong class="text-navy">Rates:</strong> shown per month when configured in the product record.</li>
+          <li><strong class="text-navy">Fees:</strong> only active fees attached to a published product are listed.</li>
+          <li><strong class="text-navy">Final terms:</strong> confirm all applicable charges and repayment obligations in writing before accepting an offer.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section bg-[#f7f6f1]">
+  <div class="container-site">
+    <div class="mb-6 max-w-3xl">
+      <p class="eyebrow text-emerald">Compare current products</p>
+      <h2 class="section-heading mt-2">Rates, terms and fees</h2>
+      <p class="mt-3 text-sm leading-relaxed text-body">Figures below come from the published product records. They are not an approval or a commitment to lend; your final offer may depend on assessment and the terms confirmed by Kitale Capital.</p>
+    </div>
+
+    <div class="grid gap-4 lg:grid-cols-2">
+      {% for product in products %}
+      <article class="min-w-0 rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6">
+        <div class="flex flex-col gap-3 border-b border-line pb-4 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-emerald">{{ product.category.name }}</p>
+            <h3 class="mt-1 text-xl font-bold text-navy">{{ product.name }}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-body">{{ product.short_description }}</p>
+          </div>
+          <a href="{{ product.get_absolute_url }}" class="btn btn-ghost btn-sm shrink-0">Product details <span aria-hidden="true">→</span></a>
+        </div>
+
+        <dl class="mt-4 grid grid-cols-2 gap-3 text-sm">
+          <div class="rounded-xl bg-brand-bg p-3">
+            <dt class="text-xs font-medium text-muted">Interest method</dt>
+            <dd class="mt-1 font-bold text-navy">{{ product.get_interest_type_display }}</dd>
+          </div>
+          <div class="rounded-xl bg-brand-bg p-3">
+            <dt class="text-xs font-medium text-muted">Interest rate</dt>
+            <dd class="mt-1 font-bold text-navy">
+              {% if product.interest_rate %}{{ product.interest_rate|floatformat:2 }}% per month
+              {% else %}Contact us to confirm{% endif %}
+            </dd>
+          </div>
+          <div class="rounded-xl bg-brand-bg p-3">
+            <dt class="text-xs font-medium text-muted">Repayment term</dt>
+            <dd class="mt-1 font-bold text-navy">{{ product.minimum_term }}–{{ product.maximum_term }} {{ product.get_term_unit_display|lower }}</dd>
+          </div>
+          <div class="rounded-xl bg-brand-bg p-3">
+            <dt class="text-xs font-medium text-muted">Financing range</dt>
+            <dd class="mt-1 font-bold text-navy">
+              {% if product.minimum_amount and product.maximum_amount %}
+                KES {{ product.minimum_amount|floatformat:"-2"|intcomma }}–{{ product.maximum_amount|floatformat:"-2"|intcomma }}
+              {% else %}Contact us to confirm{% endif %}
+            </dd>
+          </div>
+        </dl>
+
+        <div class="mt-5">
+          <h4 class="text-sm font-bold text-navy">Published fees</h4>
+          {% if product.active_fees %}
+          <ul class="mt-2 divide-y divide-line rounded-xl border border-line px-3">
+            {% for fee in product.active_fees %}
+            <li class="flex flex-wrap items-start justify-between gap-2 py-3 text-sm">
+              <span class="font-medium text-body">{{ fee.name }}</span>
+              <span class="text-right font-bold text-navy">
+                {% if fee.fee_type == "percentage" %}{{ fee.amount|floatformat:2 }}% of principal
+                {% else %}KES {{ fee.amount|floatformat:2|intcomma }}{% endif %}
+                <span class="block text-xs font-normal text-muted">{% if fee.is_upfront %}Payable upfront{% else %}Included in instalments{% endif %}</span>
+              </span>
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="mt-2 rounded-xl border border-dashed border-line bg-brand-bg p-3 text-sm leading-relaxed text-body">No fee details are published for this product. Ask us to confirm every applicable charge before accepting an offer.</p>
+          {% endif %}
+        </div>
+
+        <div class="mt-5 flex flex-wrap gap-2">
+          <a href="{% url 'calculators:calculator' %}?product={{ product.pk }}" class="btn-secondary-kit btn btn-sm">Estimate repayments</a>
+          <a href="{% url 'contact:contact' %}" class="btn btn-ghost btn-sm">Ask about this product</a>
+        </div>
+      </article>
+      {% empty %}
+      <div class="col-span-full rounded-2xl border border-line bg-white p-6 text-center">
+        <h3 class="font-bold text-navy">No products are currently published</h3>
+        <p class="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-body">Rates and charges are shown only when they are attached to a published product record. Missing information is not treated as a zero-cost offer. Contact us to confirm current product and pricing information.</p>
+        <div class="mt-4 flex flex-wrap justify-center gap-2">
+          <a href="{% url 'faqs:list' %}" class="btn-secondary-kit btn btn-sm">Read FAQs</a>
+          <a href="{% url 'contact:contact' %}" class="btn-primary-kit btn btn-sm">Contact us</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <aside class="mt-6 rounded-2xl border border-gold/30 bg-gold/10 p-4 text-sm leading-relaxed text-navy sm:p-5" aria-label="Pricing note">
+      <strong>Before applying:</strong> an estimate is indicative. Confirm the interest method, applicable fees, repayment schedule and total amount payable in your written offer.
+    </aside>
+  </div>
+</section>
+{% endblock %}

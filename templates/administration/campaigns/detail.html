@@ -12,7 +12,6 @@
   </div>
   <div class="flex gap-2">
     {% if can_edit %}<a href="{% url 'administration:campaigns:edit' campaign.pk %}" class="btn btn-sm btn-secondary-kit">Edit</a>{% endif %}
-    {% if campaign.status == "published" %}<a href="{% url 'marketing:campaigns' %}" target="_blank" rel="noopener" class="btn btn-sm btn-secondary-kit">Public campaigns ↗</a>{% endif %}
   </div>
 </div>
 
