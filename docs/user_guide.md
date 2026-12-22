@@ -61,8 +61,8 @@ Publishing workflow: Draft → Pending Review → Approved → Published
 ### Campaigns
 - Marketing Managers create campaigns and submit them for independent review
 - A reviewer approves or rejects the campaign; only an approved campaign can be published
-- Published campaigns appear on the public campaigns page while within their start/end dates
-- Campaign landing pages must use a safe same-site path
+- Campaign records and approval workflows remain internal; campaign landing pages are no longer exposed on the public website
+- Campaign records retain a validated same-site landing path for internal workflow data; no public campaign landing page is exposed
 - Newsletter broadcast sends only to active subscribers and includes a unique unsubscribe link. Unsubscribed addresses are suppressed until the person explicitly signs up again
 
 ### Reports

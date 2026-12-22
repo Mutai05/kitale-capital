@@ -75,9 +75,11 @@ applications:   /apply/
 branches:       /branches/
 contact:        /contact/
 support:        /support/
-marketing:      /campaigns/
+marketing:      /testimonials/
 faqs:           /faqs/
 blog:           /resources/
 pages:          (catch-all)
 reports_*:      /administration/reports/  (flat names, no namespace)
 ```
+
+Campaign administration remains internal under `administration:campaigns`; there is no public campaign landing route.
