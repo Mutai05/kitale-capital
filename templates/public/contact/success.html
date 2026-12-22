@@ -8,11 +8,12 @@
       <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-5">
         <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
       </div>
-      <h1 class="text-2xl font-bold text-navy mb-2">Enquiry Received!</h1>
-      <p class="text-gray-600 mb-6">Thank you for contacting Kitale Capital. We will respond to your enquiry within one business day.</p>
+      <h1 class="text-2xl font-bold text-navy mb-2">We've received your message</h1>
+      <p class="text-gray-600 mb-3">Thank you for contacting Kitale Capital. Our team will review your message and follow up using the contact details you provided.</p>
+      <p class="text-sm text-gray-500 mb-6">Your confirmation notice includes a reference number. Keep it handy if you contact us about this enquiry.</p>
       <div class="flex flex-col sm:flex-row gap-3 justify-center">
         <a href="{% url 'core:home' %}" class="btn-secondary-kit btn">Back to Home</a>
-        <a href="{% url 'products:list' %}" class="btn-primary-kit btn">Explore Products</a>
+        <a href="{% url 'support:support' %}" class="btn-primary-kit btn">Visit Customer Support</a>
       </div>
     </div>
   </div>

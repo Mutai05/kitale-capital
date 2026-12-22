@@ -1,6 +1,8 @@
 from django.test import TestCase
 from django.urls import reverse
 
+from apps.seo.sitemaps import PageSitemap
+
 from .models import Page
 
 
@@ -44,5 +46,29 @@ class PublicPageMetadataTests(TestCase):
         response = self.client.get(reverse("pages:detail", kwargs={"slug": page.slug}))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "There is no additional information here yet")
+        self.assertContains(response, "More information about this topic is not published yet")
         self.assertContains(response, reverse("contact:contact"))
+
+    def test_removed_public_page_slugs_cannot_be_republished_through_the_cms(self):
+        retired_pages = [
+            Page.objects.create(
+                title="Retired campaign page",
+                slug="campaigns",
+                status=Page.Status.PUBLISHED,
+            ),
+            Page.objects.create(
+                title="Retired responsibility page",
+                slug="corporate-responsibility",
+                status=Page.Status.PUBLISHED,
+            ),
+        ]
+
+        for page in retired_pages:
+            response = self.client.get(
+                reverse("pages:detail", kwargs={"slug": page.slug})
+            )
+            self.assertEqual(response.status_code, 404)
+
+        sitemap_slugs = set(PageSitemap().items().values_list("slug", flat=True))
+        self.assertNotIn("campaigns", sitemap_slugs)
+        self.assertNotIn("corporate-responsibility", sitemap_slugs)

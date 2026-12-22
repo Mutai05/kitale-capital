@@ -104,6 +104,10 @@ class PublicProductListingTests(TestCase):
         self.assertContains(response, "3-12 months")
         self.assertContains(response, "Reducing Balance")
         self.assertContains(response, "Business Owner")
+        self.assertContains(
+            response,
+            'aria-label="Published financing products. Scroll horizontally to view every result."',
+        )
         self.assertContains(response, 'aria-current="true"')
         self.assertNotContains(response, "Empty Category")
 
@@ -112,6 +116,8 @@ class PublicProductListingTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "No financing products are currently listed")
+        self.assertContains(response, "Only published products with reviewed details appear in this catalogue")
+        self.assertContains(response, reverse("faqs:list"))
         self.assertContains(response, reverse("contact:contact"))
 
     def test_empty_search_results_offer_filter_reset(self):
@@ -350,3 +356,64 @@ class ProductPricingConfigurationTests(TestCase):
         self.assertContains(response, "2% of principal")
         self.assertNotContains(response, "Calculate Repayment")
         self.assertContains(response, "measured in weeks")
+
+
+class PublicProductPricingPageTests(TestCase):
+    def setUp(self):
+        self.category = ProductCategory.objects.create(name="Business Finance")
+
+    def test_page_lists_published_terms_and_active_fees_only(self):
+        product = Product.objects.create(
+            name="Business Growth Finance",
+            code="PRICE-GROWTH",
+            category=self.category,
+            short_description="Financing for business growth.",
+            description="Review the product details.",
+            minimum_amount="10000",
+            maximum_amount="50000",
+            minimum_term=3,
+            maximum_term=12,
+            interest_type=Product.InterestType.REDUCING,
+            interest_rate="2.5",
+            status=Product.Status.PUBLISHED,
+        )
+        ProductFee.objects.create(
+            product=product,
+            name="Processing charge",
+            amount="850",
+            is_upfront=True,
+        )
+        ProductFee.objects.create(
+            product=product,
+            name="Inactive charge",
+            amount="100",
+            is_active=False,
+        )
+        Product.objects.create(
+            name="Draft Business Finance",
+            code="PRICE-DRAFT",
+            category=self.category,
+            short_description="Draft details.",
+            description="Not for public display.",
+            interest_rate="1.5",
+            status=Product.Status.DRAFT,
+        )
+
+        response = self.client.get(reverse("products:pricing"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Business Growth Finance")
+        self.assertContains(response, "2.50% per month")
+        self.assertContains(response, "Processing charge")
+        self.assertContains(response, "KES 850.00")
+        self.assertContains(response, f"?product={product.pk}")
+        self.assertNotContains(response, "Inactive charge")
+        self.assertNotContains(response, "Draft Business Finance")
+
+    def test_empty_pricing_page_offers_contact_path(self):
+        response = self.client.get(reverse("products:pricing"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "No products are currently published")
+        self.assertContains(response, "Missing information is not treated as a zero-cost offer")
+        self.assertContains(response, reverse("contact:contact"))

@@ -393,9 +393,12 @@ def apply_review(request):
                 return redirect("applications:confirmation", reference=existing.reference)
             messages.error(request, "There was a problem submitting your application. Please try again.")
 
+    from apps.applications.step4_view import DOC_SESSION_KEY
+
     return render(request, "public/applications/review.html", {
         "session": session,
         "product": product,
+        "wizard_docs": request.session.get(DOC_SESSION_KEY, []),
         "submission_token": submission_token,
         "step": 6,
         "total_steps": 6,

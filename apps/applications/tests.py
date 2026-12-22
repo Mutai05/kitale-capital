@@ -247,11 +247,21 @@ class ApplicationSubmissionSafetyTests(TestCase):
                 "accuracy_declaration": True,
             },
         }
+        session["kc_wizard_docs"] = [
+            {
+                "document_type": "Payslip",
+                "file_name": "recent-payslip.pdf",
+                "stored_path": "wizard/preview.pdf",
+            }
+        ]
         session.save()
 
         response = self.client.get(reverse("applications:review"))
         self.assertContains(response, "Step 6 of 6")
         self.assertContains(response, "Review")
+        self.assertContains(response, "recent-payslip.pdf")
+        self.assertContains(response, self.product.get_term_unit_display().lower())
+        self.assertContains(response, "Marketing updates")
 
     def test_business_application_uses_supported_customer_types(self):
         session = self.client.session

@@ -6,23 +6,26 @@
 {% include "components/seo_meta.html" with seo_title="Loan Products | Kitale Capital" seo_description="Compare Kitale Capital financing options, customer eligibility, loan amounts and repayment terms before you apply." %}
 {% endblock %}
 {% block content %}
-<section class="home-hero-section py-5 sm:py-8 lg:py-10">
+<section class="home-hero-section py-3 sm:py-8 lg:py-10">
   <div class="container-site">
-  <div class="home-hero-panel grid items-center gap-7 p-5 sm:p-9 lg:grid-cols-[1fr_0.8fr] lg:gap-12 lg:p-12">
+  <div class="home-hero-panel grid items-center gap-4 p-4 sm:gap-7 sm:p-9 lg:grid-cols-[1fr_0.8fr] lg:gap-12 lg:p-12">
     <div>
-      <nav class="mb-5 text-xs font-medium text-muted" aria-label="Breadcrumb">
+      <nav class="mb-3 text-xs font-medium text-muted sm:mb-5" aria-label="Breadcrumb">
         <a href="{% url 'core:home' %}" class="hover:text-emerald">Home</a>
         <span class="mx-1.5" aria-hidden="true">/</span>
         <span aria-current="page">Loan products</span>
       </nav>
-      <p class="eyebrow mb-3 text-emerald">Find a product that fits</p>
-      <h1 class="font-display text-4xl font-extrabold leading-tight tracking-tight text-navy sm:text-5xl">Explore financing, clearly laid out.</h1>
-      <p class="mt-4 max-w-2xl text-base leading-relaxed text-body md:text-lg">Browse published options, compare their key details, and review the full requirements before deciding what to do next.</p>
-      <a href="{% url 'calculators:calculator' %}" class="btn-secondary-kit btn mt-6 min-h-11">Estimate a repayment <span aria-hidden="true">→</span></a>
+      <p class="eyebrow mb-2 text-emerald sm:mb-3">Find a product that fits</p>
+      <h1 class="font-display text-3xl font-extrabold leading-tight tracking-tight text-navy sm:text-5xl">Explore financing, clearly laid out.</h1>
+      <p class="mt-3 max-w-2xl text-sm leading-relaxed text-body md:mt-4 md:text-lg">Browse published options, compare their key details, and review the full requirements before deciding what to do next.</p>
+      <div class="mt-4 flex flex-wrap gap-2 sm:mt-6">
+        <a href="{% url 'calculators:calculator' %}" class="btn-secondary-kit btn min-h-11">Estimate a repayment <span aria-hidden="true">→</span></a>
+        <a href="{% url 'products:pricing' %}" class="btn btn-ghost min-h-11">Compare pricing &amp; fees</a>
+      </div>
     </div>
     <figure class="relative overflow-hidden rounded-3xl border-[5px] border-white shadow-shell-lg">
-      <img src="{% static 'images/kenyan-market-enterprise.webp' %}" alt="Illustrative photo of a Kenyan shopkeeper reviewing stock in a local business" class="aspect-[16/7] w-full object-cover lg:aspect-[16/9]" width="1200" height="800" fetchpriority="high" decoding="async" />
-      <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/85 to-transparent px-4 pb-4 pt-12 text-sm font-semibold text-white"><span class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-white/75">Illustrative photography</span>Options for work, business and everyday plans.</figcaption>
+      <img src="{% static 'images/microfinance-market.svg' %}" alt="Illustration of a Kenyan market trader serving a customer at a local stall" class="aspect-[16/6] w-full object-cover lg:aspect-[16/9]" width="1200" height="800" fetchpriority="high" decoding="async" />
+      <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/85 to-transparent px-4 pb-4 pt-12 text-sm font-semibold text-white"><span class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-white/75">Illustration</span>Options for work, business and everyday plans.</figcaption>
     </figure>
   </div>
   </div>
@@ -38,15 +41,15 @@
       {% if paginator.count %}<span class="inline-flex w-fit rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-navy">{{ paginator.count }} option{{ paginator.count|pluralize }}</span>{% endif %}
     </div>
     {% if categories %}
-    <nav class="mb-5 flex flex-wrap gap-2" aria-label="Browse product categories">
+    <nav class="mobile-snap-rail mobile-snap-rail--chips mb-4 sm:mb-5 sm:flex sm:flex-wrap sm:gap-2" aria-label="Browse product categories">
       <a href="{% url 'products:list' %}" {% if not selected_category %}aria-current="true"{% endif %} class="{% if not selected_category %}border-emerald bg-emerald text-white{% else %}border-line bg-white text-navy hover:border-emerald hover:text-emerald{% endif %} rounded-full border px-4 py-2 text-sm font-semibold shadow-sm transition">All products</a>
       {% for cat in categories %}
       <a href="{% url 'products:list' %}?category={{ cat.slug }}" {% if selected_category == cat.slug %}aria-current="true"{% endif %} class="{% if selected_category == cat.slug %}border-emerald bg-emerald text-white{% else %}border-line bg-white text-navy hover:border-emerald hover:text-emerald{% endif %} rounded-full border px-4 py-2 text-sm font-semibold shadow-sm transition">{{ cat.name }}</a>
       {% endfor %}
     </nav>
     {% endif %}
-    <form method="get" class="surface mb-6 grid grid-cols-1 gap-4 rounded-2xl p-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end" aria-label="Filter financing products">
-      <div class="min-w-0">
+    <form method="get" class="product-filter-form surface mb-4 grid grid-cols-2 gap-3 rounded-2xl p-3 sm:mb-6 sm:gap-4 sm:p-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end" aria-label="Filter financing products">
+      <div class="col-span-2 min-w-0 lg:col-span-1">
         <label for="product-search" class="form-label">Search products</label>
         <input id="product-search" type="search" name="q" value="{{ query }}" class="kc-input w-full" placeholder="Search products, details or category" />
       </div>
@@ -68,7 +71,7 @@
           {% endfor %}
         </select>
       </div>
-      <div class="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-1">
+      <div class="col-span-2 flex flex-wrap gap-2 sm:col-span-2 lg:col-span-1">
         <button type="submit" class="btn-primary-kit btn min-h-11 flex-1 lg:flex-none">Search</button>
         {% if query or selected_category or selected_customer_type %}
         <a href="{% url 'products:list' %}" class="btn-secondary-kit btn min-h-11 flex-1 lg:flex-none">Clear</a>
@@ -78,17 +81,18 @@
 
     <p class="sr-only mb-5 text-sm text-muted" role="status" aria-live="polite">{{ paginator.count }} product{{ paginator.count|pluralize }} found.</p>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div class="product-list-rail gap-3 sm:grid sm:grid-cols-2 sm:gap-6 lg:grid-cols-3"
+         role="region" aria-label="Published financing products. Scroll horizontally to view every result." tabindex="0">
       {% for product in products %}
       <article class="product-card">
         {% if product.featured_image %}
         <img src="{{ product.featured_image.url }}" alt="{{ product.name }}" class="product-card-image" loading="lazy" decoding="async" />
         {% elif "agri" in product.category.slug or "farm" in product.slug or "dairy" in product.slug %}
-        <img src="{% static 'images/kenyan-farm-enterprise.webp' %}" alt="Illustrative photo of a Kenyan agribusiness owner beside fresh crops and produce" class="product-card-image" loading="lazy" decoding="async" />
+        <img src="{% static 'images/microfinance-farm.svg' %}" alt="Illustration of a Kenyan farmer planning a harvest beside cultivated crops" class="product-card-image" loading="lazy" decoding="async" />
         {% elif "business" in product.category.slug or "sme" in product.slug %}
-        <img src="{% static 'images/kenyan-market-enterprise.webp' %}" alt="Illustrative photo of a Kenyan shop owner in a neighborhood business" class="product-card-image" loading="lazy" decoding="async" />
+        <img src="{% static 'images/microfinance-market.svg' %}" alt="Illustration of a Kenyan market trader serving a customer at a produce stall" class="product-card-image" loading="lazy" decoding="async" />
         {% elif "salary" in product.category.slug or "check-off" in product.slug %}
-        <img src="{% static 'images/kenyan-finance-advisory.webp' %}" alt="Illustrative photo of a Kenyan business owner and financial adviser reviewing records" class="product-card-image" loading="lazy" decoding="async" />
+        <img src="{% static 'images/microfinance-advisory.svg' %}" alt="Illustration of a Kenyan business owner and adviser reviewing a business plan" class="product-card-image" loading="lazy" decoding="async" />
         {% else %}
         <div class="product-card-image flex items-center justify-center bg-gradient-to-br from-navy to-navy-700 text-white">
           <div class="text-center">
@@ -131,9 +135,16 @@
       <div class="col-span-full empty-state surface">
         <div class="empty-state-icon"><svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0l-3.5-3.5a2 2 0 00-2.8 0L10 15m10-2l-3.5 3.5a2 2 0 01-2.8 0L10 15m0 0l-2.5 2.5a2 2 0 01-2.8 0L4 17"/></svg></div>
         <h2 class="text-base font-bold text-navy">{% if query or selected_category or selected_customer_type %}No products match these filters{% else %}No financing products are currently listed{% endif %}</h2>
-        <p class="mt-1 text-sm text-slate-500">{% if query or selected_category or selected_customer_type %}Try a different search or clear the filters to see all available products.{% else %}Contact our team for current information about available options.{% endif %}</p>
+        <p class="mt-1 text-sm leading-relaxed text-slate-500">
+          {% if query or selected_category or selected_customer_type %}
+            Try a different search or clear the filters to see all available products.
+          {% else %}
+            Only published products with reviewed details appear in this catalogue. Contact our team to confirm current availability, or read the general guidance while you compare your next steps.
+          {% endif %}
+        </p>
         <div class="mt-4 flex flex-wrap justify-center gap-2">
           {% if query or selected_category or selected_customer_type %}<a href="{% url 'products:list' %}" class="btn-secondary-kit btn btn-sm">Clear filters</a>{% endif %}
+          {% if not query and not selected_category and not selected_customer_type %}<a href="{% url 'faqs:list' %}" class="btn-secondary-kit btn btn-sm">Read FAQs</a>{% endif %}
           <a href="{% url 'contact:contact' %}" class="btn-primary-kit btn btn-sm">Contact our team</a>
         </div>
       </div>

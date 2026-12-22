@@ -16,12 +16,12 @@
     </div>
 
     <!-- Review cards -->
-    {% with step1=session.step1 step2=session.step2 step3=session.step3 %}
+    {% with step1=session.step1 step2=session.step2 step3=session.step3 step5=session.step5 %}
 
     <!-- Product -->
     <div class="surface mb-4 rounded-2xl p-5 shadow-card sm:p-6">
       <div class="flex items-center justify-between mb-3">
-        <h2 class="font-semibold text-navy text-sm uppercase tracking-wider">Loan Details</h2>
+        <h2 class="font-semibold text-navy text-sm uppercase tracking-wider">Financing details</h2>
         <a href="{% url 'applications:start' %}" class="text-xs text-brand-blue hover:underline">Edit</a>
       </div>
       <dl class="grid min-w-0 grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-2 sm:gap-y-2">
@@ -29,13 +29,18 @@
         <dd class="min-w-0 break-words font-semibold text-navy sm:mb-0">{{ product.name|default:"—" }}</dd>
         <dt class="text-gray-500">Amount</dt>
         <dd class="min-w-0 break-words font-semibold text-navy sm:mb-0">KES {{ step1.requested_amount|default:"—" }}</dd>
-        <dt class="text-gray-500">Repayment Period</dt>
-        <dd class="min-w-0 break-words font-semibold text-navy sm:mb-0">{{ step1.repayment_period|default:"—" }} months</dd>
+        <dt class="text-gray-500">Repayment period</dt>
+        <dd class="min-w-0 break-words font-semibold text-navy sm:mb-0">{{ step1.repayment_period|default:"—" }} {{ product.get_term_unit_display|lower }}</dd>
         {% if step1.loan_purpose %}
-        <dt class="text-gray-500">Loan Purpose</dt>
+        <dt class="text-gray-500">Purpose</dt>
         <dd class="min-w-0 break-words font-semibold text-navy sm:mb-0">{{ step1.loan_purpose }}</dd>
         {% endif %}
+        {% if step1.estimated_instalment %}
+        <dt class="text-gray-500">Indicative monthly estimate</dt>
+        <dd class="min-w-0 break-words font-semibold text-navy sm:mb-0">KES {{ step1.estimated_instalment|floatformat:2|intcomma }}</dd>
+        {% endif %}
       </dl>
+      {% if step1.estimated_instalment %}<p class="mt-3 border-t border-line pt-3 text-xs leading-relaxed text-muted">This estimate is illustrative and may change after assessment. Your written offer confirms the final terms.</p>{% endif %}
     </div>
 
     <!-- Personal -->
@@ -55,6 +60,10 @@
         {% endif %}
         <dt class="text-gray-500">Location</dt>
         <dd class="min-w-0 break-words font-semibold text-navy sm:mb-0">{{ step2.town }}, {{ step2.county }}</dd>
+        {% if step2.address %}
+        <dt class="text-gray-500">Residential address</dt>
+        <dd class="min-w-0 break-words font-semibold text-navy sm:mb-0">{{ step2.address }}</dd>
+        {% endif %}
       </dl>
     </div>
 
@@ -72,14 +81,53 @@
           <dd class="min-w-0 break-words font-semibold text-navy sm:mb-0">{{ step3.business_name|default:"—" }}</dd>
           <dt class="text-gray-500">Type</dt>
           <dd class="min-w-0 break-words font-semibold text-navy sm:mb-0">{{ step3.business_type|default:"—" }}</dd>
+          {% if step3.business_location %}<dt class="text-gray-500">Location</dt><dd class="min-w-0 break-words font-semibold text-navy sm:mb-0">{{ step3.business_location }}</dd>{% endif %}
+          {% if step3.years_in_operation %}<dt class="text-gray-500">Years in operation</dt><dd class="min-w-0 break-words font-semibold text-navy sm:mb-0">{{ step3.years_in_operation }}</dd>{% endif %}
+          {% if step3.estimated_revenue %}<dt class="text-gray-500">Estimated monthly revenue</dt><dd class="min-w-0 break-words font-semibold text-navy sm:mb-0">KES {{ step3.estimated_revenue|intcomma }}</dd>{% endif %}
         {% else %}
           <dt class="text-gray-500">Employer</dt>
           <dd class="min-w-0 break-words font-semibold text-navy sm:mb-0">{{ step3.employer|default:"—" }}</dd>
           <dt class="text-gray-500">Employment Type</dt>
           <dd class="min-w-0 break-words font-semibold text-navy sm:mb-0">{{ step3.employment_type|default:"—" }}</dd>
+          {% if step3.job_title %}<dt class="text-gray-500">Job title</dt><dd class="min-w-0 break-words font-semibold text-navy sm:mb-0">{{ step3.job_title }}</dd>{% endif %}
+          {% if step3.monthly_income %}<dt class="text-gray-500">Monthly net income</dt><dd class="min-w-0 break-words font-semibold text-navy sm:mb-0">KES {{ step3.monthly_income|intcomma }}</dd>{% endif %}
+          {% if step3.employment_duration %}<dt class="text-gray-500">Employment duration</dt><dd class="min-w-0 break-words font-semibold text-navy sm:mb-0">{{ step3.employment_duration }}</dd>{% endif %}
         {% endif %}
       </dl>
     </div>
+
+    <section class="surface mb-4 rounded-2xl p-5 shadow-card sm:p-6" aria-labelledby="review-documents-heading">
+      <div class="flex items-center justify-between gap-3">
+        <h2 id="review-documents-heading" class="font-semibold text-navy text-sm uppercase tracking-wider">Supporting documents</h2>
+        <a href="{% url 'applications:step4' %}" class="shrink-0 text-xs text-brand-blue hover:underline">Manage</a>
+      </div>
+      {% if wizard_docs %}
+      <ul class="mt-3 space-y-2">
+        {% for doc in wizard_docs %}
+        <li class="flex min-w-0 items-start gap-3 rounded-xl border border-emerald/15 bg-emerald/5 p-3 text-sm">
+          <span class="mt-0.5 shrink-0 text-emerald" aria-hidden="true">✓</span>
+          <span class="min-w-0"><strong class="block text-navy">{{ doc.document_type }}</strong><span class="break-all text-xs text-muted">{{ doc.file_name }}</span></span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="mt-3 text-sm leading-relaxed text-muted">No files have been added. You can still submit this enquiry; the team may request product-specific documents during assessment.</p>
+      {% endif %}
+    </section>
+
+    <section class="surface mb-4 rounded-2xl p-5 shadow-card sm:p-6" aria-labelledby="review-consent-heading">
+      <h2 id="review-consent-heading" class="font-semibold text-navy text-sm uppercase tracking-wider">Consent and declarations</h2>
+      <dl class="mt-3 grid min-w-0 grid-cols-1 gap-x-4 gap-y-2 text-sm sm:grid-cols-2">
+        <dt class="text-gray-500">Privacy notice acknowledged</dt>
+        <dd class="font-semibold text-navy">{% if step5.privacy_acknowledged %}Yes{% else %}Not confirmed{% endif %}</dd>
+        <dt class="text-gray-500">Contact about this enquiry</dt>
+        <dd class="font-semibold text-navy">{% if step5.contact_consent %}Yes{% else %}Not confirmed{% endif %}</dd>
+        <dt class="text-gray-500">Marketing updates</dt>
+        <dd class="font-semibold text-navy">{% if step5.marketing_consent %}Opted in{% else %}Not opted in{% endif %}</dd>
+        <dt class="text-gray-500">Information accuracy declaration</dt>
+        <dd class="font-semibold text-navy">{% if step5.accuracy_declaration %}Confirmed{% else %}Not confirmed{% endif %}</dd>
+      </dl>
+    </section>
 
     {% endwith %}
 

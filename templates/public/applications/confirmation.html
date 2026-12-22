@@ -8,19 +8,19 @@
       <div class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald/10">
         <svg class="h-8 w-8 text-emerald" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
       </div>
-      <h1 class="text-2xl font-bold text-navy mb-2">Application Received!</h1>
+      <h1 class="text-2xl font-bold text-navy mb-2">Application enquiry received</h1>
       <p class="text-gray-600 mb-5">Thank you, <strong>{{ application.get_full_name }}</strong>. Your application enquiry has been submitted successfully.</p>
       <div class="mb-6 rounded-2xl border border-emerald/15 bg-canvas p-5">
         <div class="mb-1 text-xs font-bold uppercase tracking-wider text-muted">Your Reference Number</div>
         <div class="break-all font-mono text-2xl font-bold text-navy">{{ application.reference }}</div>
       </div>
       <div class="text-sm text-gray-600 mb-6 space-y-2">
-        <p>An authorised Kitale Capital representative will contact you using the phone number you provided.</p>
+        <p>Keep this reference number and share it if you contact us about your enquiry. An authorised Kitale Capital representative may follow up using the phone number you provided.</p>
         <p class="text-xs text-gray-400">Submitting this form does not constitute an approved loan. All applications are subject to assessment and verification.</p>
       </div>
       <div class="flex flex-col justify-center gap-3 sm:flex-row">
-        <a href="{% url 'core:home' %}" class="btn-secondary-kit btn min-h-11">Back to Home</a>
-        <a href="{% url 'products:list' %}" class="btn-primary-kit btn">Explore More Products</a>
+        <a href="{% url 'support:support' %}" class="btn-secondary-kit btn min-h-11">Contact Customer Support</a>
+        <a href="{% url 'core:home' %}" class="btn-primary-kit btn">Back to Home</a>
       </div>
     </div>
   </div>

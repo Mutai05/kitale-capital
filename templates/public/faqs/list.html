@@ -83,14 +83,72 @@
       {% endif %}
       {% endfor %}
       {% else %}
+      {% if query %}
       <div class="surface rounded-2xl px-5 py-10 text-center text-muted shadow-card">
-        <h2 class="font-display text-lg font-bold text-navy">{% if query %}No answers match your search{% else %}No FAQs are available yet{% endif %}</h2>
-        <p class="mt-2 text-sm">{% if query %}Try another phrase or browse all questions.{% else %}Contact our team if you need help finding information.{% endif %}</p>
-        <div class="mt-4 flex flex-wrap justify-center gap-2">
-          {% if query %}<a href="{% url 'faqs:list' %}" class="btn-secondary-kit btn btn-sm">Clear search</a>{% endif %}
-          <a href="{% url 'contact:contact' %}" class="btn-primary-kit btn btn-sm">Contact our team</a>
-        </div>
+        <h2 class="font-display text-lg font-bold text-navy">No answers match your search</h2>
+        <p class="mt-2 text-sm">Try another phrase or browse the general guidance below.</p>
+        <a href="{% url 'faqs:list' %}" class="btn-secondary-kit btn btn-sm mt-4">Clear search</a>
       </div>
+      {% else %}
+      <section class="surface overflow-hidden rounded-2xl shadow-card" aria-labelledby="faq-fallback-heading">
+        <header class="border-b border-line bg-brand-bg p-5 sm:p-6">
+          <p class="eyebrow text-emerald">Useful guidance</p>
+          <h2 id="faq-fallback-heading" class="mt-2 font-display text-xl font-bold text-navy sm:text-2xl">Common questions about getting started</h2>
+          <p class="mt-2 max-w-3xl text-sm leading-relaxed text-body">These general answers explain how to use the information on this site. Product-specific requirements and your written offer are the authoritative sources for financing terms.</p>
+        </header>
+        <div class="divide-y divide-line">
+          <details class="group px-4 sm:px-6">
+            <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-left">
+              <span class="font-semibold leading-snug text-navy">How do I compare financing products?</span>
+              <span class="text-xl font-medium text-emerald transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+            </summary>
+            <p class="pb-4 pr-8 text-sm leading-relaxed text-body">Review who each product is designed for, its published amount range, repayment term, interest method, eligibility and requirements. Check active fees on the <a href="{% url 'products:pricing' %}" class="font-semibold text-emerald underline underline-offset-2">pricing page</a>, then ask us to clarify anything that is not clear before you apply. You can <a href="{% url 'products:list' %}" class="font-semibold text-emerald underline underline-offset-2">browse published products</a> here.</p>
+          </details>
+          <details class="group px-4 sm:px-6">
+            <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-left">
+              <span class="font-semibold leading-snug text-navy">What does the repayment calculator estimate?</span>
+              <span class="text-xl font-medium text-emerald transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+            </summary>
+            <p class="pb-4 pr-8 text-sm leading-relaxed text-body">For eligible monthly products, the calculator uses the published product rate, selected amount and term, and configured active fees. It shows an indicative repayment and estimated total cost; any upfront fees are listed separately. It is not a quotation, approval or offer of credit. <a href="{% url 'calculators:calculator' %}" class="font-semibold text-emerald underline underline-offset-2">Open the calculator</a>.</p>
+          </details>
+          <details class="group px-4 sm:px-6">
+            <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-left">
+              <span class="font-semibold leading-snug text-navy">What information will I need to start an enquiry?</span>
+              <span class="text-xl font-medium text-emerald transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+            </summary>
+            <p class="pb-4 pr-8 text-sm leading-relaxed text-body">The application asks you to choose a product, enter an amount and repayment period, and provide contact, location and income-profile details. Supporting document requirements vary by product. Check the product details first and upload only files requested for your enquiry.</p>
+          </details>
+          <details class="group px-4 sm:px-6">
+            <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-left">
+              <span class="font-semibold leading-snug text-navy">Does submitting an application guarantee approval?</span>
+              <span class="text-xl font-medium text-emerald transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+            </summary>
+            <p class="pb-4 pr-8 text-sm leading-relaxed text-body">No. An online application is an enquiry for assessment, not an approval or a promise of credit. Eligibility, verification and final terms are confirmed through the assessment process and a written agreement.</p>
+          </details>
+          <details class="group px-4 sm:px-6">
+            <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-left">
+              <span class="font-semibold leading-snug text-navy">Can I continue if I do not have all my documents ready?</span>
+              <span class="text-xl font-medium text-emerald transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+            </summary>
+            <p class="pb-4 pr-8 text-sm leading-relaxed text-body">You can continue through the online enquiry without uploading files at that step. The team may ask for product-specific documents during assessment. If you upload a file, use PDF, JPG or PNG format and keep it within the size limit shown on the upload form.</p>
+          </details>
+          <details class="group px-4 sm:px-6">
+            <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-left">
+              <span class="font-semibold leading-snug text-navy">How can I follow up or ask for help?</span>
+              <span class="text-xl font-medium text-emerald transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+            </summary>
+            <p class="pb-4 pr-8 text-sm leading-relaxed text-body">Keep the reference number shown after you submit an enquiry and include it when contacting support. For a service concern that needs formal review, use the <a href="{% url 'support:complaint' %}" class="font-semibold text-emerald underline underline-offset-2">formal complaints channel</a>; for general help, <a href="{% url 'contact:contact' %}" class="font-semibold text-emerald underline underline-offset-2">contact our team</a>.</p>
+          </details>
+          <details class="group px-4 sm:px-6">
+            <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-left">
+              <span class="font-semibold leading-snug text-navy">How do I check branch details before visiting?</span>
+              <span class="text-xl font-medium text-emerald transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+            </summary>
+            <p class="pb-4 pr-8 text-sm leading-relaxed text-body">Use the <a href="{% url 'branches:list' %}" class="font-semibold text-emerald underline underline-offset-2">branch directory</a> for locations currently published on this site. If you cannot find a location or need to confirm visit details, contact our team before travelling.</p>
+          </details>
+        </div>
+      </section>
+      {% endif %}
       {% endif %}
     </div>
 

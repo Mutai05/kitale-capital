@@ -45,6 +45,19 @@ class PublicFAQPagesTests(TestCase):
         self.assertContains(response, "No answers match your search")
         self.assertContains(response, "Clear search")
 
+    def test_empty_faq_catalogue_shows_general_product_and_application_guidance(self):
+        FAQ.objects.all().delete()
+        FAQCategory.objects.all().delete()
+
+        response = self.client.get(reverse("faqs:list"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Common questions about getting started")
+        self.assertContains(response, "What does the repayment calculator estimate?")
+        self.assertContains(response, "Does submitting an application guarantee approval?")
+        self.assertContains(response, reverse("products:pricing"))
+        self.assertContains(response, reverse("support:complaint"))
+
     def test_faq_search_returns_published_matches_only(self):
         response = self.client.get(reverse("faqs:search"), {"q": "online application"})
 

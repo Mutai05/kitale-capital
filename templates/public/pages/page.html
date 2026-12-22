@@ -33,9 +33,12 @@
     {% else %}
     <div class="surface rounded-2xl p-6 text-center shadow-card sm:p-8">
       <p class="eyebrow text-emerald">Page information</p>
-      <h2 class="mt-2 font-display text-xl font-bold text-navy">There is no additional information here yet</h2>
-      <p class="mt-2 text-sm leading-relaxed text-muted">Contact our team if you need help with this topic.</p>
-      <a href="{% url 'contact:contact' %}" class="btn-primary-kit btn mt-5 min-h-11">Contact us</a>
+      <h2 class="mt-2 font-display text-xl font-bold text-navy">More information about this topic is not published yet</h2>
+      <p class="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-muted">We publish page details after they have been reviewed. For current product information, start with the published catalogue; for help with this topic, contact our team.</p>
+      <div class="mt-5 flex flex-wrap justify-center gap-2">
+        <a href="{% url 'products:list' %}" class="btn-secondary-kit btn min-h-11">Browse products</a>
+        <a href="{% url 'contact:contact' %}" class="btn-primary-kit btn min-h-11">Contact us</a>
+      </div>
     </div>
     {% endif %}
   </div>

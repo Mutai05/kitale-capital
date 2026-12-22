@@ -55,11 +55,11 @@
       {% if product.featured_image %}
       <img src="{{ product.featured_image.url }}" alt="{{ product.name }} financing" class="hero-photo-float aspect-[16/10] w-full object-cover" width="1200" height="800" fetchpriority="high" decoding="async" />
       {% elif "agri" in product.category.slug or "farm" in product.slug or "dairy" in product.slug %}
-      <img src="{% static 'images/kenyan-farm-enterprise.webp' %}" alt="Illustrative Kenyan agribusiness setting" class="hero-photo-float aspect-[16/10] w-full object-cover" width="1200" height="800" fetchpriority="high" decoding="async" />
+      <img src="{% static 'images/microfinance-farm.svg' %}" alt="Illustration of a Kenyan farmer reviewing crops and a harvest plan" class="hero-photo-float aspect-[16/10] w-full object-cover" width="1200" height="800" fetchpriority="high" decoding="async" />
       {% elif "business" in product.category.slug or "sme" in product.slug %}
-      <img src="{% static 'images/kenyan-market-enterprise.webp' %}" alt="Illustrative Kenyan small-business setting" class="hero-photo-float aspect-[16/10] w-full object-cover" width="1200" height="800" fetchpriority="high" decoding="async" />
+      <img src="{% static 'images/microfinance-market.svg' %}" alt="Illustration of a Kenyan market business serving local customers" class="hero-photo-float aspect-[16/10] w-full object-cover" width="1200" height="800" fetchpriority="high" decoding="async" />
       {% else %}
-      <img src="{% static 'images/kenyan-finance-advisory.webp' %}" alt="Illustrative photo of a Kenyan business owner and financial adviser reviewing records" class="hero-photo-float aspect-[16/10] w-full object-cover" width="1200" height="800" fetchpriority="high" decoding="async" />
+      <img src="{% static 'images/microfinance-advisory.svg' %}" alt="Illustration of a Kenyan business owner and financial adviser reviewing a plan" class="hero-photo-float aspect-[16/10] w-full object-cover" width="1200" height="800" fetchpriority="high" decoding="async" />
       {% endif %}
       <div class="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-navy/35 to-transparent"></div>
       <figcaption class="absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/90 px-3 py-1.5 text-[11px] font-semibold text-navy shadow-sm backdrop-blur">
@@ -329,11 +329,11 @@
         {% if rp.featured_image %}
         <img src="{{ rp.featured_image.url }}" alt="{{ rp.name }}" class="product-card-image" loading="lazy" decoding="async" />
         {% elif "agri" in rp.category.slug or "farm" in rp.slug or "dairy" in rp.slug %}
-        <img src="{% static 'images/kenyan-farm-enterprise.webp' %}" alt="Illustrative photo of a Kenyan agribusiness" class="product-card-image" loading="lazy" decoding="async" />
+        <img src="{% static 'images/microfinance-farm.svg' %}" alt="Illustration of a Kenyan farm business" class="product-card-image" loading="lazy" decoding="async" />
         {% elif "business" in rp.category.slug or "sme" in rp.slug %}
-        <img src="{% static 'images/kenyan-market-enterprise.webp' %}" alt="Illustrative photo of a Kenyan small business" class="product-card-image" loading="lazy" decoding="async" />
+        <img src="{% static 'images/microfinance-market.svg' %}" alt="Illustration of a Kenyan small business" class="product-card-image" loading="lazy" decoding="async" />
         {% else %}
-        <img src="{% static 'images/kenyan-finance-advisory.webp' %}" alt="Illustrative photo of a financial guidance conversation" class="product-card-image" loading="lazy" decoding="async" />
+        <img src="{% static 'images/microfinance-advisory.svg' %}" alt="Illustration of a financial guidance conversation" class="product-card-image" loading="lazy" decoding="async" />
         {% endif %}
         <div class="product-card-body">
           <h3 class="product-card-title">{{ rp.name }}</h3>

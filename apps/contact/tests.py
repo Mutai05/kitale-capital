@@ -80,13 +80,16 @@ class ContactEnquiryStaffWorkflowTests(TestCase):
                 "message": "Please contact me about business financing.",
                 "privacy_acknowledged": "on",
             },
+            follow=True,
         )
 
-        self.assertRedirects(response, reverse("contact:success"))
+        self.assertEqual(response.redirect_chain, [(reverse("contact:success"), 302)])
         enquiry = ContactEnquiry.objects.get(email="amina@example.com")
         task = StaffTask.objects.get(enquiry=enquiry)
         self.assertEqual(task.task_type, StaffTask.Type.RESPOND_ENQUIRY)
         self.assertIsNone(task.customer)
+        self.assertContains(response, enquiry.reference)
+        self.assertContains(response, "follow up using the contact details")
 
 
 class PublicContactFormAccessibilityTests(TestCase):

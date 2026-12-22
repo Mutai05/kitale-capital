@@ -98,6 +98,16 @@ class PublicArticleViewsTests(TestCase):
         self.assertNotIn(draft_category, response.context["categories"])
         self.assertNotContains(response, draft_category.name)
 
+    def test_empty_resource_library_offers_relevant_next_steps(self):
+        Article.objects.all().delete()
+
+        response = self.client.get(reverse("blog:list"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "No financial guides are published yet")
+        self.assertContains(response, reverse("products:list"))
+        self.assertContains(response, reverse("faqs:list"))
+
     def test_article_metadata_uses_seo_fields_and_canonical_path(self):
         self.featured_article.meta_title = "Business Growth Guide"
         self.featured_article.meta_description = "Plan financing and cash flow for sustainable business growth."

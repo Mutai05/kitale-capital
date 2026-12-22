@@ -43,7 +43,7 @@
         {% if featured_article.featured_image %}
         <img src="{{ featured_article.featured_image.url }}" alt="{{ featured_article.title }}" class="absolute inset-0 h-full w-full object-cover" />
         {% else %}
-        <img src="{% static 'images/kenyan-market-enterprise.webp' %}" alt="Illustrative image of a Kenyan market enterprise" class="absolute inset-0 h-full w-full object-cover" />
+        <img src="{% static 'images/microfinance-market.svg' %}" alt="Illustration of a Kenyan neighborhood market enterprise" class="absolute inset-0 h-full w-full object-cover" />
         <figcaption class="absolute bottom-4 left-4 rounded-full bg-white/90 px-3 py-1 text-xs font-medium text-navy">Illustrative image</figcaption>
         {% endif %}
       </figure>
@@ -113,11 +113,19 @@
       <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-navy/5 text-navy" aria-hidden="true">
         <svg class="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M12 6.5V20m0-13.5C10.7 5.2 8.9 4.5 7 4.5c-1.1 0-2.1.2-3 .6v13.4c.9-.4 1.9-.6 3-.6 1.9 0 3.7.7 5 2m0-13.4c1.3-1.3 3.1-2 5-2 1.1 0 2.1.2 3 .6v13.4c-.9-.4-1.9-.6-3-.6-1.9 0-3.7.7-5 2"/></svg>
       </div>
-      <h2 class="font-display text-xl font-bold text-navy">No articles in this topic yet</h2>
-      <p class="mt-2 text-sm text-muted">Explore all resources or check back soon for new guides.</p>
-      {% if request.GET.category %}
-      <a href="{% url 'blog:list' %}" class="btn-primary-kit btn btn-sm mt-5">View all articles</a>
-      {% endif %}
+      <h2 class="font-display text-xl font-bold text-navy">{% if request.GET.category %}No articles in this topic yet{% else %}No financial guides are published yet{% endif %}</h2>
+      <p class="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-muted">
+        {% if request.GET.category %}
+          There are no published guides in this category right now. Browse all articles or explore the product, pricing and support information already available.
+        {% else %}
+          New educational content is being prepared for this library. Until then, use the published product details, pricing information and FAQs to guide your questions.
+        {% endif %}
+      </p>
+      <div class="mt-5 flex flex-wrap justify-center gap-2">
+        {% if request.GET.category %}<a href="{% url 'blog:list' %}" class="btn-secondary-kit btn btn-sm">View all articles</a>{% endif %}
+        <a href="{% url 'products:list' %}" class="btn-primary-kit btn btn-sm">Browse products</a>
+        <a href="{% url 'faqs:list' %}" class="btn-secondary-kit btn btn-sm">Read FAQs</a>
+      </div>
     </div>
     {% endif %}
   </div>

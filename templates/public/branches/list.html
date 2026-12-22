@@ -91,10 +91,17 @@
         <svg class="h-8 w-8 text-emerald" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16"/></svg>
       </div>
       <h3 class="mb-2 font-display text-xl font-bold text-navy">{% if query or selected_county %}No branches match those filters{% else %}Branch information is not currently listed{% endif %}</h3>
-      <p class="mb-5 text-sm text-muted">{% if query or selected_county %}Try another search term or county, or clear your filters.{% else %}Contact our team for current location and service information.{% endif %}</p>
+      <p class="mx-auto mb-5 max-w-2xl text-sm leading-relaxed text-muted">
+        {% if query or selected_county %}
+          Try another search term or county, or clear your filters.
+        {% else %}
+          No branch locations are published here at the moment. Contact our team to confirm the current address and visit details before travelling.
+        {% endif %}
+      </p>
       <div class="flex flex-wrap justify-center gap-2">
         {% if query or selected_county %}<a href="{% url 'branches:list' %}" class="btn-secondary-kit btn min-h-11">Clear filters</a>{% endif %}
         <a href="{% url 'contact:contact' %}" class="btn-primary-kit btn min-h-11">Contact our team</a>
+        {% if not query and not selected_county %}<a href="{% url 'support:support' %}" class="btn-secondary-kit btn min-h-11">Get support</a>{% endif %}
       </div>
     </div>
     {% endif %}

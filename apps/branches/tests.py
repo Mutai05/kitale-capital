@@ -55,6 +55,7 @@ class PublicBranchPagesTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Branch information is not currently listed")
+        self.assertContains(response, "before travelling")
         self.assertContains(response, reverse("contact:contact"))
 
     def test_branch_details_keep_contact_and_map_actions(self):
